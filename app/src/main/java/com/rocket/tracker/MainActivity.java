@@ -33,21 +33,19 @@ public class MainActivity extends Activity {
     private final Handler handler =
             new Handler(Looper.getMainLooper());
 
-    private static final String COINGECKO =
-            "https://api.coingecko.com/api/v3";
+    private static final String MARKET_API =
+            "https://api.coinpaprika.com/v1";
 
-    private static final String KRAKEN =
+    private static final String KRAKEN_API =
             "https://api.kraken.com/0/public/OHLC";
 
-    // Caché del Scanner: 3 minutos
     private final HashMap<String,String> chartCache =
             new HashMap<>();
 
     private final HashMap<String,Long> chartCacheTime =
             new HashMap<>();
 
-    private static final long CACHE_TIME =
-            180000;
+    private static final long CACHE_TIME = 180000;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -77,39 +75,35 @@ public class MainActivity extends Activity {
         );
     }
 
+    /* =========================================
+       JAVASCRIPT BRIDGE
+    ========================================= */
+
     public class RocketBridge {
 
-        /* =========================================
-           MARKET DATA - COINGECKO
-        ========================================= */
+        /* =====================================
+           MARKET: COINPAPRIKA
+        ===================================== */
 
         @JavascriptInterface
         public void getMarkets(String callbackId) {
 
-            requestAsync(
-                    COINGECKO +
-                    "/coins/markets?vs_currency=usd" +
-                    "&order=market_cap_desc" +
-                    "&per_page=100&page=1" +
-                    "&sparkline=false" +
-                    "&price_change_percentage=24h%2C7d",
-                    callbackId
-            );
+            requestMarkets(callbackId);
         }
+
+        /* =====================================
+           GLOBAL: COINPAPRIKA
+        ===================================== */
 
         @JavascriptInterface
         public void getGlobal(String callbackId) {
 
-            requestAsync(
-                    COINGECKO + "/global",
-                    callbackId
-            );
+            requestGlobal(callbackId);
         }
 
-        /* =========================================
-           SCANNER - KRAKEN
-           Ya no usa CoinGecko para los gráficos
-        ========================================= */
+        /* =====================================
+           SCANNER: KRAKEN
+        ===================================== */
 
         @JavascriptInterface
         public void getChart(
@@ -123,70 +117,48 @@ public class MainActivity extends Activity {
                 return;
             }
 
-            String pair = getKrakenPair(coinId);
+            String pair = krakenPair(coinId);
 
             if(pair == null) {
+
                 sendError(
-                    callbackId,
-                    "Moneda no soportada por Kraken: " + coinId
+                        callbackId,
+                        "Moneda no soportada: " + coinId
                 );
+
                 return;
             }
 
-            // Revisar caché
+            // Scanner cache: 3 minutos
             synchronized(chartCache) {
 
-                Long savedTime = chartCacheTime.get(coinId);
-                String savedData = chartCache.get(coinId);
+                Long time = chartCacheTime.get(coinId);
+                String cached = chartCache.get(coinId);
 
-                if(savedTime != null &&
-                   savedData != null &&
-                   System.currentTimeMillis()-savedTime<CACHE_TIME) {
+                if(time != null &&
+                   cached != null &&
+                   System.currentTimeMillis()-time<CACHE_TIME) {
 
-                    sendCallback(callbackId,savedData);
+                    sendCallback(callbackId,cached);
                     return;
                 }
             }
 
-            // Solicitar datos horarios a Kraken
-            requestKrakenChart(
+            requestKraken(
                     coinId,
                     pair,
                     callbackId
             );
         }
-
-        private String getKrakenPair(String coinId) {
-
-            switch(coinId) {
-
-                case "bitcoin":
-                    return "XBTUSD";
-
-                case "ethereum":
-                    return "ETHUSD";
-
-                case "ripple":
-                    return "XRPUSD";
-
-                case "solana":
-                    return "SOLUSD";
-
-                default:
-                    return null;
-            }
-        }
     }
 
     /* =========================================
-       KRAKEN HISTORICAL DATA
+       COINPAPRIKA MARKET DATA
     ========================================= */
 
-    private void requestKrakenChart(
-            String coinId,
-            String pair,
-            String callbackId
-    ) {
+    private void requestMarkets(String callbackId) {
+
+        if(!validCallback(callbackId)) return;
 
         executor.execute(() -> {
 
@@ -195,16 +167,13 @@ public class MainActivity extends Activity {
             try {
 
                 URL url = new URL(
-                        KRAKEN +
-                        "?pair=" + pair +
-                        "&interval=60"
+                        MARKET_API + "/tickers?quotes=USD"
                 );
 
                 connection =
                         (HttpURLConnection)url.openConnection();
 
                 connection.setRequestMethod("GET");
-
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(20000);
 
@@ -220,17 +189,326 @@ public class MainActivity extends Activity {
 
                 int code = connection.getResponseCode();
 
-                InputStream stream;
-
-                if(code >= 200 && code < 300) {
-                    stream = connection.getInputStream();
-                } else {
-                    stream = connection.getErrorStream();
-                }
+                InputStream stream =
+                        code>=200 && code<300
+                        ? connection.getInputStream()
+                        : connection.getErrorStream();
 
                 String body = readStream(stream);
 
-                if(code < 200 || code >= 300) {
+                if(code<200 || code>=300) {
+
+                    sendError(
+                            callbackId,
+                            "CoinPaprika HTTP " + code
+                    );
+
+                    return;
+                }
+
+                JSONArray source = new JSONArray(body);
+                JSONArray converted = new JSONArray();
+
+                for(int i=0;i<source.length();i++) {
+
+                    JSONObject coin =
+                            source.optJSONObject(i);
+
+                    if(coin == null) continue;
+
+                    JSONObject quotes =
+                            coin.optJSONObject("quotes");
+
+                    JSONObject usd =
+                            quotes==null
+                            ? null
+                            :quotes.optJSONObject("USD");
+
+                    if(usd == null) continue;
+
+                    JSONObject item =
+                            new JSONObject();
+
+                    item.put(
+                            "id",
+                            coin.optString("id","")
+                    );
+
+                    item.put(
+                            "name",
+                            coin.optString("name","Unknown")
+                    );
+
+                    item.put(
+                            "symbol",
+                            coin.optString("symbol","")
+                    );
+
+                    item.put(
+                            "market_cap_rank",
+                            coin.optInt("rank",0)
+                    );
+
+                    item.put(
+                            "current_price",
+                            usd.optDouble("price",0)
+                    );
+
+                    item.put(
+                            "market_cap",
+                            usd.optDouble("market_cap",0)
+                    );
+
+                    item.put(
+                            "total_volume",
+                            usd.optDouble("volume_24h",0)
+                    );
+
+                    item.put(
+                            "price_change_percentage_24h",
+                            usd.optDouble("percent_change_24h",0)
+                    );
+
+                    item.put(
+                            "price_change_percentage_7d",
+                            usd.optDouble("percent_change_7d",0)
+                    );
+
+                    // Imagen no disponible en ticker básico
+                    item.put("image","");
+
+                    converted.put(item);
+                }
+
+                sendCallback(
+                        callbackId,
+                        converted.toString()
+                );
+
+            } catch(Exception e) {
+
+                sendError(
+                        callbackId,
+                        "CoinPaprika: " +
+                        errorMessage(e)
+                );
+
+            } finally {
+
+                if(connection != null) {
+                    connection.disconnect();
+                }
+            }
+        });
+    }
+
+    /* =========================================
+       COINPAPRIKA GLOBAL STATS
+    ========================================= */
+
+    private void requestGlobal(String callbackId) {
+
+        if(!validCallback(callbackId)) return;
+
+        executor.execute(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+
+                URL url = new URL(
+                        MARKET_API + "/global"
+                );
+
+                connection =
+                        (HttpURLConnection)url.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+
+                connection.setRequestProperty(
+                        "Accept",
+                        "application/json"
+                );
+
+                connection.setRequestProperty(
+                        "User-Agent",
+                        "RocketMarketRadar/2.0 Android"
+                );
+
+                int code = connection.getResponseCode();
+
+                InputStream stream =
+                        code>=200 && code<300
+                        ? connection.getInputStream()
+                        : connection.getErrorStream();
+
+                String body = readStream(stream);
+
+                if(code<200 || code>=300) {
+
+                    sendError(
+                            callbackId,
+                            "CoinPaprika Global HTTP " + code
+                    );
+
+                    return;
+                }
+
+                JSONObject source =
+                        new JSONObject(body);
+
+                JSONObject converted =
+                        new JSONObject();
+
+                JSONObject cap =
+                        new JSONObject();
+
+                JSONObject volume =
+                        new JSONObject();
+
+                JSONObject dominance =
+                        new JSONObject();
+
+                cap.put(
+                        "usd",
+                        source.optDouble("market_cap_usd",0)
+                );
+
+                volume.put(
+                        "usd",
+                        source.optDouble("volume_24h_usd",0)
+                );
+
+                dominance.put(
+                        "btc",
+                        source.optDouble(
+                                "bitcoin_dominance_percentage",0
+                        )
+                );
+
+                converted.put(
+                        "total_market_cap",
+                        cap
+                );
+
+                converted.put(
+                        "total_volume",
+                        volume
+                );
+
+                converted.put(
+                        "market_cap_percentage",
+                        dominance
+                );
+
+                converted.put(
+                        "active_cryptocurrencies",
+                        source.optInt("cryptocurrencies_number",0)
+                );
+
+                converted.put(
+                        "market_cap_change_percentage_24h_usd",
+                        source.optDouble("market_cap_change_24h",0)
+                );
+
+                sendCallback(
+                        callbackId,
+                        converted.toString()
+                );
+
+            } catch(Exception e) {
+
+                sendError(
+                        callbackId,
+                        "CoinPaprika Global: " +
+                        errorMessage(e)
+                );
+
+            } finally {
+
+                if(connection != null) {
+                    connection.disconnect();
+                }
+            }
+        });
+    }
+
+    /* =========================================
+       KRAKEN PAIRS
+    ========================================= */
+
+    private String krakenPair(String coinId) {
+
+        switch(coinId) {
+
+            case "bitcoin":
+                return "XBTUSD";
+
+            case "ethereum":
+                return "ETHUSD";
+
+            case "ripple":
+                return "XRPUSD";
+
+            case "solana":
+                return "SOLUSD";
+
+            default:
+                return null;
+        }
+    }
+
+    /* =========================================
+       KRAKEN SCANNER DATA
+    ========================================= */
+
+    private void requestKraken(
+            String coinId,
+            String pair,
+            String callbackId
+    ) {
+
+        executor.execute(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+
+                URL url = new URL(
+                        KRAKEN_API +
+                        "?pair=" + pair +
+                        "&interval=60"
+                );
+
+                connection =
+                        (HttpURLConnection)url.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+
+                connection.setRequestProperty(
+                        "Accept",
+                        "application/json"
+                );
+
+                connection.setRequestProperty(
+                        "User-Agent",
+                        "RocketMarketRadar/2.0 Android"
+                );
+
+                int code = connection.getResponseCode();
+
+                InputStream stream =
+                        code>=200 && code<300
+                        ? connection.getInputStream()
+                        : connection.getErrorStream();
+
+                String body = readStream(stream);
+
+                if(code<200 || code>=300) {
 
                     sendError(
                             callbackId,
@@ -243,11 +521,10 @@ public class MainActivity extends Activity {
                 JSONObject response =
                         new JSONObject(body);
 
-                // Kraken puede informar errores dentro del JSON
                 JSONArray errors =
                         response.optJSONArray("error");
 
-                if(errors != null && errors.length() > 0) {
+                if(errors != null && errors.length()>0) {
 
                     sendError(
                             callbackId,
@@ -272,8 +549,6 @@ public class MainActivity extends Activity {
 
                 JSONArray candles = null;
 
-                // El nombre devuelto por Kraken puede variar
-                // según la nomenclatura interna del par.
                 java.util.Iterator<String> keys =
                         result.keys();
 
@@ -287,16 +562,16 @@ public class MainActivity extends Activity {
                                 result.optJSONArray(key);
 
                         if(candidate != null &&
-                           candidate.length() > 0) {
+                           candidate.length()>0) {
 
-                            candles = candidate;
+                            candles=candidate;
                             break;
                         }
                     }
                 }
 
                 if(candles == null ||
-                   candles.length() < 22) {
+                   candles.length()<22) {
 
                     sendError(
                             callbackId,
@@ -306,12 +581,11 @@ public class MainActivity extends Activity {
                     return;
                 }
 
-                JSONArray prices = new JSONArray();
-                JSONArray volumes = new JSONArray();
+                JSONArray prices =
+                        new JSONArray();
 
-                // Formato que el Scanner HTML ya espera:
-                // prices: [[timestamp, close], ...]
-                // total_volumes: [[timestamp, volume], ...]
+                JSONArray volumes =
+                        new JSONArray();
 
                 for(int i=0;i<candles.length();i++) {
 
@@ -319,7 +593,7 @@ public class MainActivity extends Activity {
                             candles.optJSONArray(i);
 
                     if(candle == null ||
-                       candle.length() < 7) {
+                       candle.length()<7) {
                         continue;
                     }
 
@@ -332,31 +606,31 @@ public class MainActivity extends Activity {
                     double volume =
                             candle.optDouble(6,0);
 
-                    if(timestamp > 0 && close > 0) {
+                    if(timestamp>0 && close>0) {
 
-                        JSONArray pricePoint =
+                        JSONArray p =
                                 new JSONArray();
 
-                        pricePoint.put(timestamp);
-                        pricePoint.put(close);
+                        p.put(timestamp);
+                        p.put(close);
 
-                        prices.put(pricePoint);
+                        prices.put(p);
 
-                        JSONArray volumePoint =
+                        JSONArray v =
                                 new JSONArray();
 
-                        volumePoint.put(timestamp);
-                        volumePoint.put(volume);
+                        v.put(timestamp);
+                        v.put(volume);
 
-                        volumes.put(volumePoint);
+                        volumes.put(v);
                     }
                 }
 
-                if(prices.length() < 22) {
+                if(prices.length()<22) {
 
                     sendError(
                             callbackId,
-                            "Kraken: faltan muestras históricas"
+                            "Kraken: muestras insuficientes"
                     );
 
                     return;
@@ -370,15 +644,15 @@ public class MainActivity extends Activity {
                 chart.put("source","Kraken");
                 chart.put("interval","1h");
 
-                String chartData =
+                String data =
                         chart.toString();
 
-                // Guardar en caché por 3 minutos
+                // Cache de 3 minutos
                 synchronized(chartCache) {
 
                     chartCache.put(
                             coinId,
-                            chartData
+                            data
                     );
 
                     chartCacheTime.put(
@@ -389,19 +663,14 @@ public class MainActivity extends Activity {
 
                 sendCallback(
                         callbackId,
-                        chartData
+                        data
                 );
 
             } catch(Exception e) {
 
-                String message =
-                        e.getMessage()==null
-                        ? "Error de conexión con Kraken"
-                        : e.getMessage();
-
                 sendError(
                         callbackId,
-                        "Kraken: " + message
+                        "Kraken: " + errorMessage(e)
                 );
 
             } finally {
@@ -414,98 +683,23 @@ public class MainActivity extends Activity {
     }
 
     /* =========================================
-       COINGECKO MARKET / GLOBAL REQUESTS
+       HELPERS
     ========================================= */
 
-    private void requestAsync(
-            String url,
-            String callbackId
-    ) {
+    private boolean validCallback(String callbackId) {
 
-        if(callbackId == null ||
-           !callbackId.matches("[0-9]{1,10}")) {
-            return;
-        }
-
-        executor.execute(() -> {
-
-            HttpURLConnection connection = null;
-
-            String response;
-
-            try {
-
-                connection =
-                        (HttpURLConnection)new URL(url).openConnection();
-
-                connection.setRequestMethod("GET");
-
-                connection.setConnectTimeout(12000);
-                connection.setReadTimeout(15000);
-
-                connection.setRequestProperty(
-                        "Accept",
-                        "application/json"
-                );
-
-                connection.setRequestProperty(
-                        "User-Agent",
-                        "RocketMarketRadar/2.0 Android"
-                );
-
-                int code =
-                        connection.getResponseCode();
-
-                InputStream stream =
-                        (code>=200 && code<300)
-                        ? connection.getInputStream()
-                        : connection.getErrorStream();
-
-                String body =
-                        readStream(stream);
-
-                if(code>=200 && code<300) {
-
-                    response=body;
-
-                } else if(code==429) {
-
-                    response =
-                        "{\"error\":\"CoinGecko HTTP 429: límite de solicitudes\"}";
-
-                } else {
-
-                    response =
-                        "{\"error\":\"CoinGecko HTTP "+code+"\"}";
-                }
-
-            } catch(Exception e) {
-
-                String msg =
-                        e.getMessage()==null
-                        ? "Error de conexión"
-                        : e.getMessage();
-
-                response =
-                        "{\"error\":"+JSONObject.quote(msg)+"}";
-
-            } finally {
-
-                if(connection!=null) {
-                    connection.disconnect();
-                }
-            }
-
-            sendCallback(
-                    callbackId,
-                    response
-            );
-        });
+        return callbackId != null &&
+               callbackId.matches("[0-9]{1,10}");
     }
 
-    /* =========================================
-       READ HTTP RESPONSE
-    ========================================= */
+    private String errorMessage(Exception e) {
+
+        if(e.getMessage()==null) {
+            return "Error de conexión";
+        }
+
+        return e.getMessage();
+    }
 
     private String readStream(InputStream stream)
             throws Exception {
@@ -516,10 +710,10 @@ public class MainActivity extends Activity {
 
         BufferedReader reader =
                 new BufferedReader(
-                    new InputStreamReader(
-                        stream,
-                        StandardCharsets.UTF_8
-                    )
+                        new InputStreamReader(
+                                stream,
+                                StandardCharsets.UTF_8
+                        )
                 );
 
         StringBuilder body =
@@ -562,16 +756,14 @@ public class MainActivity extends Activity {
             String data
     ) {
 
-        if(callbackId == null) {
-            return;
-        }
+        if(callbackId == null) return;
 
         String safeId =
                 JSONObject.quote(callbackId);
 
         String safeData =
                 JSONObject.quote(
-                    data==null ? "" : data
+                        data==null ? "" : data
                 );
 
         handler.post(() -> {
@@ -597,7 +789,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
 
         if(webView != null) {
-
             webView.destroy();
             webView = null;
         }
