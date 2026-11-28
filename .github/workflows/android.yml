@@ -1,10 +1,10 @@
-
 name: Build Rocket Trading Tracker APK
 
 on:
   push:
     branches:
       - main
+      - rocket-market-radar
   workflow_dispatch:
 
 permissions:
