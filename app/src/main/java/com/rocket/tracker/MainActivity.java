@@ -1,17 +1,23 @@
 package com.rocket.tracker;
 
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.NotificationChannel;
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.content.Intent;
-import android.net.Uri;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
-import android.webkit.WebResourceRequest;
 
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -33,153 +39,122 @@ public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private static final String API = "https://api.coingecko.com/api/v3";
-    private static final String INSTAGRAM_URL = "https://www.instagram.com/jose_jnc504/";
-
     // Optional CoinGecko Demo API key. Leave blank for public/keyless mode.
     private static final String CG_DEMO_API_KEY = "";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        createNotificationChannel();
+        requestNotificationPermissionIfNeeded();
         webView = new WebView(this);
         setContentView(webView);
-
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
-
-        // External Instagram links are handled by Android, not inside WebView.
-        webView.setWebViewClient(new WebViewClient() {
-
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url == null) return false;
-
-                if (url.startsWith("intent://")) {
-                    openIntentOrInstagramFallback(url);
-                    return true;
-                }
-
-                if (isInstagramUrl(url)) {
-                    openExternal(url);
-                    return true;
-                }
-
-                // Don't try to load unsupported schemes inside WebView.
-                if (!url.startsWith("http://")
-                        && !url.startsWith("https://")
-                        && !url.startsWith("file://")) {
-                    openExternal(url);
-                    return true;
-                }
-
-                return false;
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                if (request == null || request.getUrl() == null) return false;
-                return shouldOverrideUrlLoading(view, request.getUrl().toString());
-            }
-        });
-
+        webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new RocketBridge(), "RocketBridge");
         webView.loadUrl("file:///android_asset/index.html");
     }
 
-    private boolean isInstagramUrl(String url) {
-        if (url == null) return false;
-        String lower = url.toLowerCase();
-        return lower.contains("instagram.com")
-                || lower.contains("instagr.am");
-    }
-
-    private void openExternal(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-        } catch (Exception e) {
-            openInstagramFallback();
-        }
-    }
-
-    private void openIntentOrInstagramFallback(String url) {
-        try {
-            Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-        } catch (Exception e) {
-            openInstagramFallback();
-        }
-    }
-
-    private void openInstagramFallback() {
-        try {
-            Intent browserIntent = new Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(INSTAGRAM_URL)
-            );
-            browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(browserIntent);
-        } catch (Exception ignored) {
-        }
-    }
-
     public class RocketBridge {
+        @JavascriptInterface public boolean notificationsEnabled() {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                NotificationChannel channel = manager == null ? null : manager.getNotificationChannel(NOTIFICATION_CHANNEL_ID);
+                return channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
+            }
+            return true;
+        }
+        @JavascriptInterface public void notifySignal(String symbol, String signal, String price, String rsi) {
+            postSignalNotification(symbol, signal, price, rsi);
+        }
         @JavascriptInterface public void getMarkets(String callbackId) {
             requestCoinPaprikaMarkets(callbackId);
         }
-
         @JavascriptInterface public void getGlobal(String callbackId) {
             requestCoinPaprikaGlobal(callbackId);
         }
-
         @JavascriptInterface public void getChart(String coinId, String interval, String callbackId) {
             if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
-
             if (!("15".equals(interval) || "15m".equalsIgnoreCase(interval))) {
-                sendCallback(callbackId, errorJson("Intervalo solicitado inválido: use 15m"));
-                return;
+                sendCallback(callbackId, errorJson("Intervalo solicitado inválido: use 15m")); return;
             }
-
             String asset;
             switch (coinId) {
                 case "bitcoin": asset = "BTC"; break;
                 case "ethereum": asset = "ETH"; break;
                 case "ripple": asset = "XRP"; break;
                 case "solana": asset = "SOL"; break;
-                default:
-                    sendCallback(callbackId, errorJson("Activo no admitido para Scanner"));
-                    return;
+                default: sendCallback(callbackId, errorJson("Activo no admitido para Scanner")); return;
             }
-
             request15mWithFallback(asset, callbackId);
         }
+    }
+
+    private static final String NOTIFICATION_CHANNEL_ID = "rocket_signals";
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 8104;
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager == null) return;
+            NotificationChannel channel = new NotificationChannel(
+                    NOTIFICATION_CHANNEL_ID, "Rocket Buy/Sell Signals", NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("Alertas de compra y venta del Rocket Scanner");
+            manager.createNotificationChannel(channel);
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+        }
+    }
+
+    private void postSignalNotification(String symbol, String signal, String price, String rsi) {
+        if (symbol == null || signal == null) return;
+        final String upper = signal.toUpperCase();
+        if (!("BUY".equals(upper) || "SELL".equals(upper))) return;
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        Intent openApp = new Intent(this, MainActivity.class);
+        openApp.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pending = PendingIntent.getActivity(this, 0, openApp,
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+        String title = ("BUY".equals(upper) ? "🚀 ROCKET — COMPRA " : "🔴 ROCKET — VENTA ") + symbol.toUpperCase();
+        String details = "Precio: " + (price == null || price.isEmpty() ? "—" : price) + " · RSI 14: " +
+                (rsi == null || rsi.isEmpty() ? "—" : rsi);
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, NOTIFICATION_CHANNEL_ID)
+                : new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH);
+        builder.setSmallIcon(android.R.drawable.stat_notify_more)
+                .setContentTitle(title).setContentText(details).setStyle(new Notification.BigTextStyle().bigText(details))
+                .setContentIntent(pending).setAutoCancel(true);
+        int id = (symbol.toUpperCase().hashCode() & 0x7fffffff) % 100000 + ("BUY".equals(upper) ? 100000 : 200000);
+        manager.notify(id, builder.build());
     }
 
     // Primary market source: CoinPaprika. CoinGecko is only a fallback.
     private void requestCoinPaprikaMarkets(String callbackId) {
         if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
-
         executor.execute(() -> {
             try {
-                JSONArray tickers = new JSONArray(
-                        httpGet("https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100")
-                );
-
+                JSONArray tickers = new JSONArray(httpGet("https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100"));
                 JSONArray out = new JSONArray();
-
                 for (int i = 0; i < tickers.length(); i++) {
                     JSONObject coin = tickers.getJSONObject(i);
                     JSONObject quotes = coin.optJSONObject("quotes");
                     JSONObject usd = quotes == null ? null : quotes.optJSONObject("USD");
                     if (usd == null) continue;
-
                     JSONObject item = new JSONObject();
                     item.put("id", coin.optString("id"));
                     item.put("name", coin.optString("name"));
@@ -191,43 +166,27 @@ public class MainActivity extends Activity {
                     item.put("price_change_percentage_24h", usd.optDouble("percent_change_24h", 0));
                     out.put(item);
                 }
-
                 sendCallback(callbackId, out.toString());
-
             } catch (Exception paprikaError) {
-                requestAsync(
-                        API + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h%2C7d",
-                        callbackId
-                );
+                requestAsync(API + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h%2C7d", callbackId);
             }
         });
     }
 
     private void requestCoinPaprikaGlobal(String callbackId) {
         if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
-
         executor.execute(() -> {
             try {
                 JSONObject src = new JSONObject(httpGet("https://api.coinpaprika.com/v1/global"));
-
                 JSONObject out = new JSONObject();
-                JSONObject cap = new JSONObject();
-                cap.put("usd", src.optDouble("market_cap_usd", 0));
-
-                JSONObject vol = new JSONObject();
-                vol.put("usd", src.optDouble("volume_24h_usd", 0));
-
-                JSONObject dominance = new JSONObject();
-                dominance.put("btc", src.optDouble("bitcoin_dominance_percentage", 0));
-
-                out.put("total_market_cap", cap);
-                out.put("total_volume", vol);
+                JSONObject cap = new JSONObject(); cap.put("usd", src.optDouble("market_cap_usd", 0));
+                JSONObject vol = new JSONObject(); vol.put("usd", src.optDouble("volume_24h_usd", 0));
+                JSONObject dominance = new JSONObject(); dominance.put("btc", src.optDouble("bitcoin_dominance_percentage", 0));
+                out.put("total_market_cap", cap); out.put("total_volume", vol);
                 out.put("market_cap_percentage", dominance);
                 out.put("active_cryptocurrencies", src.optInt("cryptocurrencies_number", 0));
                 out.put("market_cap_change_percentage_24h_usd", src.optDouble("market_cap_change_24h", 0));
-
                 sendCallback(callbackId, out.toString());
-
             } catch (Exception paprikaError) {
                 requestAsync(API + "/global", callbackId);
             }
@@ -239,37 +198,28 @@ public class MainActivity extends Activity {
         executor.execute(() -> {
             String response;
             StringBuilder failures = new StringBuilder();
-
             try {
                 JSONObject data = fetchCoinbase15m(asset);
                 data.put("source", "Coinbase");
                 response = data.toString();
-
             } catch (Exception e1) {
                 failures.append("Coinbase: ").append(shortError(e1));
-
                 try {
                     JSONObject data = fetchBitstamp15m(asset);
                     data.put("source", "Bitstamp");
                     response = data.toString();
-
                 } catch (Exception e2) {
                     failures.append(" | Bitstamp: ").append(shortError(e2));
-
                     try {
                         JSONObject data = fetchBinanceUs15m(asset);
                         data.put("source", "Binance.US");
                         response = data.toString();
-
                     } catch (Exception e3) {
                         failures.append(" | Binance.US: ").append(shortError(e3));
-                        response = errorJson(
-                                "No se pudo conectar a ninguna fuente de velas 15m. " + failures
-                        );
+                        response = errorJson("No se pudo conectar a ninguna fuente de velas 15m. " + failures);
                     }
                 }
             }
-
             sendCallback(callbackId, response);
         });
     }
@@ -278,167 +228,71 @@ public class MainActivity extends Activity {
         String product = asset + "-USD";
         long now = System.currentTimeMillis();
         long start = now - (300L * 900L * 1000L);
-
         SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
         iso.setTimeZone(TimeZone.getTimeZone("UTC"));
-
-        String url = "https://api.exchange.coinbase.com/products/"
-                + product
-                + "/candles?granularity=900&start="
-                + iso.format(new Date(start))
-                + "&end="
-                + iso.format(new Date(now));
-
+        String url = "https://api.exchange.coinbase.com/products/" + product + "/candles?granularity=900&start=" + iso.format(new Date(start)) + "&end=" + iso.format(new Date(now));
         JSONArray rows = new JSONArray(httpGet(url));
-        JSONArray prices = new JSONArray();
-        JSONArray volumes = new JSONArray();
-
+        JSONArray prices = new JSONArray(), volumes = new JSONArray();
         // Coinbase: [time, low, high, open, close, volume], newest first.
         for (int i = rows.length() - 1; i >= 0; i--) {
             JSONArray row = rows.getJSONArray(i);
-            addPoint(
-                    prices,
-                    volumes,
-                    row.getLong(0) * 1000L,
-                    row.getDouble(4),
-                    row.getDouble(5)
-            );
+            addPoint(prices, volumes, row.getLong(0) * 1000L, row.getDouble(4), row.getDouble(5));
         }
-
         return buildCandleData(prices, volumes, "15m", "Coinbase");
     }
 
     private JSONObject fetchBitstamp15m(String asset) throws Exception {
         String pair = asset.toLowerCase() + "usd";
-        String url = "https://www.bitstamp.net/api/v2/ohlc/"
-                + pair + "/?step=900&limit=100";
-
+        String url = "https://www.bitstamp.net/api/v2/ohlc/" + pair + "/?step=900&limit=100";
         JSONObject root = new JSONObject(httpGet(url));
         JSONArray rows = root.getJSONObject("data").getJSONArray("ohlc");
-
-        JSONArray prices = new JSONArray();
-        JSONArray volumes = new JSONArray();
-
+        JSONArray prices = new JSONArray(), volumes = new JSONArray();
+        // Sort ascending by timestamp to make indicators chronological.
         java.util.ArrayList<JSONObject> sorted = new java.util.ArrayList<>();
-
-        for (int i = 0; i < rows.length(); i++) {
-            sorted.add(rows.getJSONObject(i));
-        }
-
-        java.util.Collections.sort(
-                sorted,
-                (a, b) -> Long.compare(a.optLong("timestamp"), b.optLong("timestamp"))
-        );
-
-        for (JSONObject row : sorted) {
-            addPoint(
-                    prices,
-                    volumes,
-                    row.getLong("timestamp") * 1000L,
-                    row.getDouble("close"),
-                    row.getDouble("volume")
-            );
-        }
-
+        for (int i = 0; i < rows.length(); i++) sorted.add(rows.getJSONObject(i));
+        java.util.Collections.sort(sorted, (a,b) -> Long.compare(a.optLong("timestamp"), b.optLong("timestamp")));
+        for (JSONObject row : sorted) addPoint(prices, volumes, row.getLong("timestamp") * 1000L, row.getDouble("close"), row.getDouble("volume"));
         return buildCandleData(prices, volumes, "15m", "Bitstamp");
     }
 
     private JSONObject fetchBinanceUs15m(String asset) throws Exception {
         String symbol = asset + "USD";
-        String url = "https://api.binance.us/api/v3/klines?symbol="
-                + symbol + "&interval=15m&limit=100";
-
+        String url = "https://api.binance.us/api/v3/klines?symbol=" + symbol + "&interval=15m&limit=100";
         JSONArray rows = new JSONArray(httpGet(url));
-        JSONArray prices = new JSONArray();
-        JSONArray volumes = new JSONArray();
-
+        JSONArray prices = new JSONArray(), volumes = new JSONArray();
         for (int i = 0; i < rows.length(); i++) {
             JSONArray row = rows.getJSONArray(i);
-            addPoint(
-                    prices,
-                    volumes,
-                    row.getLong(0),
-                    row.getDouble(4),
-                    row.getDouble(5)
-            );
+            addPoint(prices, volumes, row.getLong(0), row.getDouble(4), row.getDouble(5));
         }
-
         return buildCandleData(prices, volumes, "15m", "Binance.US");
     }
 
     private String httpGet(String url) throws Exception {
         HttpURLConnection conn = null;
-
         try {
             conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(6500);
-            conn.setReadTimeout(8500);
+            conn.setRequestMethod("GET"); conn.setConnectTimeout(6500); conn.setReadTimeout(8500);
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("User-Agent", "RocketMarketRadar/2.0 Android");
-
             int code = conn.getResponseCode();
-
-            InputStream stream = (code >= 200 && code < 300)
-                    ? conn.getInputStream()
-                    : conn.getErrorStream();
-
+            InputStream stream = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
             String body = readStream(stream);
-
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
             if (body == null || body.trim().isEmpty()) throw new Exception("respuesta vacía");
-
             return body;
-
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
+        } finally { if (conn != null) conn.disconnect(); }
     }
 
-    private void addPoint(
-            JSONArray prices,
-            JSONArray volumes,
-            long time,
-            double price,
-            double volume
-    ) throws Exception {
-        if (time <= 0
-                || Double.isNaN(price)
-                || Double.isInfinite(price)
-                || Double.isNaN(volume)
-                || Double.isInfinite(volume)
-                || price <= 0) {
-            return;
-        }
-
-        JSONArray p = new JSONArray();
-        p.put(time);
-        p.put(price);
-        prices.put(p);
-
-        JSONArray v = new JSONArray();
-        v.put(time);
-        v.put(volume);
-        volumes.put(v);
+    private void addPoint(JSONArray prices, JSONArray volumes, long time, double price, double volume) throws Exception {
+        if (time <= 0 || (Double.isNaN(price) || Double.isInfinite(price)) || (Double.isNaN(volume) || Double.isInfinite(volume)) || price <= 0) return;
+        JSONArray p = new JSONArray(); p.put(time); p.put(price); prices.put(p);
+        JSONArray v = new JSONArray(); v.put(time); v.put(volume); volumes.put(v);
     }
 
-    private JSONObject buildCandleData(
-            JSONArray prices,
-            JSONArray volumes,
-            String timeframe,
-            String source
-    ) throws Exception {
-        if (prices.length() < 25) {
-            throw new Exception("historial insuficiente (" + prices.length() + " velas)");
-        }
-
-        JSONObject out = new JSONObject();
-        out.put("prices", prices);
-        out.put("total_volumes", volumes);
-        out.put("timeframe", timeframe);
-        out.put("source", source);
-
-        return out;
+    private JSONObject buildCandleData(JSONArray prices, JSONArray volumes, String timeframe, String source) throws Exception {
+        if (prices.length() < 25) throw new Exception("historial insuficiente (" + prices.length() + " velas)");
+        JSONObject out = new JSONObject(); out.put("prices", prices); out.put("total_volumes", volumes);
+        out.put("timeframe", timeframe); out.put("source", source); return out;
     }
 
     private String shortError(Exception e) {
@@ -449,106 +303,38 @@ public class MainActivity extends Activity {
 
     private void requestAsync(String url, String callbackId) {
         if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
-
         executor.execute(() -> {
             HttpURLConnection connection = null;
             String response;
-
             try {
                 connection = (HttpURLConnection) new URL(url).openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(12000);
-                connection.setReadTimeout(15000);
+                connection.setRequestMethod("GET"); connection.setConnectTimeout(12000); connection.setReadTimeout(15000);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("User-Agent", "RocketMarketRadar/1.0 Android");
-
-                if (!CG_DEMO_API_KEY.trim().isEmpty()) {
-                    connection.setRequestProperty(
-                            "x-cg-demo-api-key",
-                            CG_DEMO_API_KEY.trim()
-                    );
-                }
-
+                if (!CG_DEMO_API_KEY.trim().isEmpty()) connection.setRequestProperty("x-cg-demo-api-key", CG_DEMO_API_KEY.trim());
                 int code = connection.getResponseCode();
-
-                InputStream stream = (code >= 200 && code < 300)
-                        ? connection.getInputStream()
-                        : connection.getErrorStream();
-
+                InputStream stream = (code >= 200 && code < 300) ? connection.getInputStream() : connection.getErrorStream();
                 String body = readStream(stream);
-
-                if (code >= 200 && code < 300) {
-                    response = body;
-                } else if (code == 429) {
-                    response = errorJson(
-                            "CoinGecko HTTP 429: límite de solicitudes. Espera y vuelve a intentar."
-                    );
-                } else {
-                    response = errorJson("CoinGecko HTTP " + code);
-                }
-
-            } catch (Exception e) {
-                response = errorJson(
-                        e.getMessage() == null ? "Error de conexión" : e.getMessage()
-                );
-
-            } finally {
-                if (connection != null) connection.disconnect();
-            }
-
+                if (code >= 200 && code < 300) response = body;
+                else if (code == 429) response = errorJson("CoinGecko HTTP 429: límite de solicitudes. Espera y vuelve a intentar.");
+                else response = errorJson("CoinGecko HTTP " + code);
+            } catch (Exception e) { response = errorJson(e.getMessage() == null ? "Error de conexión" : e.getMessage()); }
+            finally { if (connection != null) connection.disconnect(); }
             sendCallback(callbackId, response);
         });
     }
 
-    private String errorJson(String message) {
-        JSONObject obj = new JSONObject();
-        try {
-            obj.put("error", message);
-        } catch (Exception ignored) {
-        }
-        return obj.toString();
-    }
-
+    private String errorJson(String message) { JSONObject obj = new JSONObject(); try { obj.put("error", message); } catch (Exception ignored) {} return obj.toString(); }
     private String readStream(InputStream stream) throws Exception {
         if (stream == null) return "{}";
-
-        BufferedReader reader = new BufferedReader(
-                new InputStreamReader(stream, StandardCharsets.UTF_8)
-        );
-
-        StringBuilder body = new StringBuilder();
-        String line;
-
-        while ((line = reader.readLine()) != null) {
-            body.append(line);
-        }
-
-        reader.close();
-        return body.toString();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        StringBuilder body = new StringBuilder(); String line;
+        while ((line = reader.readLine()) != null) body.append(line);
+        reader.close(); return body.toString();
     }
-
     private void sendCallback(String callbackId, String data) {
-        String safeId = JSONObject.quote(callbackId);
-        String safeData = JSONObject.quote(data == null ? "" : data);
-
-        handler.post(() -> {
-            if (webView != null) {
-                webView.evaluateJavascript(
-                        "window.__rocketCallback(" + safeId + "," + safeData + ");",
-                        null
-                );
-            }
-        });
+        String safeId = JSONObject.quote(callbackId); String safeData = JSONObject.quote(data == null ? "" : data);
+        handler.post(() -> { if (webView != null) webView.evaluateJavascript("window.__rocketCallback(" + safeId + "," + safeData + ");", null); });
     }
-
-    @Override
-    protected void onDestroy() {
-        if (webView != null) {
-            webView.destroy();
-            webView = null;
-        }
-
-        executor.shutdown();
-        super.onDestroy();
-    }
+    @Override protected void onDestroy() { if (webView != null) { webView.destroy(); webView = null; } executor.shutdown(); super.onDestroy(); }
 }
