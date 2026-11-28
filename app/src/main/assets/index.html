@@ -82,10 +82,9 @@ function rsi(values,period=14){
 function fmt(n){
  return Number(n).toLocaleString("en-US",
   {minimumFractionDigits:2,maximumFractionDigits: n<10?4:2});
-}
+let nativeRequestId = 0;const nativeCallbacks = {};
 
-async function analyze(item)let nativeRequestId = 0;
-const nativeCallbacks = {};
+window.__nativeKlinesCallback = function(id, payload) {
 
 window.__nativeKlinesCallback = function(id, payload) {
   const callback = nativeCallbacks[id];
