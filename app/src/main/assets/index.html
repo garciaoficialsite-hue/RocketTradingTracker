@@ -4,158 +4,319 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rocket Trading Tracker</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f2f5ff;font-family:Arial,sans-serif;padding:18px}
+
+body{
+ margin:0;
+ background:#050505;
+ color:#f5f5f5;
+ font-family:Arial,sans-serif;
+ padding:18px;
+}
+
 main{max-width:650px;margin:auto}
+
 header{padding:12px 0 22px}
-h1{font-size:25px;margin:0}
-.sub{color:#91a0ba;font-size:13px}
-.panel,.coin{background:#151e32;border:1px solid #293650;border-radius:16px;padding:16px;margin:12px 0}
+
+h1{
+ font-size:25px;
+ margin:0;
+ color:#f0c75e;
+}
+
+.sub{color:#999;font-size:13px}
+
+.panel,.coin{
+ background:#111111;
+ border:1px solid #3b301b;
+ border-radius:16px;
+ padding:16px;
+ margin:12px 0;
+}
+
 .summary{display:flex;gap:10px}
+
 .panel{flex:1}
-.panel small{color:#91a0ba}
-.panel b{display:block;font-size:22px;margin-top:8px}
-.coinhead{display:flex;justify-content:space-between;align-items:center}
+
+.panel small{color:#b9a77d}
+
+.panel b{
+ display:block;
+ font-size:22px;
+ margin-top:8px;
+ color:#f0c75e;
+}
+
+.coinhead{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
 .name{font-weight:bold;font-size:17px}
-.symbol{color:#91a0ba;font-size:12px;margin-top:5px}
-.price{font-size:22px;font-weight:bold;text-align:right}
-.signal{display:inline-block;padding:7px 11px;border-radius:20px;font-size:12px;font-weight:bold;margin-top:8px}
-.BUY{color:#25e0a0;background:#124334}
-.SELL{color:#ff7186;background:#482333}
-.WAIT{color:#ffd166;background:#493b1c}
-.ERROR{color:#ff7186;background:#482333}
-.metrics{display:flex;justify-content:space-between;gap:6px;margin-top:16px;border-top:1px solid #293650;padding-top:14px}
-.metrics small{display:block;color:#91a0ba;font-size:11px}
-.metrics b{font-size:13px}
-.foot{display:flex;justify-content:space-between;color:#91a0ba;font-size:11px;margin-top:14px}
-button{width:100%;padding:15px;border:0;border-radius:12px;background:#20d69a;color:#06251b;font-size:16px;font-weight:bold;margin-top:12px}
+
+.symbol{color:#999;font-size:12px;margin-top:5px}
+
+.price{
+ font-size:22px;
+ font-weight:bold;
+ text-align:right;
+ color:#f0c75e;
+}
+
+.signal{
+ display:inline-block;
+ padding:7px 11px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ margin-top:8px;
+}
+
+.BUY{color:#00d68f;background:#103b2b}
+.SELL{color:#ff6677;background:#451d25}
+.WAIT{color:#f0c75e;background:#493b1c}
+.ERROR{color:#ff6677;background:#451d25}
+
+.metrics{
+ display:flex;
+ justify-content:space-between;
+ gap:6px;
+ margin-top:16px;
+ border-top:1px solid #3b301b;
+ padding-top:14px;
+}
+
+.metrics small{
+ display:block;
+ color:#999;
+ font-size:11px;
+}
+
+.metrics b{font-size:13px;color:#f0c75e}
+
+.foot{
+ display:flex;
+ justify-content:space-between;
+ color:#999;
+ font-size:11px;
+ margin-top:14px;
+}
+
+button{
+ width:100%;
+ padding:15px;
+ border:1px solid #b58a32;
+ border-radius:12px;
+ background:linear-gradient(135deg,#f0c75e,#b88627);
+ color:#080808;
+ font-size:16px;
+ font-weight:bold;
+ margin-top:12px;
+}
+
 button:disabled{opacity:.5}
-#status{text-align:center;color:#91a0ba;font-size:12px;margin-top:12px}
+
+#status{
+ text-align:center;
+ color:#b9a77d;
+ font-size:12px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
 <h1>🚀 Rocket Trading Tracker</h1>
 <p class="sub">Scanner de criptomonedas · Velas de 15 minutos</p>
 </header>
 
 <div class="summary">
-<div class="panel"><small>Mercados</small><b>3</b></div>
-<div class="panel"><small>BUY</small><b id="buys">0</b></div>
-<div class="panel"><small>SELL</small><b id="sells">0</b></div>
+ <div class="panel">
+  <small>Mercados</small>
+  <b>3</b>
+ </div>
+
+ <div class="panel">
+  <small>BUY</small>
+  <b id="buys">0</b>
+ </div>
+
+ <div class="panel">
+  <small>SELL</small>
+  <b id="sells">0</b>
+ </div>
 </div>
 
-<div id="markets">Cargando mercados...</div>
+<div id="markets">Preparando escáner...</div>
+
 <button id="refresh">↻ Actualizar ahora</button>
-<div id="status">Conectando con Binance...</div>
-<p class="sub">Las señales son indicadores experimentales, no recomendaciones financieras. Siempre verifica antes de operar.</p>
+
+<div id="status">Iniciando conexión...</div>
+
+<p class="sub">
+Las señales son indicadores experimentales, no recomendaciones financieras.
+Siempre verifica antes de operar.
+</p>
+
 </main>
 
 <script>
+
 const symbols=[
  {symbol:"BTCUSDT",name:"Bitcoin"},
  {symbol:"XRPUSDT",name:"XRP"},
  {symbol:"SOLUSDT",name:"Solana"}
 ];
 
+// Formatear precios
+function fmt(n){
+ return Number(n).toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:n<10?4:2
+ });
+}
+
+// Puente con Android
+let nativeRequestId=0;
+const nativeCallbacks={};
+
+window.__nativeKlinesCallback=function(id,payload){
+ const callback=nativeCallbacks[id];
+
+ if(!callback)return;
+
+ delete nativeCallbacks[id];
+
+ try{
+  const data=JSON.parse(payload);
+
+  if(data.error){
+   callback.reject(new Error(data.error));
+  }else{
+   callback.resolve(data);
+  }
+ }catch(error){
+  callback.reject(error);
+ }
+};
+
+// Solicitar datos a Android
+function getKlinesNative(symbol){
+ return new Promise((resolve,reject)=>{
+
+  if(!window.AndroidBridge){
+   reject(new Error("Puente Android no disponible"));
+   return;
+  }
+
+  const id=String(++nativeRequestId);
+
+  nativeCallbacks[id]={resolve,reject};
+
+  try{
+   window.AndroidBridge.getKlines(symbol,id);
+  }catch(error){
+   delete nativeCallbacks[id];
+   reject(error);
+  }
+ });
+}
+
+// EMA
 function ema(values,period){
  const k=2/(period+1);
  let result=values[0];
- for(let i=1;i<values.length;i++)
+
+ for(let i=1;i<values.length;i++){
   result=values[i]*k+result*(1-k);
+ }
+
  return result;
 }
 
+// RSI
 function rsi(values,period=14){
- let gains=0,losses=0;
+ let gains=0;
+ let losses=0;
+
  for(let i=values.length-period;i<values.length;i++){
-  let change=values[i]-values[i-1];
+  const change=values[i]-values[i-1];
+
   if(change>0)gains+=change;
   else losses-=change;
  }
+
  if(losses===0)return 100;
+
  return 100-100/(1+gains/losses);
 }
 
-function fmt(n){
- return Number(n).toLocaleString("en-US",
-  {minimumFractionDigits:2,maximumFractionDigits: n<10?4:2});
-let nativeRequestId = 0;const nativeCallbacks = {};
+// Analizar cada criptomoneda
+async function analyze(item){
 
-window.__nativeKlinesCallback = function(id, payload) {
+ const candles=await getKlinesNative(item.symbol);
 
-window.__nativeKlinesCallback = function(id, payload) {
-  const callback = nativeCallbacks[id];
-  if (!callback) return;
+ if(!Array.isArray(candles)||candles.length<30){
+  throw new Error("Binance devolvió datos insuficientes");
+ }
 
-  delete nativeCallbacks[id];
+ const closes=candles.map(c=>Number(c[4]));
+ const volumes=candles.map(c=>Number(c[5]));
 
-  try {
-    const data = JSON.parse(payload);
-    if (data.error) callback.reject(new Error(data.error));
-    else callback.resolve(data);
-  } catch (error) {
-    callback.reject(error);
-  }
-};
+ const price=closes.at(-1);
 
-function getKlinesNative(symbol) {
-  return new Promise((resolve, reject) => {
-    if (!window.AndroidBridge) {
-      reject(new Error("Puente Android no disponible"));
-      return;
-    }
+ const ema9=ema(closes.slice(-40),9);
+ const ema21=ema(closes.slice(-60),21);
 
-    const id = String(++nativeRequestId);
-    nativeCallbacks[id] = { resolve, reject };
-    window.AndroidBridge.getKlines(symbol, id);
-  });
+ const currentRsi=rsi(closes);
+
+ const avgVolume=volumes.slice(-21,-1)
+  .reduce((a,b)=>a+b,0)/20;
+
+ const volumeStrong=volumes.at(-1)>avgVolume;
+
+ const bullish=
+  price>ema9 &&
+  ema9>ema21 &&
+  currentRsi>50 &&
+  volumeStrong;
+
+ const bearish=
+  price<ema9 &&
+  ema9<ema21 &&
+  currentRsi<50 &&
+  volumeStrong;
+
+ const signal=bullish?"BUY":
+              bearish?"SELL":"WAIT";
+
+ return{
+  ...item,
+  price,
+  ema9,
+  ema21,
+  rsi:currentRsi,
+  volumeStrong,
+  signal,
+  updated:new Date()
+ };
 }
 
-async function analyze(item) {
-  const candles = await getKlinesNative(item.symbol);
-
-  const closes = candles.map(c => Number(c[4]));
-  const volumes = candles.map(c => Number(c[5]));
-
-  const price = closes.at(-1);
-  const ema9 = ema(closes.slice(-40), 9);
-  const ema21 = ema(closes.slice(-60), 21);
-  const currentRsi = rsi(closes);
-
-  const avgVolume = volumes.slice(-21, -1)
-    .reduce((a, b) => a + b, 0) / 20;
-
-  const volumeStrong = volumes.at(-1) > avgVolume;
-
-  const bullish = price > ema9 &&
-    ema9 > ema21 && currentRsi > 50 && volumeStrong;
-
-  const bearish = price < ema9 &&
-    ema9 < ema21 && currentRsi < 50 && volumeStrong;
-
-  const signal = bullish ? "BUY" :
-    bearish ? "SELL" : "WAIT";
-
-  return {
-    ...item,
-    price,
-    ema9,
-    ema21,
-    rsi: currentRsi,
-    volumeStrong,
-    signal,
-    updated: new Date()
-  };
-}
-
+// Dibujar resultados
 function render(results){
+
  const root=document.getElementById("markets");
  root.innerHTML="";
 
  results.forEach(item=>{
+
   const card=document.createElement("div");
   card.className="coin";
 
@@ -168,6 +329,7 @@ function render(results){
      <div class="name">${item.name}</div>
      <div class="symbol">${item.symbol}</div>
     </div>
+
     <div style="text-align:right">
      <div class="price">${price}</div>
      <span class="signal ${signal}">${signal}</span>
@@ -176,58 +338,115 @@ function render(results){
   `;
 
   if(item.error){
-   card.innerHTML+=`<p class="sub">${item.error}</p>`;
+
+   card.innerHTML+=`
+    <p class="sub">${item.error}</p>
+   `;
+
   }else{
+
    card.innerHTML+=`
     <div class="metrics">
-     <div><small>RSI</small><b>${item.rsi.toFixed(2)}</b></div>
-     <div><small>EMA 9</small><b>$${fmt(item.ema9)}</b></div>
-     <div><small>EMA 21</small><b>$${fmt(item.ema21)}</b></div>
+
+     <div>
+      <small>RSI</small>
+      <b>${item.rsi.toFixed(2)}</b>
+     </div>
+
+     <div>
+      <small>EMA 9</small>
+      <b>$${fmt(item.ema9)}</b>
+     </div>
+
+     <div>
+      <small>EMA 21</small>
+      <b>$${fmt(item.ema21)}</b>
+     </div>
+
     </div>
+
     <div class="foot">
      <span>Volumen: ${item.volumeStrong?"Alto":"Normal"}</span>
      <span>${item.updated.toLocaleTimeString()}</span>
     </div>
    `;
   }
+
   root.appendChild(card);
  });
 
  document.getElementById("buys").textContent=
   results.filter(x=>x.signal==="BUY").length;
+
  document.getElementById("sells").textContent=
   results.filter(x=>x.signal==="SELL").length;
 }
 
+// Escáner
 let busy=false;
 
 async function scan(){
- if(busy)return;
- busy=true;
- const button=document.getElementById("refresh");
- button.disabled=true;
- document.getElementById("status").textContent="Analizando mercados...";
 
- const results=await Promise.all(symbols.map(async item=>{
-  try{return await analyze(item);}
-  catch(e){return {...item,signal:"ERROR",error:e.message};}
- }));
+ if(busy)return;
+
+ busy=true;
+
+ const button=document.getElementById("refresh");
+
+ button.disabled=true;
+
+ document.getElementById("status").textContent=
+  "Conectando y analizando mercados...";
+
+ const results=await Promise.all(
+  symbols.map(async item=>{
+   try{
+    return await analyze(item);
+   }catch(e){
+    return{
+     ...item,
+     signal:"ERROR",
+     error:e.message||"Error desconocido"
+    };
+   }
+  })
+ );
 
  render(results);
 
  const errors=results.filter(x=>x.signal==="ERROR").length;
- document.getElementById("status").textContent=
-  errors===3?"Error de conexión con Binance":
-  "Actualizado "+new Date().toLocaleTimeString()+
-  (errors?" · Algunos datos fallaron":" · Próxima actualización en 60 segundos");
+
+ if(errors===3){
+
+  document.getElementById("status").textContent=
+   "No se pudo conectar: "+
+   results.map(x=>x.name+": "+x.error).join(" | ");
+
+ }else if(errors>0){
+
+  document.getElementById("status").textContent=
+   "Conexión parcial · Algunos mercados fallaron";
+
+ }else{
+
+  document.getElementById("status").textContent=
+   "Actualizado "+new Date().toLocaleTimeString()+
+   " · Próxima actualización en 60 segundos";
+ }
 
  busy=false;
  button.disabled=false;
 }
 
+// Botón actualizar
 document.getElementById("refresh").onclick=scan;
+
+// Inicio automático
 scan();
+
+// Actualizar cada minuto
 setInterval(scan,60000);
+
 </script>
 </body>
 </html>
