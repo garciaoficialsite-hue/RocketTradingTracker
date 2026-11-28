@@ -108,7 +108,13 @@ public class MainActivity extends Activity {
 
                 } catch (Exception e) {
                     result = new JSONObject()
-                        .put("error", e.getMessage() == null
+                        } catch (Exception e) {
+    String message = e.getMessage();
+    if (message == null) {
+        message = "Error de conexión";
+    }
+
+    result = "{\"error\":" + JSONObject.quote(message) + "}";== null
                             ? "Error de conexión"
                             : e.getMessage())
                         .toString();
