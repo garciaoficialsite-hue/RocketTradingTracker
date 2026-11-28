@@ -84,38 +84,72 @@ function fmt(n){
   {minimumFractionDigits:2,maximumFractionDigits: n<10?4:2});
 }
 
-async function analyze(item){
- const url="https://api.binance.com/api/v3/klines?symbol="+
- item.symbol+"&interval=15m&limit=100";
+async function analyze(item)let nativeRequestId = 0;
+const nativeCallbacks = {};
 
- const response=await fetch(url);
- if(!response.ok)throw Error("Datos no disponibles");
+window.__nativeKlinesCallback = function(id, payload) {
+  const callback = nativeCallbacks[id];
+  if (!callback) return;
 
- const candles=await response.json();
- const closes=candles.map(c=>Number(c[4]));
- const volumes=candles.map(c=>Number(c[5]));
+  delete nativeCallbacks[id];
 
- const price=closes.at(-1);
- const ema9=ema(closes.slice(-40),9);
- const ema21=ema(closes.slice(-60),21);
- const currentRsi=rsi(closes);
+  try {
+    const data = JSON.parse(payload);
+    if (data.error) callback.reject(new Error(data.error));
+    else callback.resolve(data);
+  } catch (error) {
+    callback.reject(error);
+  }
+};
 
- const avgVolume=volumes.slice(-21,-1)
-  .reduce((a,b)=>a+b,0)/20;
+function getKlinesNative(symbol) {
+  return new Promise((resolve, reject) => {
+    if (!window.AndroidBridge) {
+      reject(new Error("Puente Android no disponible"));
+      return;
+    }
 
- const volumeStrong=volumes.at(-1)>avgVolume;
+    const id = String(++nativeRequestId);
+    nativeCallbacks[id] = { resolve, reject };
+    window.AndroidBridge.getKlines(symbol, id);
+  });
+}
 
- const bullish=price>ema9 && ema9>ema21 &&
-  currentRsi>50 && volumeStrong;
+async function analyze(item) {
+  const candles = await getKlinesNative(item.symbol);
 
- const bearish=price<ema9 && ema9<ema21 &&
-  currentRsi<50 && volumeStrong;
+  const closes = candles.map(c => Number(c[4]));
+  const volumes = candles.map(c => Number(c[5]));
 
- const signal=bullish?"BUY":bearish?"SELL":"WAIT";
+  const price = closes.at(-1);
+  const ema9 = ema(closes.slice(-40), 9);
+  const ema21 = ema(closes.slice(-60), 21);
+  const currentRsi = rsi(closes);
 
- return {...item,price,ema9,ema21,
-  rsi:currentRsi,volumeStrong,signal,
-  updated:new Date()};
+  const avgVolume = volumes.slice(-21, -1)
+    .reduce((a, b) => a + b, 0) / 20;
+
+  const volumeStrong = volumes.at(-1) > avgVolume;
+
+  const bullish = price > ema9 &&
+    ema9 > ema21 && currentRsi > 50 && volumeStrong;
+
+  const bearish = price < ema9 &&
+    ema9 < ema21 && currentRsi < 50 && volumeStrong;
+
+  const signal = bullish ? "BUY" :
+    bearish ? "SELL" : "WAIT";
+
+  return {
+    ...item,
+    price,
+    ema9,
+    ema21,
+    rsi: currentRsi,
+    volumeStrong,
+    signal,
+    updated: new Date()
+  };
 }
 
 function render(results){
