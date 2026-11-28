@@ -1,1 +1,210 @@
-<resources><style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:colorAccent">#31D39A</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#08101C</item><item name="android:navigationBarColor">#08101C</item><item name="android:windowBackground">#08101C</item></style></resources>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #08090B;
+  color: #F3F3F3;
+  font-family: Arial, sans-serif;
+  padding: 18px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+}
+
+header {
+  padding: 12px 0 22px;
+}
+
+h1 {
+  font-size: 25px;
+  margin: 0;
+  color: #E2B85C;
+}
+
+.sub {
+  color: #929292;
+  font-size: 13px;
+}
+
+.summary {
+  display: flex;
+  gap: 10px;
+}
+
+.panel, .coin {
+  background: #141519;
+  border: 1px solid #292929;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 12px 0;
+  transition: border-color .3s, transform .3s;
+}
+
+.coin:hover {
+  border-color: #8E6B2D;
+  transform: translateY(-2px);
+}
+
+.panel {
+  flex: 1;
+}
+
+.panel small {
+  color: #929292;
+}
+
+.panel b {
+  display: block;
+  font-size: 22px;
+  margin-top: 8px;
+  color: #E2B85C;
+}
+
+.coinhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.name {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.symbol {
+  color: #929292;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.price {
+  font-size: 22px;
+  font-weight: bold;
+  color: #E2B85C;
+  text-align: right;
+}
+
+.signal {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.BUY {
+  color: #55D6A0;
+  background: #102A20;
+  border: 1px solid #1B4936;
+}
+
+.SELL {
+  color: #FF7272;
+  background: #2D1719;
+  border: 1px solid #512628;
+}
+
+.WAIT {
+  color: #D9B65C;
+  background: #2A2417;
+  border: 1px solid #4A3B20;
+}
+
+.ERROR {
+  color: #FF7272;
+  background: #2D1719;
+}
+
+.metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 16px;
+  border-top: 1px solid #292929;
+  padding-top: 14px;
+}
+
+.metrics small {
+  display: block;
+  color: #929292;
+  font-size: 11px;
+}
+
+.metrics b {
+  font-size: 13px;
+  color: #E4E4E4;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  color: #929292;
+  font-size: 11px;
+  margin-top: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #B38A3E;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #E2B85C, #B88B3C);
+  color: #090909;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 12px;
+  transition: .25s;
+}
+
+button:active {
+  transform: scale(.98);
+  opacity: .85;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#status {
+  text-align: center;
+  color: #929292;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.coin {
+  animation: appear .4s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media(max-width:360px) {
+  .price {
+    font-size: 19px;
+  }
+  .summary {
+    gap: 6px;
+  }
+  .panel {
+    padding: 11px 8px;
+  }
+  .panel b {
+    font-size: 17px;
+  }
+}
+</style>
