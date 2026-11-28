@@ -39,6 +39,22 @@ th:first-child,td:first-child{text-align:left}
 .widget{width:100%;min-height:340px;overflow:hidden;border-radius:10px}
 .chart-buttons{display:flex;gap:6px;overflow:auto;margin-bottom:8px}
 .chart-buttons button{font-size:12px}
+
+/* GRAFICO RESPONSIVE: OCUPA CASI TODA LA PANTALLA */
+.chart-fullscreen-widget{
+ width:100%;
+ height:calc(100vh - 190px);
+ height:calc(100dvh - 190px);
+ min-height:520px;
+ overflow:hidden;
+ border-radius:10px;
+}
+.chart-fullscreen-widget .tradingview-widget-container,
+.chart-fullscreen-widget .tradingview-widget-container__widget{
+ width:100%;
+ height:100%;
+}
+
 .scanner-row{padding:13px 0;border-bottom:1px solid var(--border)}
 .scanner-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .scanner-details{font-size:12px;line-height:1.8;color:var(--muted);margin-top:8px}
@@ -121,7 +137,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px}
 <button onclick="loadChart('BINANCE:XRPUSDT')">XRP</button>
 <button onclick="loadChart('BINANCE:SOLUSDT')">SOL</button>
 </div>
-<div id="chartWidget" class="widget"></div>
+<div id="chartWidget" class="widget chart-fullscreen-widget"></div>
 </div>
 </section>
 
@@ -166,10 +182,7 @@ function esc(s){
  });
 }
 
-/* ===== BRIDGE ANDROID ASÍNCRONO =====
- Java envía callbackId + texto JSON.
- El HTML espera la respuesta antes de continuar.
-*/
+/* ===== BRIDGE ANDROID ASÍNCRONO ===== */
 window.__rocketCallback=function(id,payload){
  var entry=pendingCallbacks[String(id)];
  if(!entry)return;
@@ -294,14 +307,30 @@ function loadHeatmap(){
  el.firstChild.appendChild(s);
 }
 
-/* ===== TRADINGVIEW CHARTS ===== */
+/* ===== TRADINGVIEW CHARTS RESPONSIVE A PANTALLA ===== */
 function loadChart(symbol){
  var el=byId("chartWidget");
- el.innerHTML='<div class="tradingview-widget-container" style="height:420px;width:100%"><div class="tradingview-widget-container__widget" style="height:420px;width:100%"></div></div>';
+
+ /* Calcula altura según pantalla del teléfono */
+ var chartHeight=Math.max(520,window.innerHeight-190);
+
+ el.innerHTML='<div class="tradingview-widget-container" style="height:'+chartHeight+'px;width:100%"><div class="tradingview-widget-container__widget" style="height:'+chartHeight+'px;width:100%"></div></div>';
+
  var s=document.createElement("script");
  s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
  s.async=true;
- s.innerHTML=JSON.stringify({autosize:true,symbol:symbol,interval:"60",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",enable_publishing:false,allow_symbol_change:true,support_host:"https://www.tradingview.com"});
+ s.innerHTML=JSON.stringify({
+  autosize:true,
+  symbol:symbol,
+  interval:"60",
+  timezone:"Etc/UTC",
+  theme:"dark",
+  style:"1",
+  locale:"en",
+  enable_publishing:false,
+  allow_symbol_change:true,
+  support_host:"https://www.tradingview.com"
+ });
  el.firstChild.appendChild(s);
 }
 
@@ -317,7 +346,7 @@ function last(arr){return Array.isArray(arr)&&arr.length?arr[arr.length-1]:null}
 function ema(values,period){
  if(!values||values.length<period)return null;
  var k=2/(period+1),e=values[0];
- for(var i=1;i<values.length;i++)e=values[i]*k+e*(1-k);
+ for(var i=1;i<values.length;i++)e=values[i]*k+values[i]*(1-k);
  return e;
 }
 function rsi(values,period){
