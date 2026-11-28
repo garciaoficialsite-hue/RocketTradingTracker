@@ -1,20 +1,14 @@
 package com.rocket.tracker;
 
 import android.app.Activity;
-import android.app.Notification;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
-import android.app.NotificationChannel;
-import android.Manifest;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
@@ -44,8 +38,6 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        createNotificationChannel();
-        requestNotificationPermissionIfNeeded();
         webView = new WebView(this);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
@@ -54,26 +46,72 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleExternalLink(url);
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleExternalLink(request.getUrl().toString());
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new RocketBridge(), "RocketBridge");
         webView.loadUrl("file:///android_asset/index.html");
     }
 
-    public class RocketBridge {
-        @JavascriptInterface public boolean notificationsEnabled() {
-            if (Build.VERSION.SDK_INT >= 33 &&
-                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
-            if (Build.VERSION.SDK_INT >= 26) {
-                NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                NotificationChannel channel = manager == null ? null : manager.getNotificationChannel(NOTIFICATION_CHANNEL_ID);
-                return channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
+
+    // Instagram links (including intent:// redirects) are opened outside the WebView.
+    private boolean handleExternalLink(String url) {
+        if (url == null) return false;
+        if (url.startsWith("intent://")) {
+            try {
+                Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                String fallback = intent.getStringExtra("browser_fallback_url");
+                intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                intent.setComponent(null);
+                intent.setSelector(null);
+                try {
+                    startActivity(intent);
+                    return true;
+                } catch (Exception ignored) {
+                    openInstagramProfile(fallback);
+                    return true;
+                }
+            } catch (Exception ignored) {
+                openInstagramProfile(null);
+                return true;
             }
+        }
+        Uri uri;
+        try { uri = Uri.parse(url); } catch (Exception e) { return false; }
+        String scheme = uri.getScheme();
+        if (scheme != null && (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+            String host = uri.getHost();
+            if (host != null && (host.equalsIgnoreCase("instagram.com") || host.equalsIgnoreCase("www.instagram.com") || host.equalsIgnoreCase("instagr.am") || host.equalsIgnoreCase("www.instagr.am"))) {
+                openInstagramProfile(url);
+                return true;
+            }
+        }
+        if (scheme != null && !scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https") && !scheme.equalsIgnoreCase("file")) {
+            openInstagramProfile(null);
             return true;
         }
-        @JavascriptInterface public void notifySignal(String symbol, String signal, String price, String rsi) {
-            postSignalNotification(symbol, signal, price, rsi);
+        return false;
+    }
+
+    private void openInstagramProfile(String fallbackUrl) {
+        String target = "https://www.instagram.com/jose_jnc504/";
+        if (fallbackUrl != null && (fallbackUrl.startsWith("https://www.instagram.com/") || fallbackUrl.startsWith("https://instagram.com/"))) target = fallbackUrl;
+        try {
+            Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+            open.addCategory(Intent.CATEGORY_BROWSABLE);
+            startActivity(open);
+        } catch (Exception ignored) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/jose_jnc504/"))); } catch (Exception ignoredAgain) {}
         }
+    }
+
+    public class RocketBridge {
         @JavascriptInterface public void getMarkets(String callbackId) {
             requestCoinPaprikaMarkets(callbackId);
         }
@@ -95,52 +133,6 @@ public class MainActivity extends Activity {
             }
             request15mWithFallback(asset, callbackId);
         }
-    }
-
-    private static final String NOTIFICATION_CHANNEL_ID = "rocket_signals";
-    private static final int NOTIFICATION_PERMISSION_REQUEST = 8104;
-
-    private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (manager == null) return;
-            NotificationChannel channel = new NotificationChannel(
-                    NOTIFICATION_CHANNEL_ID, "Rocket Buy/Sell Signals", NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("Alertas de compra y venta del Rocket Scanner");
-            manager.createNotificationChannel(channel);
-        }
-    }
-
-    private void requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
-        }
-    }
-
-    private void postSignalNotification(String symbol, String signal, String price, String rsi) {
-        if (symbol == null || signal == null) return;
-        final String upper = signal.toUpperCase();
-        if (!("BUY".equals(upper) || "SELL".equals(upper))) return;
-        if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
-        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager == null) return;
-        Intent openApp = new Intent(this, MainActivity.class);
-        openApp.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pending = PendingIntent.getActivity(this, 0, openApp,
-                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
-        String title = ("BUY".equals(upper) ? "🚀 ROCKET — COMPRA " : "🔴 ROCKET — VENTA ") + symbol.toUpperCase();
-        String details = "Precio: " + (price == null || price.isEmpty() ? "—" : price) + " · RSI 14: " +
-                (rsi == null || rsi.isEmpty() ? "—" : rsi);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(this, NOTIFICATION_CHANNEL_ID)
-                : new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH);
-        builder.setSmallIcon(android.R.drawable.stat_notify_more)
-                .setContentTitle(title).setContentText(details).setStyle(new Notification.BigTextStyle().bigText(details))
-                .setContentIntent(pending).setAutoCancel(true);
-        int id = (symbol.toUpperCase().hashCode() & 0x7fffffff) % 100000 + ("BUY".equals(upper) ? 100000 : 200000);
-        manager.notify(id, builder.build());
     }
 
     // Primary market source: CoinPaprika. CoinGecko is only a fallback.
