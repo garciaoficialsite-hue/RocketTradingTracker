@@ -1,13 +1,15 @@
+
 package com.rocket.tracker;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
-import android.os.Handler;
-import android.os.Looper;
 
 import org.json.JSONObject;
 
@@ -16,18 +18,19 @@ import java.net.HttpURLConnection;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-
     private WebView webView;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private static final String API = "https://api.coingecko.com/api/v3";
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
-
-    private final Handler handler =
-            new Handler(Looper.getMainLooper());
+    // API key opcional de CoinGecko Demo.
+    // Déjalo vacío si todavía no tienes una.
+    private static final String CG_DEMO_API_KEY = "";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -39,112 +42,177 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportZoom(false);
 
         webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
 
-        webView.addJavascriptInterface(
-                new BinanceBridge(), "AndroidBridge");
+        webView.addJavascriptInterface(new RocketBridge(), "RocketBridge");
 
         webView.loadUrl("file:///android_asset/index.html");
     }
 
-    public class BinanceBridge {
+    public class RocketBridge {
 
         @JavascriptInterface
-        public void getKlines(String symbol, String callbackId) {
+        public void getMarkets(String callbackId) {
+            requestAsync(
+                "markets",
+                API + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h%2C7d",
+                callbackId
+            );
+        }
 
-            if (!symbol.matches("[A-Z0-9]{3,20}") ||
-                !callbackId.matches("[0-9]{1,10}")) {
+        @JavascriptInterface
+        public void getGlobal(String callbackId) {
+            requestAsync(
+                "global",
+                API + "/global",
+                callbackId
+            );
+        }
 
-                sendCallback(callbackId,
-                        "{\"error\":\"Solicitud inválida\"}");
+        @JavascriptInterface
+        public void getChart(String coinId, String days, String callbackId) {
+
+            if (!coinId.matches("[a-z0-9-]{1,80}") ||
+                !days.matches("[0-9]{1,3}")) {
+
+                sendCallback(
+                    callbackId,
+                    "{\"error\":\"Solicitud de historial inválida\"}"
+                );
+
                 return;
             }
 
-            executor.execute(() -> {
-                HttpURLConnection connection = null;
-                String result;
+            requestAsync(
+                "chart",
+                API + "/coins/" + coinId +
+                "/market_chart?vs_currency=usd&days=" + days,
+                callbackId
+            );
+        }
+    }
 
-                try {
-                    URL url = new URL(
-                        "https://api.binance.com/api/v3/klines"
-                        + "?symbol=" + symbol
-                        + "&interval=15m&limit=100"
+    private void requestAsync(String type, String url, String callbackId) {
+
+        if (callbackId == null ||
+            !callbackId.matches("[0-9]{1,10}")) {
+            return;
+        }
+
+        executor.execute(() -> {
+
+            HttpURLConnection connection = null;
+            String response;
+
+            try {
+                connection = (HttpURLConnection)
+                    new URL(url).openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(15000);
+
+                connection.setRequestProperty(
+                    "Accept",
+                    "application/json"
+                );
+
+                connection.setRequestProperty(
+                    "User-Agent",
+                    "RocketMarketRadar/1.0 Android"
+                );
+
+                if (!CG_DEMO_API_KEY.trim().isEmpty()) {
+                    connection.setRequestProperty(
+                        "x-cg-demo-api-key",
+                        CG_DEMO_API_KEY.trim()
                     );
-
-                    connection =
-                            (HttpURLConnection) url.openConnection();
-
-                    connection.setRequestMethod("GET");
-                    connection.setConnectTimeout(10000);
-                    connection.setReadTimeout(10000);
-
-                    int code = connection.getResponseCode();
-
-                    InputStream stream =
-                            (code >= 200 && code < 300)
-                            ? connection.getInputStream()
-                            : connection.getErrorStream();
-
-                    if (stream == null) {
-                        throw new Exception(
-                                "Respuesta vacía de Binance");
-                    }
-
-                    BufferedReader reader =
-                            new BufferedReader(
-                                    new InputStreamReader(stream));
-
-                    StringBuilder body = new StringBuilder();
-                    String line;
-
-                    while ((line = reader.readLine()) != null) {
-                        body.append(line);
-                    }
-
-                    reader.close();
-
-                    if (code >= 200 && code < 300) {
-                        result = body.toString();
-                    } else {
-                        result = "{\"error\":\"Binance HTTP "
-                                + code + "\"}";
-                    }
-
-                } catch (Exception e) {
-
-                    String message = e.getMessage();
-
-                    if (message == null) {
-                        message = "Error de conexión";
-                    }
-
-                    result = "{\"error\":"
-                            + JSONObject.quote(message) + "}";
-
-                } finally {
-
-                    if (connection != null) {
-                        connection.disconnect();
-                    }
                 }
 
-                sendCallback(callbackId, result);
-            });
+                int code = connection.getResponseCode();
+
+                InputStream stream =
+                    (code >= 200 && code < 300)
+                    ? connection.getInputStream()
+                    : connection.getErrorStream();
+
+                String body = readStream(stream);
+
+                if (code >= 200 && code < 300) {
+                    response = body;
+                } else if (code == 429) {
+                    response =
+                        "{\"error\":\"CoinGecko HTTP 429: límite de solicitudes. Espera y vuelve a intentar.\"}";
+                } else {
+                    response =
+                        "{\"error\":\"CoinGecko HTTP " + code + "\"}";
+                }
+
+            } catch (Exception e) {
+
+                String msg = e.getMessage() == null
+                    ? "Error de conexión"
+                    : e.getMessage();
+
+                response =
+                    "{\"error\":" + JSONObject.quote(msg) + "}";
+
+            } finally {
+
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+
+            sendCallback(callbackId, response);
+        });
+    }
+
+    private String readStream(InputStream stream) throws Exception {
+
+        if (stream == null) {
+            return "{\"error\":\"Respuesta vacía\"}";
         }
+
+        BufferedReader reader = new BufferedReader(
+            new InputStreamReader(
+                stream,
+                StandardCharsets.UTF_8
+            )
+        );
+
+        StringBuilder body = new StringBuilder();
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            body.append(line);
+        }
+
+        reader.close();
+
+        return body.toString();
     }
 
     private void sendCallback(String callbackId, String data) {
 
         String safeId = JSONObject.quote(callbackId);
-        String safeData = JSONObject.quote(data);
+
+        String safeData = JSONObject.quote(
+            data == null ? "" : data
+        );
 
         handler.post(() -> {
+
             if (webView != null) {
                 webView.evaluateJavascript(
-                        "window.__nativeKlinesCallback("
-                        + safeId + "," + safeData + ");",
-                        null
+                    "window.__rocketCallback(" +
+                    safeId + "," + safeData + ");",
+                    null
                 );
             }
         });
@@ -159,6 +227,7 @@ public class MainActivity extends Activity {
         }
 
         executor.shutdown();
+
         super.onDestroy();
     }
 }
