@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -117,7 +116,7 @@ button:disabled{opacity:.5}
 <button class="menu-trigger" id="menuOpen" aria-label="Abrir menú">☰</button>
 <div>
 <h1>🚀 ROCKET MARKET RADAR</h1>
-<p class="sub">Crypto dashboard · Kalshi Crypto Radar + TradingView</p>
+<p class="sub">Crypto dashboard · Kalshi Crypto 15M Radar</p>
 </div>
 </div>
 <span class="brandmark">✦</span>
@@ -140,7 +139,7 @@ button:disabled{opacity:.5}
 <button class="drawer-item" data-view="heatmap"><span class="mi">🗺️</span>Heatmap</button>
 <button class="drawer-item" data-view="scanner"><span class="mi">🎯</span>Scanner 15M</button>
 <button class="drawer-item" data-view="charts"><span class="mi">🕯️</span>Gráficos TradingView</button>
-<button class="drawer-item" data-view="kalshi"><span class="mi">₿</span>Kalshi Crypto</button>
+<button class="drawer-item" data-view="kalshi"><span class="mi">₿</span>Kalshi Crypto 15M</button>
 <a class="drawer-item drawer-instagram" href="https://www.instagram.com/jose_jnc504/" target="_blank" rel="noopener noreferrer"><span class="mi">📸</span>Follow Instagram</a>
 <div class="drawer-foot">Rocket Market Radar<br>Crypto signals · No es asesoramiento financiero</div>
 </aside>
@@ -193,16 +192,16 @@ button:disabled{opacity:.5}
 
 <section id="kalshi" class="view">
 <div class="card">
-<div class="sectiontitle">₿ KALSHI CRYPTO MARKETS · LIVE</div>
-<p class="sub">Bitcoin · Ethereum · Solana · XRP · Crypto only</p>
+<div class="sectiontitle">₿ KALSHI CRYPTO MARKETS · 15 MIN</div>
+<p class="sub">Solo mercados Crypto de 15 minutos · BTC · ETH · SOL · XRP · otras monedas</p>
 <div class="kalshi-toolbar" style="margin-top:12px">
 <input id="kalshiSearch" class="search" placeholder="Buscar BTC, ETH, SOL, XRP, DOGE…" autocomplete="off">
 <button id="kalshiRefresh">↻ Actualizar</button>
 </div>
-<div id="kalshiStatus" class="kalshi-status">Preparando conexión a Kalshi Crypto…</div>
+<div id="kalshiStatus" class="kalshi-status">Preparando conexión a Kalshi Crypto 15M…</div>
 <div id="kalshiCount" class="kalshi-count"></div>
 <div id="kalshiResults"><div class="empty">Conectando a Kalshi Crypto…</div></div>
-<div class="kalshi-safe">🛡️ Modo lectura. Solo se muestran mercados Crypto. Esta sección no realiza operaciones, no compra contratos y no usa dinero.</div>
+<div class="kalshi-safe">🛡️ Modo lectura. Filtro Crypto 15M. Solo se muestran mercados detectados como 15 minutos. Esta sección no realiza operaciones ni compra contratos.</div>
 </div>
 </section>
 
@@ -286,7 +285,7 @@ function setGlobal(g){
  document.getElementById('capChange').textContent='24h '+percent(g.market_cap_change_percentage_24h_usd);
 }
 
-/* Scanner calculations */
+/* Scanner */
 function ema(vals,period){
  if(vals.length<period)return null;
  const k=2/(period+1);let v=vals[0];
@@ -368,7 +367,7 @@ async function refreshAll(){
  }finally{isBusy=false;btn.disabled=false;}
 }
 
-/* ================= KALSHI CRYPTO ================= */
+/* KALSHI CRYPTO */
 
 function kalshiNum(m,keys){
  for(const key of keys){
@@ -378,7 +377,7 @@ function kalshiNum(m,keys){
  return null;
 }
 
-/* Normaliza precio a porcentaje */
+/* Normaliza precio */
 function kalshiPricePercent(value,isDollar){
  if(value===null||value===undefined)return null;
  let n=Number(value);
@@ -430,7 +429,7 @@ function kalshiTicker(m){
  return m.ticker||m.market_ticker||m.id||'';
 }
 
-/* Crypto keywords */
+/* Crypto list */
 const CRYPTO_LIST=[
  'bitcoin','btc','ethereum','ether','eth','solana','sol',
  'xrp','ripple','dogecoin','doge','litecoin','ltc',
@@ -475,6 +474,84 @@ function isCryptoKalshi(m){
  return nameMatch||tickerMatch;
 }
 
+/* =========================================
+   FILTRO ESTRICTO: SOLO MERCADOS DE 15 MIN
+   ========================================= */
+
+function is15MinuteKalshi(m){
+ const fields=[
+  m.title,
+  m.subtitle,
+  m.market_title,
+  m.ticker,
+  m.market_ticker,
+  m.event_ticker,
+  m.series_ticker,
+  m.event_title,
+  m.description
+ ].filter(Boolean).join(' ').toLowerCase();
+
+ /* Identificadores y texto explícito de 15 minutos */
+ const patterns=[
+  /\b15\s*m\b/i,
+  /\b15\s*min\b/i,
+  /\b15\s*mins\b/i,
+  /\b15\s*minute\b/i,
+  /\b15\s*minutes\b/i,
+  /\b15-minute\b/i,
+  /\b15min\b/i,
+  /\b15m\b/i,
+  /\bfifteen minutes?\b/i,
+  /\bquarter.hour\b/i
+ ];
+
+ if(patterns.some(p=>p.test(fields)))return true;
+
+ /* Si el mercado tiene duración/intervalo explícito */
+ const durationFields=[
+  m.duration_minutes,
+  m.interval_minutes,
+  m.period_minutes,
+  m.market_duration_minutes,
+  m.expiration_interval_minutes
+ ];
+
+ for(const value of durationFields){
+  if(value!==undefined&&value!==null){
+   const n=Number(value);
+   if(Number.isFinite(n)&&n===15)return true;
+  }
+ }
+
+ /* Si hay timestamps de inicio y cierre, comprobamos duración */
+ const startFields=[
+  m.start_time,
+  m.open_time,
+  m.created_time,
+  m.event_start_time
+ ];
+ const endFields=[
+  m.close_time,
+  m.expiration_time,
+  m.expiration_datetime,
+  m.end_time
+ ];
+
+ for(const start of startFields){
+  for(const end of endFields){
+   if(!start||!end)continue;
+   const a=new Date(start).getTime();
+   const b=new Date(end).getTime();
+   if(Number.isFinite(a)&&Number.isFinite(b)){
+    const minutes=Math.abs(b-a)/60000;
+    if(minutes>=14&&minutes<=16)return true;
+   }
+  }
+ }
+
+ return false;
+}
+
 function formatExpiry(m){
  const value=m.close_time||m.expiration_time||m.expiration_ts||m.expiration_datetime||'';
  if(!value)return'';
@@ -487,7 +564,11 @@ function renderKalshi(){
  const root=document.getElementById('kalshiResults');
  const search=(document.getElementById('kalshiSearch').value||'').trim().toLowerCase();
 
- const cryptoOnly=kalshiMarkets.filter(isCryptoKalshi);
+ /* Primero Crypto, después filtro de 15 minutos */
+ const cryptoOnly=kalshiMarkets
+  .filter(isCryptoKalshi)
+  .filter(is15MinuteKalshi);
+
  const filtered=cryptoOnly.filter(m=>{
   if(!search)return true;
   const text=[
@@ -498,10 +579,10 @@ function renderKalshi(){
  });
 
  document.getElementById('kalshiCount').textContent=
-  `Crypto: ${filtered.length} mercados mostrados · ${cryptoOnly.length} Crypto cargados`;
+  `Crypto 15M: ${filtered.length} mercados visibles · ${cryptoOnly.length} mercados 15M cargados`;
 
  if(!filtered.length){
-  root.innerHTML='<div class="empty">No hay mercados Crypto con esta búsqueda. Prueba BTC, Bitcoin, ETH, SOL o XRP.</div>';
+  root.innerHTML='<div class="empty">No se encontraron mercados Crypto de 15 minutos. Si Kalshi no tiene contratos 15M disponibles o el servidor no los devuelve, no aparecerán aquí.</div>';
   return;
  }
 
@@ -533,7 +614,7 @@ function renderKalshi(){
  }).join('');
 }
 
-/* Conexión Kalshi mejorada */
+/* Conexión Kalshi */
 async function refreshKalshi(force=false){
  if(kalshiBusy)return;
  kalshiBusy=true;
@@ -547,11 +628,9 @@ async function refreshKalshi(force=false){
  status.textContent='Conectando con servidor Rocket / Kalshi…';
 
  if(!kalshiMarkets.length)
-  root.innerHTML='<div class="empty">Cargando mercados Crypto…</div>';
+  root.innerHTML='<div class="empty">Buscando mercados Crypto 15M…</div>';
 
  try{
-  /* Solicitamos un límite superior.
-     El servidor puede imponer su propio máximo. */
   const url=KALSHI_SERVER+'/api/markets?limit=500&cryptoOnly=true';
   const response=await fetch(url,{
    method:'GET',
@@ -566,18 +645,20 @@ async function refreshKalshi(force=false){
 
   const received=Array.isArray(data.markets)?data.markets:[];
 
-  /* Aplicar filtro local adicional */
+  /* Guardamos Crypto y el render aplica filtro 15M */
   kalshiMarkets=received.filter(isCryptoKalshi);
   lastKalshiUpdate=Date.now();
 
   renderKalshi();
 
+  const crypto15=kalshiMarkets.filter(is15MinuteKalshi);
+
   status.className='kalshi-status ok';
   status.textContent='✓ Conectado · '+(data.source||'Kalshi Production')+
-   ' · '+kalshiMarkets.length+' mercados Crypto · '+new Date().toLocaleTimeString();
+   ' · '+crypto15.length+' mercados Crypto 15M · '+new Date().toLocaleTimeString();
 
-  if(!kalshiMarkets.length){
-   root.innerHTML='<div class="empty">El servidor respondió, pero no se recibieron mercados Crypto compatibles. Verifica el endpoint de Render.</div>';
+  if(!crypto15.length){
+   root.innerHTML='<div class="empty">El servidor respondió, pero no encontró mercados Crypto 15M en los datos recibidos. El servidor podría necesitar paginación o búsqueda específica de series 15M.</div>';
   }
 
  }catch(e){
@@ -624,7 +705,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeMenu();
 });
 
-/* 15-minute timer */
+/* Timer 15M */
 function update15mClock(){
  const now=Date.now(),cycle=15*60*1000;
  const start=Math.floor(now/cycle)*cycle,end=start+cycle,left=end-now;
