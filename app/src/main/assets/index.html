@@ -1,985 +1,386 @@
-HTML
 
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080d18">
 <title>Rocket Market Radar</title>
-
 <style>
-:root {
-  --bg:#080d18;
-  --panel:#111a2b;
-  --panel2:#0d1524;
-  --border:#202d43;
-  --text:#f1f5fb;
-  --muted:#91a0b7;
-  --green:#00d395;
-  --red:#ff5470;
-  --blue:#4da3ff;
-  --yellow:#ffc857;
-}
-
-* {
-  box-sizing:border-box;
-}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-}
-
-header {
-  padding:18px 16px;
-  border-bottom:1px solid var(--border);
-  background:#0b1220;
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-
-.brand {
-  font-size:22px;
-  font-weight:900;
-  letter-spacing:.5px;
-}
-
-.brand span {
-  color:var(--green);
-}
-
-.subtitle {
-  color:var(--muted);
-  font-size:12px;
-  margin-top:5px;
-}
-
-.topbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-}
-
-button {
-  border:1px solid var(--border);
-  background:#172337;
-  color:var(--text);
-  border-radius:10px;
-  padding:10px 13px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-button:active {
-  opacity:.7;
-}
-
-nav {
-  display:flex;
-  overflow-x:auto;
-  gap:8px;
-  padding:12px;
-  background:var(--bg);
-}
-
-nav button {
-  white-space:nowrap;
-  font-size:12px;
-}
-
-nav button.active {
-  background:#163a35;
-  border-color:var(--green);
-  color:var(--green);
-}
-
-main {
-  padding:12px;
-  max-width:1000px;
-  margin:auto;
-}
-
-.section {
-  display:none;
-}
-
-.section.active {
-  display:block;
-}
-
-.cards {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-
-.card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:14px;
-  margin-bottom:12px;
-}
-
-.metric-label {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.metric {
-  font-size:20px;
-  font-weight:bold;
-  margin-top:8px;
-  overflow-wrap:anywhere;
-}
-
-.metric-small {
-  font-size:16px;
-}
-
-.green {
-  color:var(--green);
-}
-
-.red {
-  color:var(--red);
-}
-
-.yellow {
-  color:var(--yellow);
-}
-
-.blue {
-  color:var(--blue);
-}
-
-h2 {
-  font-size:18px;
-  margin:10px 0 14px;
-}
-
-h3 {
-  font-size:15px;
-  margin:5px 0 12px;
-}
-
-.muted {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.status {
-  padding:9px 12px;
-  border-radius:9px;
-  background:var(--panel2);
-  color:var(--muted);
-  font-size:12px;
-  margin:8px 0;
-  overflow-wrap:anywhere;
-}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-}
-
-th {
-  font-size:11px;
-  color:var(--muted);
-  text-align:right;
-  padding:10px 5px;
-  border-bottom:1px solid var(--border);
-}
-
-th:first-child {
-  text-align:left;
-}
-
-td {
-  font-size:12px;
-  padding:12px 5px;
-  border-bottom:1px solid #1b2638;
-  text-align:right;
-}
-
-td:first-child {
-  text-align:left;
-}
-
-.coin-name {
-  font-weight:bold;
-}
-
-.coin-symbol {
-  color:var(--muted);
-  font-size:10px;
-  margin-top:3px;
-}
-
-.scroll {
-  overflow-x:auto;
-}
-
-.signal {
-  font-weight:bold;
-  padding:5px 8px;
-  border-radius:6px;
-  display:inline-block;
-}
-
-.buy {
-  background:#093d31;
-  color:var(--green);
-}
-
-.sell {
-  background:#481c2a;
-  color:var(--red);
-}
-
-.wait {
-  background:#41351c;
-  color:var(--yellow);
-}
-
-.widget {
-  width:100%;
-  min-height:350px;
-  overflow:hidden;
-  border-radius:12px;
-}
-
-.chart-buttons {
-  display:flex;
-  gap:6px;
-  overflow-x:auto;
-  padding-bottom:8px;
-}
-
-.chart-buttons button {
-  padding:8px 12px;
-  font-size:12px;
-}
-
-.scanner-row {
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-}
-
-.scanner-row:last-child {
-  border-bottom:0;
-}
-
-.scanner-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  margin-bottom:8px;
-}
-
-.scanner-details {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.8;
-}
-
-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  padding:25px 10px;
-}
-
-@media (min-width:600px) {
-  .cards {
-    grid-template-columns:repeat(4,minmax(0,1fr));
-  }
-}
+:root{--bg:#080d18;--panel:#111a2b;--border:#202d43;--text:#f1f5fb;--muted:#91a0b7;--green:#00d395;--red:#ff5470;--yellow:#ffc857;--blue:#4da3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0b1220;padding:14px;border-bottom:1px solid var(--border)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:900;font-size:21px}.brand span{color:var(--green)}
+.subtitle{font-size:11px;color:var(--muted);margin-top:4px}
+button{background:#172337;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-weight:bold}
+button:active{opacity:.7}
+nav{display:flex;overflow:auto;gap:7px;padding:10px}
+nav button{white-space:nowrap;font-size:12px}
+nav button.active{color:var(--green);border-color:var(--green);background:#163a35}
+main{max-width:1000px;margin:auto;padding:10px}
+.section{display:none}.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:11px}
+.label{font-size:11px;color:var(--muted)}
+.metric{font-size:20px;font-weight:bold;margin-top:7px;overflow-wrap:anywhere}
+h2{font-size:18px;margin:10px 0 14px}
+h3{font-size:14px;margin:4px 0 12px}
+.muted{font-size:12px;color:var(--muted)}
+.status{padding:9px;background:#0d1524;border-radius:9px;font-size:12px;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:300px}
+th,td{text-align:right;padding:10px 5px;border-bottom:1px solid #1b2638;font-size:12px}
+th{font-size:10px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+.coin-name{font-weight:bold}.coin-symbol{font-size:10px;color:var(--muted);margin-top:3px}
+.widget{width:100%;min-height:340px;overflow:hidden;border-radius:10px}
+.chart-buttons{display:flex;gap:6px;overflow:auto;margin-bottom:8px}
+.chart-buttons button{font-size:12px}
+.scanner-row{padding:13px 0;border-bottom:1px solid var(--border)}
+.scanner-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.scanner-details{font-size:12px;line-height:1.8;color:var(--muted);margin-top:8px}
+.signal{font-weight:bold;padding:5px 9px;border-radius:6px}
+.buy{color:var(--green);background:#093d31}.sell{color:var(--red);background:#481c2a}.wait{color:var(--yellow);background:#41351c}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:20px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="topbar">
-    <div>
-      <div class="brand">🚀 ROCKET <span>RADAR</span></div>
-      <div class="subtitle">Global crypto dashboard · CoinPaprika + Kraken + TradingView</div>
-    </div>
-    <button onclick="refreshAll()">↻ Actualizar</button>
-  </div>
+<div class="top">
+<div>
+<div class="brand">🚀 ROCKET <span>RADAR</span></div>
+<div class="subtitle">CoinPaprika · Kraken · TradingView</div>
+</div>
+<button onclick="refreshAll()">↻ Actualizar</button>
+</div>
 </header>
 
 <nav>
-  <button class="active" onclick="showSection('market',this)">Mercado</button>
-  <button onclick="showSection('movers',this)">Movers</button>
-  <button onclick="showSection('heatmap',this)">Heatmap</button>
-  <button onclick="showSection('scanner',this)">Scanner</button>
-  <button onclick="showSection('charts',this)">Gráficos</button>
+<button class="active" onclick="showSection('market',this)">Mercado</button>
+<button onclick="showSection('movers',this)">Movers</button>
+<button onclick="showSection('heatmap',this)">Heatmap</button>
+<button onclick="showSection('scanner',this)">Scanner</button>
+<button onclick="showSection('charts',this)">Gráficos</button>
 </nav>
 
 <main>
 
-<!-- MERCADO -->
-
-<div id="market" class="section active">
-  <h2>🌎 Mercado Global</h2>
-
-  <div class="cards">
-    <div class="card">
-      <div class="metric-label">Capitalización total</div>
-      <div class="metric" id="globalCap">--</div>
-    </div>
-
-    <div class="card">
-      <div class="metric-label">Volumen 24 horas</div>
-      <div class="metric" id="globalVolume">--</div>
-    </div>
-
-    <div class="card">
-      <div class="metric-label">Dominancia BTC</div>
-      <div class="metric" id="btcDominance">--</div>
-    </div>
-
-    <div class="card">
-      <div class="metric-label">Criptomonedas</div>
-      <div class="metric" id="cryptoCount">--</div>
-    </div>
-  </div>
-
-  <div class="status" id="marketStatus">Conectando al mercado...</div>
-
-  <div class="card">
-    <h3>📊 Criptomonedas principales</h3>
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Activo</th>
-            <th>Precio</th>
-            <th>24h</th>
-            <th>Cap.</th>
-          </tr>
-        </thead>
-        <tbody id="marketTable">
-          <tr><td colspan="4">Cargando mercado...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+<section id="market" class="section active">
+<h2>🌎 Mercado global</h2>
+<div class="cards">
+<div class="card"><div class="label">Capitalización total</div><div class="metric" id="globalCap">--</div></div>
+<div class="card"><div class="label">Volumen 24h</div><div class="metric" id="globalVolume">--</div></div>
+<div class="card"><div class="label">Dominancia BTC</div><div class="metric" id="btcDominance">--</div></div>
+<div class="card"><div class="label">Criptomonedas</div><div class="metric" id="cryptoCount">--</div></div>
 </div>
+<div class="status" id="marketStatus">Conectando...</div>
+<div class="card">
+<h3>📊 Principales activos</h3>
+<div class="scroll">
+<table><thead><tr><th>Activo</th><th>Precio</th><th>24h</th><th>Cap.</th></tr></thead>
+<tbody id="marketTable"><tr><td colspan="4">Cargando...</td></tr></tbody></table>
+</div></div>
+</section>
 
-<!-- MOVERS -->
-
-<div id="movers" class="section">
-  <h2>🔥 Movers del mercado</h2>
-
-  <div class="card">
-    <h3 class="green">🚀 Mayores subidas 24h</h3>
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr><th>Activo</th><th>Precio</th><th>24h</th></tr>
-        </thead>
-        <tbody id="topGainers"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3 class="red">📉 Mayores bajadas 24h</h3>
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr><th>Activo</th><th>Precio</th><th>24h</th></tr>
-        </thead>
-        <tbody id="topLosers"></tbody>
-      </table>
-    </div>
-  </div>
+<section id="movers" class="section">
+<h2>🔥 Movers 24 horas</h2>
+<div class="card"><h3 class="green">🚀 Mayores subidas</h3>
+<div class="scroll"><table><thead><tr><th>Activo</th><th>Precio</th><th>24h</th></tr></thead><tbody id="topGainers"></tbody></table></div>
 </div>
-
-<!-- HEATMAP -->
-
-<div id="heatmap" class="section">
-  <h2>🗺️ Crypto Heatmap</h2>
-  <div class="card">
-    <div class="muted">Mapa de mercado en tiempo real de TradingView</div>
-    <div id="heatmapWidget" class="widget"></div>
-  </div>
+<div class="card"><h3 class="red">📉 Mayores bajadas</h3>
+<div class="scroll"><table><thead><tr><th>Activo</th><th>Precio</th><th>24h</th></tr></thead><tbody id="topLosers"></tbody></table></div>
 </div>
+</section>
 
-<!-- SCANNER -->
+<section id="heatmap" class="section">
+<h2>🗺️ Heatmap</h2>
+<div class="card"><div class="muted">Mapa de criptomonedas · TradingView</div><div id="heatmapWidget" class="widget"></div></div>
+</section>
 
-<div id="scanner" class="section">
-  <h2>🔎 Rocket Scanner</h2>
-
-  <div class="card">
-    <div class="muted">
-      Análisis técnico experimental basado en RSI, EMA 9 y EMA 21.
-      Datos históricos de Kraken.
-    </div>
-    <div class="status" id="scannerStatus">Preparando scanner...</div>
-    <button onclick="runScanner()">⟳ Escanear ahora</button>
-    <div id="scannerResults"></div>
-  </div>
+<section id="scanner" class="section">
+<h2>🔎 Rocket Scanner</h2>
+<div class="card">
+<div class="muted">RSI 14 · EMA 9 · EMA 21 · Datos históricos Kraken. Señales experimentales.</div>
+<div class="status" id="scannerStatus">Scanner listo.</div>
+<button onclick="runScanner()">⟳ Escanear ahora</button>
+<div id="scannerResults"></div>
 </div>
+</section>
 
-<!-- CHARTS -->
-
-<div id="charts" class="section">
-  <h2>📈 Gráficos</h2>
-
-  <div class="card">
-    <div class="chart-buttons">
-      <button onclick="loadChart('BINANCE:BTCUSDT')">BTC</button>
-      <button onclick="loadChart('BINANCE:ETHUSDT')">ETH</button>
-      <button onclick="loadChart('BINANCE:XRPUSDT')">XRP</button>
-      <button onclick="loadChart('BINANCE:SOLUSDT')">SOL</button>
-    </div>
-
-    <div id="chartWidget" class="widget"></div>
-  </div>
+<section id="charts" class="section">
+<h2>📈 Gráficos</h2>
+<div class="card">
+<div class="chart-buttons">
+<button onclick="loadChart('BINANCE:BTCUSDT')">BTC</button>
+<button onclick="loadChart('BINANCE:ETHUSDT')">ETH</button>
+<button onclick="loadChart('BINANCE:XRPUSDT')">XRP</button>
+<button onclick="loadChart('BINANCE:SOLUSDT')">SOL</button>
 </div>
+<div id="chartWidget" class="widget"></div>
+</div>
+</section>
 
 </main>
-
-<footer>
-  Market data by CoinPaprika and Kraken. Charts & Heatmap by TradingView.<br>
-  Rocket Market Radar · Herramienta informativa, no asesoramiento financiero.
-</footer>
+<footer>Datos: CoinPaprika y Kraken · Gráficos: TradingView<br>Herramienta informativa, no asesoramiento financiero.</footer>
 
 <script>
 "use strict";
 
-var marketData = [];
-var scannerCache = {};
-var scannerBusy = false;
-var lastScannerRun = 0;
+/* ===== ESTADO ===== */
+var marketData=[];
+var scannerCache={};
+var scannerBusy=false;
+var callbackCounter=0;
+var pendingCallbacks={};
 
-function byId(id) {
-  return document.getElementById(id);
+/* ===== UTILIDADES ===== */
+function byId(id){return document.getElementById(id)}
+function fmtMoney(v){
+ var n=Number(v);if(!isFinite(n))return "--";
+ if(n>=1000)return "$"+n.toLocaleString("en-US",{maximumFractionDigits:2});
+ if(n>=1)return "$"+n.toLocaleString("en-US",{maximumFractionDigits:4});
+ return "$"+n.toLocaleString("en-US",{maximumFractionDigits:8});
+}
+function fmtCompact(v){
+ var n=Number(v);if(!isFinite(n))return "--";
+ if(Math.abs(n)>=1e12)return "$"+(n/1e12).toFixed(2)+"T";
+ if(Math.abs(n)>=1e9)return "$"+(n/1e9).toFixed(2)+"B";
+ if(Math.abs(n)>=1e6)return "$"+(n/1e6).toFixed(2)+"M";
+ if(Math.abs(n)>=1e3)return "$"+(n/1e3).toFixed(2)+"K";
+ return "$"+n.toFixed(2);
+}
+function pct(v){
+ var n=Number(v);if(!isFinite(n))return "--";
+ return (n>=0?"+":"")+n.toFixed(2)+"%";
+}
+function cls(v){return Number(v)>=0?"green":"red"}
+function safe(v){var n=Number(v);return isFinite(n)?n:0}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
 }
 
-function showSection(id,btn) {
-  document.querySelectorAll(".section").forEach(function(s) {
-    s.classList.remove("active");
-  });
-
-  document.querySelectorAll("nav button").forEach(function(b) {
-    b.classList.remove("active");
-  });
-
-  byId(id).classList.add("active");
-
-  if(btn) btn.classList.add("active");
-
-  if(id === "heatmap") loadHeatmap();
-  if(id === "charts") loadChart("BINANCE:BTCUSDT");
-  if(id === "scanner" && !lastScannerRun) runScanner();
-}
-
-function fmtMoney(value) {
-  var n = Number(value);
-
-  if(!isFinite(n)) return "--";
-
-  if(n >= 1000) {
-    return "$" + n.toLocaleString("en-US", {
-      maximumFractionDigits:2
-    });
-  }
-
-  if(n >= 1) {
-    return "$" + n.toLocaleString("en-US", {
-      maximumFractionDigits:4
-    });
-  }
-
-  return "$" + n.toLocaleString("en-US", {
-    maximumFractionDigits:8
-  });
-}
-
-function fmtCompact(value) {
-  var n = Number(value);
-
-  if(!isFinite(n)) return "--";
-
-  if(Math.abs(n) >= 1e12) return "$" + (n/1e12).toFixed(2) + "T";
-  if(Math.abs(n) >= 1e9) return "$" + (n/1e9).toFixed(2) + "B";
-  if(Math.abs(n) >= 1e6) return "$" + (n/1e6).toFixed(2) + "M";
-  if(Math.abs(n) >= 1e3) return "$" + (n/1e3).toFixed(2) + "K";
-
-  return "$" + n.toFixed(2);
-}
-
-function fmtPercent(value) {
-  var n = Number(value);
-
-  if(!isFinite(n)) return "--";
-
-  return (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
-}
-
-function changeClass(value) {
-  return Number(value) >= 0 ? "green" : "red";
-}
-
-function safeNumber(value) {
-  var n = Number(value);
-  return isFinite(n) ? n : 0;
-}
-
-function parseBridge(value) {
-  if(typeof value === "string") {
-    return JSON.parse(value);
-  }
-
-  return value;
-}
-
-/*
- Android bridge:
- getMarkets()
- getGlobal()
- getChart(id, days)
+/* ===== BRIDGE ANDROID ASÍNCRONO =====
+ Java envía callbackId + texto JSON.
+ El HTML espera la respuesta antes de continuar.
 */
+window.__rocketCallback=function(id,payload){
+ var entry=pendingCallbacks[String(id)];
+ if(!entry)return;
+ delete pendingCallbacks[String(id)];
+ clearTimeout(entry.timer);
+ try{
+  var data=typeof payload==="string"?JSON.parse(payload):payload;
+  if(data && data.error)entry.reject(new Error(data.error));
+  else entry.resolve(data);
+ }catch(e){entry.reject(e)}
+};
 
-function nativeCall(method,args) {
-  try {
-    if(!window.RocketBridge ||
-       typeof window.RocketBridge[method] !== "function") {
-      throw new Error("Puente Android no disponible");
-    }
-
-    return parseBridge(
-      window.RocketBridge[method].apply(
-        window.RocketBridge,
-        args || []
-      )
-    );
-  } catch(e) {
-    throw e;
+function nativeCall(method,args){
+ return new Promise(function(resolve,reject){
+  if(!window.RocketBridge||typeof window.RocketBridge[method]!=="function"){
+   reject(new Error("Puente Android no disponible"));
+   return;
   }
-}
-
-function loadMarkets() {
-  try {
-    var data = nativeCall("getMarkets",[]);
-
-    if(!Array.isArray(data)) {
-      throw new Error("Formato de mercado inválido");
-    }
-
-    marketData = data;
-
-    renderMarkets();
-    renderMovers();
-
-    byId("marketStatus").textContent =
-      "Mercado actualizado · " + new Date().toLocaleTimeString();
-
-  } catch(e) {
-    byId("marketStatus").textContent =
-      "Error de datos: " + e.message;
+  var id=String(++callbackCounter);
+  var timer=setTimeout(function(){
+   delete pendingCallbacks[id];
+   reject(new Error("Tiempo agotado esperando "+method));
+  },30000);
+  pendingCallbacks[id]={resolve:resolve,reject:reject,timer:timer};
+  try{
+   window.RocketBridge[method].apply(window.RocketBridge,(args||[]).concat(id));
+  }catch(e){
+   clearTimeout(timer);
+   delete pendingCallbacks[id];
+   reject(e);
   }
+ });
 }
 
-function loadGlobal() {
-  try {
-    var d = nativeCall("getGlobal",[]);
-
-    if(!d) throw new Error("Datos globales vacíos");
-
-    var cap = d.total_market_cap && d.total_market_cap.usd;
-    var vol = d.total_volume && d.total_volume.usd;
-    var btc = d.market_cap_percentage && d.market_cap_percentage.btc;
-    var count = d.active_cryptocurrencies;
-    var change = d.market_cap_change_percentage_24h_usd;
-
-    byId("globalCap").textContent = fmtCompact(cap);
-    byId("globalVolume").textContent = fmtCompact(vol);
-    byId("btcDominance").textContent =
-      safeNumber(btc).toFixed(2) + "%";
-    byId("cryptoCount").textContent =
-      safeNumber(count).toLocaleString();
-
-    if(change !== undefined && change !== null) {
-      byId("globalCap").className =
-        "metric " + changeClass(change);
-    }
-
-  } catch(e) {
-    byId("globalCap").textContent = "Error";
-    byId("globalVolume").textContent = "--";
-    byId("btcDominance").textContent = "--";
-    byId("cryptoCount").textContent = "--";
-
-    byId("marketStatus").textContent =
-      "Error global: " + e.message;
-  }
+/* ===== MERCADO ===== */
+async function loadMarkets(){
+ try{
+  var data=await nativeCall("getMarkets",[]);
+  if(!Array.isArray(data))throw new Error("Respuesta de mercado inválida");
+  marketData=data;
+  renderMarkets();
+  renderMovers();
+  byId("marketStatus").textContent="Mercado actualizado · "+new Date().toLocaleTimeString();
+ }catch(e){
+  byId("marketStatus").textContent="Error Mercado: "+e.message;
+ }
 }
 
-function renderMarkets() {
-  var tbody = byId("marketTable");
-
-  if(!marketData.length) {
-    tbody.innerHTML =
-      "<tr><td colspan='4'>No hay datos</td></tr>";
-    return;
-  }
-
-  var rows = marketData.slice(0,100);
-
-  tbody.innerHTML = rows.map(function(c) {
-    var change = safeNumber(c.price_change_percentage_24h);
-
-    return "<tr>" +
-      "<td><div class='coin-name'>" +
-      escapeHtml(c.name || "") +
-      "</div><div class='coin-symbol'>" +
-      escapeHtml(String(c.symbol || "").toUpperCase()) +
-      "</div></td>" +
-      "<td>" + fmtMoney(c.current_price) + "</td>" +
-      "<td class='" + changeClass(change) + "'>" +
-      fmtPercent(change) + "</td>" +
-      "<td>" + fmtCompact(c.market_cap) + "</td>" +
-      "</tr>";
-  }).join("");
+async function loadGlobal(){
+ try{
+  var d=await nativeCall("getGlobal",[]);
+  if(!d)throw new Error("Respuesta global vacía");
+  var cap=d.total_market_cap&&d.total_market_cap.usd;
+  var vol=d.total_volume&&d.total_volume.usd;
+  var btc=d.market_cap_percentage&&d.market_cap_percentage.btc;
+  byId("globalCap").textContent=fmtCompact(cap);
+  byId("globalVolume").textContent=fmtCompact(vol);
+  byId("btcDominance").textContent=safe(btc).toFixed(2)+"%";
+  byId("cryptoCount").textContent=safe(d.active_cryptocurrencies).toLocaleString();
+ }catch(e){
+  byId("globalCap").textContent="Error";
+  byId("globalVolume").textContent="--";
+  byId("btcDominance").textContent="--";
+  byId("cryptoCount").textContent="--";
+  byId("marketStatus").textContent="Error Global: "+e.message;
+ }
 }
 
-function renderMovers() {
-  if(!marketData.length) return;
-
-  var sorted = marketData.filter(function(c) {
-    return isFinite(Number(c.price_change_percentage_24h));
-  });
-
-  var gainers = sorted.slice().sort(function(a,b) {
-    return safeNumber(b.price_change_percentage_24h) -
-           safeNumber(a.price_change_percentage_24h);
-  }).slice(0,20);
-
-  var losers = sorted.slice().sort(function(a,b) {
-    return safeNumber(a.price_change_percentage_24h) -
-           safeNumber(b.price_change_percentage_24h);
-  }).slice(0,20);
-
-  byId("topGainers").innerHTML = gainers.map(moverRow).join("");
-  byId("topLosers").innerHTML = losers.map(moverRow).join("");
+function renderMarkets(){
+ var list=marketData.slice().sort(function(a,b){
+  return safe(a.market_cap_rank)-safe(b.market_cap_rank);
+ }).slice(0,100);
+ if(!list.length){
+  byId("marketTable").innerHTML="<tr><td colspan='4'>No hay datos</td></tr>";
+  return;
+ }
+ byId("marketTable").innerHTML=list.map(function(c){
+  var ch=safe(c.price_change_percentage_24h);
+  return "<tr><td><div class='coin-name'>"+esc(c.name)+"</div><div class='coin-symbol'>"+esc(String(c.symbol||"").toUpperCase())+"</div></td>"+
+  "<td>"+fmtMoney(c.current_price)+"</td><td class='"+cls(ch)+"'>"+pct(ch)+"</td><td>"+fmtCompact(c.market_cap)+"</td></tr>";
+ }).join("");
 }
 
-function moverRow(c) {
-  var change = safeNumber(c.price_change_percentage_24h);
-
-  return "<tr>" +
-    "<td><div class='coin-name'>" +
-    escapeHtml(c.name || "") +
-    "</div><div class='coin-symbol'>" +
-    escapeHtml(String(c.symbol || "").toUpperCase()) +
-    "</div></td>" +
-    "<td>" + fmtMoney(c.current_price) + "</td>" +
-    "<td class='" + changeClass(change) + "'>" +
-    fmtPercent(change) + "</td>" +
-    "</tr>";
+function moverRow(c){
+ var ch=safe(c.price_change_percentage_24h);
+ return "<tr><td><div class='coin-name'>"+esc(c.name)+"</div><div class='coin-symbol'>"+esc(String(c.symbol||"").toUpperCase())+"</div></td><td>"+fmtMoney(c.current_price)+"</td><td class='"+cls(ch)+"'>"+pct(ch)+"</td></tr>";
+}
+function renderMovers(){
+ var valid=marketData.filter(function(c){return isFinite(Number(c.price_change_percentage_24h))});
+ var ups=valid.slice().sort(function(a,b){return safe(b.price_change_percentage_24h)-safe(a.price_change_percentage_24h)}).slice(0,25);
+ var downs=valid.slice().sort(function(a,b){return safe(a.price_change_percentage_24h)-safe(b.price_change_percentage_24h)}).slice(0,25);
+ byId("topGainers").innerHTML=ups.map(moverRow).join("");
+ byId("topLosers").innerHTML=downs.map(moverRow).join("");
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g,function(ch) {
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[ch];
-  });
+async function refreshAll(){
+ byId("marketStatus").textContent="Actualizando mercado y estadísticas...";
+ await Promise.all([loadMarkets(),loadGlobal()]);
 }
 
-function refreshAll() {
-  loadMarkets();
-  loadGlobal();
+/* ===== NAVEGACIÓN ===== */
+function showSection(id,btn){
+ document.querySelectorAll(".section").forEach(function(s){s.classList.remove("active")});
+ document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active")});
+ byId(id).classList.add("active");
+ if(btn)btn.classList.add("active");
+ if(id==="heatmap")loadHeatmap();
+ if(id==="charts")loadChart("BINANCE:BTCUSDT");
+ if(id==="scanner")runScanner();
 }
 
-/* HEATMAP */
-
-function loadHeatmap() {
-  var el = byId("heatmapWidget");
-
-  if(el.dataset.loaded === "1") return;
-
-  el.dataset.loaded = "1";
-
-  el.innerHTML =
-    '<div class="tradingview-widget-container" style="height:350px;width:100%">' +
-    '<div class="tradingview-widget-container__widget" style="height:350px;width:100%"></div>' +
-    '</div>';
-
-  var script = document.createElement("script");
-  script.src =
-    "https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js";
-  script.async = true;
-
-  script.innerHTML = JSON.stringify({
-    dataSource:"Crypto",
-    blockSize:"market_cap",
-    blockColor:"change",
-    locale:"en",
-    symbolUrl:"",
-    colorTheme:"dark",
-    isTransparent:true,
-    width:"100%",
-    height:"350",
-    displayCurrency:"USD"
-  });
-
-  el.firstChild.appendChild(script);
+/* ===== TRADINGVIEW HEATMAP ===== */
+function loadHeatmap(){
+ var el=byId("heatmapWidget");
+ if(el.dataset.loaded==="1")return;
+ el.dataset.loaded="1";
+ el.innerHTML='<div class="tradingview-widget-container" style="height:350px;width:100%"><div class="tradingview-widget-container__widget" style="height:350px;width:100%"></div></div>';
+ var s=document.createElement("script");
+ s.src="https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js";
+ s.async=true;
+ s.innerHTML=JSON.stringify({dataSource:"Crypto",blockSize:"market_cap",blockColor:"change",locale:"en",colorTheme:"dark",isTransparent:true,width:"100%",height:"350",displayCurrency:"USD"});
+ el.firstChild.appendChild(s);
 }
 
-/* CHARTS */
-
-function loadChart(symbol) {
-  var el = byId("chartWidget");
-
-  el.innerHTML =
-    '<div class="tradingview-widget-container" style="height:420px;width:100%">' +
-    '<div class="tradingview-widget-container__widget" style="height:420px;width:100%"></div>' +
-    '</div>';
-
-  var script = document.createElement("script");
-
-  script.src =
-    "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  script.async = true;
-
-  script.innerHTML = JSON.stringify({
-    autosize:true,
-    symbol:symbol,
-    interval:"60",
-    timezone:"Etc/UTC",
-    theme:"dark",
-    style:"1",
-    locale:"en",
-    enable_publishing:false,
-    allow_symbol_change:true,
-    support_host:"https://www.tradingview.com"
-  });
-
-  el.firstChild.appendChild(script);
+/* ===== TRADINGVIEW CHARTS ===== */
+function loadChart(symbol){
+ var el=byId("chartWidget");
+ el.innerHTML='<div class="tradingview-widget-container" style="height:420px;width:100%"><div class="tradingview-widget-container__widget" style="height:420px;width:100%"></div></div>';
+ var s=document.createElement("script");
+ s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+ s.async=true;
+ s.innerHTML=JSON.stringify({autosize:true,symbol:symbol,interval:"60",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",enable_publishing:false,allow_symbol_change:true,support_host:"https://www.tradingview.com"});
+ el.firstChild.appendChild(s);
 }
 
-/* SCANNER */
-
-var scanCoins = [
-  {id:"bitcoin",name:"Bitcoin",symbol:"BTC"},
-  {id:"ethereum",name:"Ethereum",symbol:"ETH"},
-  {id:"ripple",name:"XRP",symbol:"XRP"},
-  {id:"solana",name:"Solana",symbol:"SOL"}
+/* ===== SCANNER ===== */
+var scanCoins=[
+ {id:"bitcoin",name:"Bitcoin",symbol:"BTC"},
+ {id:"ethereum",name:"Ethereum",symbol:"ETH"},
+ {id:"ripple",name:"XRP",symbol:"XRP"},
+ {id:"solana",name:"Solana",symbol:"SOL"}
 ];
 
-function lastValue(arr) {
-  if(!Array.isArray(arr) || !arr.length) return null;
-  return arr[arr.length-1];
+function last(arr){return Array.isArray(arr)&&arr.length?arr[arr.length-1]:null}
+function ema(values,period){
+ if(!values||values.length<period)return null;
+ var k=2/(period+1),e=values[0];
+ for(var i=1;i<values.length;i++)e=values[i]*k+e*(1-k);
+ return e;
+}
+function rsi(values,period){
+ if(!values||values.length<=period)return null;
+ var gain=0,loss=0;
+ for(var i=values.length-period;i<values.length;i++){
+  var d=values[i]-values[i-1];
+  if(d>0)gain+=d;else loss-=d;
+ }
+ if(loss===0)return 100;
+ return 100-(100/(1+gain/loss));
+}
+function signalFor(r,e9,e21,p){
+ if(r===null||e9===null||e21===null)return {signal:"WAIT",cls:"wait",reason:"Datos insuficientes"};
+ if(r<35&&e9>e21&&p>e9)return {signal:"BUY",cls:"buy",reason:"RSI bajo y tendencia positiva"};
+ if(r>70&&e9<e21&&p<e9)return {signal:"SELL",cls:"sell",reason:"RSI alto y tendencia negativa"};
+ if(e9>e21&&r>=50&&r<=70)return {signal:"BUY",cls:"buy",reason:"EMA 9 arriba EMA 21"};
+ if(e9<e21&&r<50)return {signal:"SELL",cls:"sell",reason:"EMA 9 abajo EMA 21"};
+ return {signal:"WAIT",cls:"wait",reason:"Sin confirmación clara"};
 }
 
-function calculateEMA(values,period) {
-  if(!values || values.length < period) return null;
-
-  var multiplier = 2/(period+1);
-  var ema = values[0];
-
-  for(var i=1;i<values.length;i++) {
-    ema = (values[i]-ema)*multiplier+ema;
-  }
-
-  return ema;
+async function scanOne(coin){
+ var data=scannerCache[coin.id];
+ if(!data){
+  data=await nativeCall("getChart",[coin.id,"7"]);
+  scannerCache[coin.id]=data;
+ }
+ if(!data||!Array.isArray(data.prices)||data.prices.length<22)throw new Error("Histórico insuficiente");
+ var prices=data.prices.map(function(x){return Number(x[1])}).filter(function(x){return isFinite(x)&&x>0});
+ if(prices.length<22)throw new Error("No hay suficientes muestras");
+ var p=last(prices),r=rsi(prices,14),e9=ema(prices.slice(-30),9),e21=ema(prices.slice(-50),21);
+ return {coin:coin,price:p,rsi:r,ema9:e9,ema21:e21,signal:signalFor(r,e9,e21,p),volume:last(data.total_volumes)};
 }
 
-function calculateRSI(values,period) {
-  if(!values || values.length <= period) return null;
-
-  var gains = 0;
-  var losses = 0;
-
-  for(var i=values.length-period;i<values.length;i++) {
-    var diff = values[i]-values[i-1];
-
-    if(diff > 0) gains += diff;
-    else losses -= diff;
-  }
-
-  if(losses === 0) return 100;
-
-  var rs = gains/losses;
-
-  return 100-(100/(1+rs));
+function scannerItem(x){
+ var s=x.signal,c=x.coin;
+ return "<div class='scanner-row'><div class='scanner-head'><strong>"+esc(c.name)+" ("+c.symbol+")</strong><span class='signal "+s.cls+"'>"+s.signal+"</span></div><div class='scanner-details'>"+
+ "Precio: <strong>"+fmtMoney(x.price)+"</strong><br>RSI 14: "+(x.rsi===null?"--":x.rsi.toFixed(2))+"<br>EMA 9: "+fmtMoney(x.ema9)+"<br>EMA 21: "+fmtMoney(x.ema21)+"<br>Volumen: "+(x.volume?fmtMoney(x.volume[1]):"--")+"<br>Motivo: "+s.reason+"</div></div>";
 }
 
-function scannerSignal(rsi,ema9,ema21,price) {
-  if(rsi === null || ema9 === null || ema21 === null) {
-    return {
-      signal:"WAIT",
-      className:"wait",
-      reason:"Datos insuficientes"
-    };
+async function runScanner(){
+ if(scannerBusy)return;
+ scannerBusy=true;
+ byId("scannerStatus").textContent="Escaneando activos... (puede tardar)";
+ byId("scannerResults").innerHTML="";
+ var results=[],errors=[];
+ for(var i=0;i<scanCoins.length;i++){
+  try{
+   var item=await scanOne(scanCoins[i]);
+   results.push(item);
+  }catch(e){
+   errors.push(scanCoins[i].symbol+": "+e.message);
   }
-
-  if(rsi < 35 && ema9 > ema21 && price > ema9) {
-    return {
-      signal:"BUY",
-      className:"buy",
-      reason:"RSI bajo + tendencia alcista"
-    };
-  }
-
-  if(rsi > 70 && ema9 < ema21 && price < ema9) {
-    return {
-      signal:"SELL",
-      className:"sell",
-      reason:"RSI alto + tendencia bajista"
-    };
-  }
-
-  if(ema9 > ema21 && rsi >= 50 && rsi <= 70) {
-    return {
-      signal:"BUY",
-      className:"buy",
-      reason:"EMA 9 por encima EMA 21"
-    };
-  }
-
-  if(ema9 < ema21 && rsi < 50) {
-    return {
-      signal:"SELL",
-      className:"sell",
-      reason:"EMA 9 por debajo EMA 21"
-    };
-  }
-
-  return {
-    signal:"WAIT",
-    className:"wait",
-    reason:"Sin confirmación clara"
-  };
+ }
+ if(results.length)byId("scannerResults").innerHTML=results.map(scannerItem).join("");
+ else byId("scannerResults").innerHTML="<div class='status'>No se pudieron obtener datos del Scanner.</div>";
+ byId("scannerStatus").textContent=errors.length?"Escaneo parcial: "+errors.join(" · "):"Escaneo completado · "+new Date().toLocaleTimeString();
+ scannerBusy=false;
 }
 
-function scanOne(coin) {
-  var data = scannerCache[coin.id];
-
-  if(!data) {
-    data = nativeCall("getChart",[coin.id,"7"]);
-    scannerCache[coin.id] = data;
-  }
-
-  if(!data || !data.prices || data.prices.length < 22) {
-    throw new Error("Histórico insuficiente");
-  }
-
-  var prices = data.prices.map(function(row) {
-    return Number(row[1]);
-  }).filter(function(p) {
-    return isFinite(p) && p > 0;
-  });
-
-  if(prices.length < 22) {
-    throw new Error("No hay suficientes precios");
-  }
-
-  var price = lastValue(prices);
-  var rsi = calculateRSI(prices,14);
-  var ema9 = calculateEMA(prices.slice(-30),9);
-  var ema21 = calculateEMA(prices.slice(-50),21);
-
-  var signal = scannerSignal(rsi,ema9,ema21,price);
-
-  return {
-    coin:coin,
-    price:price,
-    rsi:rsi,
-    ema9:ema9,
-    ema21:ema21,
-    signal:signal,
-    volume:lastValue(data.total_volumes)
-  };
-}
-
-function renderScannerItem(result) {
-  var coin = result.coin;
-  var s = result.signal;
-
-  return "<div class='scanner-row'>" +
-    "<div class='scanner-head'>" +
-    "<strong>" + coin.name + " (" + coin.symbol + ")</strong>" +
-    "<span class='signal " + s.className + "'>" +
-    s.signal + "</span></div>" +
-    "<div class='scanner-details'>" +
-    "Precio: <strong>" + fmtMoney(result.price) + "</strong><br>" +
-    "RSI 14: " + (result.rsi === null ? "--" : result.rsi.toFixed(2)) + "<br>" +
-    "EMA 9: " + fmtMoney(result.ema9) + "<br>" +
-    "EMA 21: " + fmtMoney(result.ema21) + "<br>" +
-    "Volumen histórico: " +
-    (result.volume ? fmtMoney(result.volume[1]) : "--") +
-    "<br>Motivo: " + s.reason +
-    "</div></div>";
-}
-
-function runScanner() {
-  if(scannerBusy) return;
-
-  scannerBusy = true;
-
-  byId("scannerStatus").textContent =
-    "Escaneando activos...";
-
-  byId("scannerResults").innerHTML = "";
-
-  var results = [];
-  var errors = [];
-
-  for(var i=0;i<scanCoins.length;i++) {
-    try {
-      var result = scanOne(scanCoins[i]);
-      results.push(result);
-    } catch(e) {
-      errors.push(scanCoins[i].symbol + ": " + e.message);
-    }
-  }
-
-  if(results.length) {
-    byId("scannerResults").innerHTML =
-      results.map(renderScannerItem).join("");
-  } else {
-    byId("scannerResults").innerHTML =
-      "<div class='status'>No se pudo obtener el análisis.</div>";
-  }
-
-  if(errors.length) {
-    byId("scannerStatus").textContent =
-      "Escaneo parcial: " + errors.join(" | ");
-  } else {
-    byId("scannerStatus").textContent =
-      "Escaneo completado · " + new Date().toLocaleTimeString();
-  }
-
-  lastScannerRun = Date.now();
-  scannerBusy = false;
-}
-
-/* ARRANQUE */
-
+/* ===== INICIO ===== */
 refreshAll();
-
-setInterval(function() {
-  refreshAll();
-},300000);
-
+setInterval(refreshAll,300000);
 </script>
 </body>
 </html>
