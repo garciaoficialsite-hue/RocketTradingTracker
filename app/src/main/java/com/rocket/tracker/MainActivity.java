@@ -19,6 +19,9 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -27,7 +30,6 @@ public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private static final String API = "https://api.coingecko.com/api/v3";
-    private static final String KRAKEN = "https://api.kraken.com/0/public/OHLC";
     // Optional CoinGecko Demo API key. Leave blank for public/keyless mode.
     private static final String CG_DEMO_API_KEY = "";
 
@@ -55,61 +57,128 @@ public class MainActivity extends Activity {
             requestAsync(API + "/global", callbackId);
         }
         @JavascriptInterface public void getChart(String coinId, String interval, String callbackId) {
-            String pair;
+            if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
+            if (!("15".equals(interval) || "15m".equalsIgnoreCase(interval))) {
+                sendCallback(callbackId, errorJson("Intervalo solicitado inválido: use 15m")); return;
+            }
+            String asset;
             switch (coinId) {
-                case "bitcoin": pair = "XBTUSD"; break;
-                case "ethereum": pair = "ETHUSD"; break;
-                case "ripple": pair = "XRPUSD"; break;
-                case "solana": pair = "SOLUSD"; break;
-                default: sendCallback(callbackId, "{\"error\":\"Activo no admitido para Kraken\"}"); return;
+                case "bitcoin": asset = "BTC"; break;
+                case "ethereum": asset = "ETH"; break;
+                case "ripple": asset = "XRP"; break;
+                case "solana": asset = "SOL"; break;
+                default: sendCallback(callbackId, errorJson("Activo no admitido para Scanner")); return;
             }
-            if (!"15".equals(interval)) {
-                sendCallback(callbackId, "{\"error\":\"El Scanner solicita velas de 15 minutos\"}"); return;
-            }
-            requestKraken(pair, callbackId);
+            request15mWithFallback(asset, callbackId);
         }
     }
 
-    private void requestKraken(String pair, String callbackId) {
-        if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
+    // Real 15-minute OHLCV sources with automatic fallback. Only return data after validation.
+    private void request15mWithFallback(String asset, String callbackId) {
         executor.execute(() -> {
-            HttpURLConnection conn = null;
             String response;
+            StringBuilder failures = new StringBuilder();
             try {
-                conn = (HttpURLConnection) new URL(KRAKEN + "?pair=" + pair + "&interval=15").openConnection();
-                conn.setRequestMethod("GET"); conn.setConnectTimeout(12000); conn.setReadTimeout(15000);
-                conn.setRequestProperty("Accept", "application/json");
-                conn.setRequestProperty("User-Agent", "RocketMarketRadar/1.0 Android");
-                int code = conn.getResponseCode();
-                InputStream stream = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
-                String body = readStream(stream);
-                if (code < 200 || code >= 300) throw new Exception("Kraken HTTP " + code);
-                JSONObject root = new JSONObject(body);
-                JSONArray errors = root.optJSONArray("error");
-                if (errors != null && errors.length() > 0) throw new Exception(errors.toString());
-                JSONObject result = root.getJSONObject("result");
-                String key = null;
-                java.util.Iterator<String> keys = result.keys();
-                while (keys.hasNext()) { String k = keys.next(); if (!"last".equals(k)) { key = k; break; } }
-                if (key == null) throw new Exception("Kraken: no OHLC payload");
-                JSONArray candles = result.getJSONArray(key);
-                JSONArray prices = new JSONArray();
-                JSONArray volumes = new JSONArray();
-                for (int i = 0; i < candles.length(); i++) {
-                    JSONArray c = candles.getJSONArray(i);
-                    long timestamp = c.getLong(0) * 1000L;
-                    double close = c.getDouble(4);
-                    double volume = c.getDouble(6);
-                    JSONArray priceItem = new JSONArray(); priceItem.put(timestamp); priceItem.put(close); prices.put(priceItem);
-                    JSONArray volumeItem = new JSONArray(); volumeItem.put(timestamp); volumeItem.put(volume); volumes.put(volumeItem);
+                JSONObject data = fetchCoinbase15m(asset);
+                data.put("source", "Coinbase");
+                response = data.toString();
+            } catch (Exception e1) {
+                failures.append("Coinbase: ").append(shortError(e1));
+                try {
+                    JSONObject data = fetchBitstamp15m(asset);
+                    data.put("source", "Bitstamp");
+                    response = data.toString();
+                } catch (Exception e2) {
+                    failures.append(" | Bitstamp: ").append(shortError(e2));
+                    try {
+                        JSONObject data = fetchBinanceUs15m(asset);
+                        data.put("source", "Binance.US");
+                        response = data.toString();
+                    } catch (Exception e3) {
+                        failures.append(" | Binance.US: ").append(shortError(e3));
+                        response = errorJson("No se pudo conectar a ninguna fuente de velas 15m. " + failures);
+                    }
                 }
-                JSONObject output = new JSONObject(); output.put("prices", prices); output.put("total_volumes", volumes); output.put("timeframe", "15m");
-                response = output.toString();
-            } catch (Exception e) {
-                response = errorJson("Kraken 15m: " + (e.getMessage() == null ? "error de datos" : e.getMessage()));
-            } finally { if (conn != null) conn.disconnect(); }
+            }
             sendCallback(callbackId, response);
         });
+    }
+
+    private JSONObject fetchCoinbase15m(String asset) throws Exception {
+        String product = asset + "-USD";
+        long now = System.currentTimeMillis();
+        long start = now - (300L * 900L * 1000L);
+        SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+        String url = "https://api.exchange.coinbase.com/products/" + product + "/candles?granularity=900&start=" + iso.format(new Date(start)) + "&end=" + iso.format(new Date(now));
+        JSONArray rows = new JSONArray(httpGet(url));
+        JSONArray prices = new JSONArray(), volumes = new JSONArray();
+        // Coinbase: [time, low, high, open, close, volume], newest first.
+        for (int i = rows.length() - 1; i >= 0; i--) {
+            JSONArray row = rows.getJSONArray(i);
+            addPoint(prices, volumes, row.getLong(0) * 1000L, row.getDouble(4), row.getDouble(5));
+        }
+        return buildCandleData(prices, volumes, "15m", "Coinbase");
+    }
+
+    private JSONObject fetchBitstamp15m(String asset) throws Exception {
+        String pair = asset.toLowerCase() + "usd";
+        String url = "https://www.bitstamp.net/api/v2/ohlc/" + pair + "/?step=900&limit=100";
+        JSONObject root = new JSONObject(httpGet(url));
+        JSONArray rows = root.getJSONObject("data").getJSONArray("ohlc");
+        JSONArray prices = new JSONArray(), volumes = new JSONArray();
+        // Sort ascending by timestamp to make indicators chronological.
+        java.util.ArrayList<JSONObject> sorted = new java.util.ArrayList<>();
+        for (int i = 0; i < rows.length(); i++) sorted.add(rows.getJSONObject(i));
+        java.util.Collections.sort(sorted, (a,b) -> Long.compare(a.optLong("timestamp"), b.optLong("timestamp")));
+        for (JSONObject row : sorted) addPoint(prices, volumes, row.getLong("timestamp") * 1000L, row.getDouble("close"), row.getDouble("volume"));
+        return buildCandleData(prices, volumes, "15m", "Bitstamp");
+    }
+
+    private JSONObject fetchBinanceUs15m(String asset) throws Exception {
+        String symbol = asset + "USD";
+        String url = "https://api.binance.us/api/v3/klines?symbol=" + symbol + "&interval=15m&limit=100";
+        JSONArray rows = new JSONArray(httpGet(url));
+        JSONArray prices = new JSONArray(), volumes = new JSONArray();
+        for (int i = 0; i < rows.length(); i++) {
+            JSONArray row = rows.getJSONArray(i);
+            addPoint(prices, volumes, row.getLong(0), row.getDouble(4), row.getDouble(5));
+        }
+        return buildCandleData(prices, volumes, "15m", "Binance.US");
+    }
+
+    private String httpGet(String url) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setRequestMethod("GET"); conn.setConnectTimeout(6500); conn.setReadTimeout(8500);
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("User-Agent", "RocketMarketRadar/2.0 Android");
+            int code = conn.getResponseCode();
+            InputStream stream = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
+            String body = readStream(stream);
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            if (body == null || body.trim().isEmpty()) throw new Exception("respuesta vacía");
+            return body;
+        } finally { if (conn != null) conn.disconnect(); }
+    }
+
+    private void addPoint(JSONArray prices, JSONArray volumes, long time, double price, double volume) throws Exception {
+        if (time <= 0 || (Double.isNaN(price) || Double.isInfinite(price)) || (Double.isNaN(volume) || Double.isInfinite(volume)) || price <= 0) return;
+        JSONArray p = new JSONArray(); p.put(time); p.put(price); prices.put(p);
+        JSONArray v = new JSONArray(); v.put(time); v.put(volume); volumes.put(v);
+    }
+
+    private JSONObject buildCandleData(JSONArray prices, JSONArray volumes, String timeframe, String source) throws Exception {
+        if (prices.length() < 25) throw new Exception("historial insuficiente (" + prices.length() + " velas)");
+        JSONObject out = new JSONObject(); out.put("prices", prices); out.put("total_volumes", volumes);
+        out.put("timeframe", timeframe); out.put("source", source); return out;
+    }
+
+    private String shortError(Exception e) {
+        String msg = e == null ? "fallo" : e.getMessage();
+        if (msg == null || msg.trim().isEmpty()) return "fallo";
+        return msg.length() > 80 ? msg.substring(0, 80) : msg;
     }
 
     private void requestAsync(String url, String callbackId) {
