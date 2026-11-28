@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,11 +14,7 @@
 --muted:#929296;--green:#20c98a;--red:#f06472;--white:#f4f4f4
 }
 *{box-sizing:border-box}
-body{
-margin:0;background:var(--bg);color:var(--white);
-font:14px Arial,Helvetica,sans-serif;
-padding:env(safe-area-inset-top) 12px calc(76px + env(safe-area-inset-bottom))
-}
+body{margin:0;background:var(--bg);color:var(--white);font:14px Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 12px calc(76px + env(safe-area-inset-bottom))}
 main{max-width:780px;margin:auto;padding-bottom:10px}
 header{padding:18px 4px 14px;display:flex;align-items:center;justify-content:space-between}
 h1{font-size:21px;margin:0;color:var(--gold)}
@@ -70,7 +67,7 @@ button:disabled{opacity:.5}
 .list{max-height:550px;overflow:auto}
 .smallbtn{background:#1b1b1d;border:1px solid #343437;color:var(--gold);border-radius:9px;padding:9px 10px;width:auto;margin:0;font-size:11px}
 
-/* Kalshi */
+/* KALSHI */
 .kalshi-card{background:#171719;border:1px solid #30291d;border-radius:13px;padding:13px;margin:10px 0}
 .kalshi-title{font-size:14px;font-weight:bold;line-height:1.4;margin-bottom:8px}
 .kalshi-meta{color:var(--muted);font-size:10px;overflow-wrap:anywhere;margin-bottom:10px}
@@ -93,7 +90,7 @@ button:disabled{opacity:.5}
 .kalshi-count{font-size:11px;color:var(--muted);margin:8px 0}
 .kalshi-safe{font-size:10px;color:#a9a9ac;line-height:1.5;background:#111;padding:10px;border:1px solid #29292c;border-radius:10px;margin-top:10px}
 
-/* Menu */
+/* MENU */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:1000;opacity:0;pointer-events:none;transition:opacity .18s}
 .drawer-backdrop.open{opacity:1;pointer-events:auto}
 .drawer{position:absolute;top:0;bottom:0;left:0;width:min(300px,84vw);background:#101012;border-right:1px solid var(--gold2);padding:calc(env(safe-area-inset-top) + 16px) 15px 18px;transform:translateX(-105%);transition:transform .22s;display:flex;flex-direction:column;gap:9px}
@@ -205,7 +202,7 @@ button:disabled{opacity:.5}
 <div id="kalshiStatus" class="kalshi-status">Preparando conexión a Kalshi Crypto…</div>
 <div id="kalshiCount" class="kalshi-count"></div>
 <div id="kalshiResults"><div class="empty">Conectando a Kalshi Crypto…</div></div>
-<div class="kalshi-safe">🛡️ Modo lectura. Solo se muestran mercados Crypto que coincidan con el filtro. Esta sección no realiza operaciones, no compra contratos y no usa dinero.</div>
+<div class="kalshi-safe">🛡️ Modo lectura. Solo se muestran mercados Crypto. Esta sección no realiza operaciones, no compra contratos y no usa dinero.</div>
 </div>
 </section>
 
@@ -226,7 +223,9 @@ const KALSHI_SERVER='https://rocket-kalshi-server.onrender.com';
 
 let marketData=[],isBusy=false,scannerBusy=false,kalshiBusy=false;
 let kalshiMarkets=[],callbackSeq=0,callbacks={};
+let lastKalshiUpdate=0;
 
+/* Android bridge */
 window.__rocketCallback=function(id,jsonText){
  const cb=callbacks[id];if(!cb)return;delete callbacks[id];
  try{
@@ -252,15 +251,25 @@ function money(v){
  if(n>=.01)return'$'+n.toFixed(4);
  return'$'+n.toPrecision(4);
 }
-function compact(v){if(!Number.isFinite(Number(v)))return'—';return Number(v).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});}
-function percent(v){if(v==null||!Number.isFinite(Number(v)))return'—';return(Number(v)>=0?'+':'')+Number(v).toFixed(2)+'%';}
-function safe(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function compact(v){
+ if(v==null||!Number.isFinite(Number(v)))return'—';
+ return Number(v).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+}
+function percent(v){
+ if(v==null||!Number.isFinite(Number(v)))return'—';
+ return(Number(v)>=0?'+':'')+Number(v).toFixed(2)+'%';
+}
+function safe(s){
+ return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 
 function row(c){
  const change=Number(c.price_change_percentage_24h||0);
  return`<div class="rowcoin"><div class="coinleft">${c.image?`<img class="coinicon" src="${safe(c.image)}" loading="lazy" onerror="this.style.display='none'">`:''}<div><div class="coinname">${safe(c.name)}</div><div class="coinsym">${safe(String(c.symbol||'').toUpperCase())} · Rank ${c.market_cap_rank||'—'}</div></div></div><div class="coinright"><div class="coinprice">${money(c.current_price)}</div><div class="change ${change>=0?'positive':'negative'}">${percent(change)}</div></div></div>`;
 }
-function renderList(el,arr){document.getElementById(el).innerHTML=arr.length?arr.map(row).join(''):'<div class="empty">No data available.</div>';}
+function renderList(el,arr){
+ document.getElementById(el).innerHTML=arr.length?arr.map(row).join(''):'<div class="empty">No data available.</div>';
+}
 function renderMarket(){
  renderList('topCoins',marketData.slice(0,20));
  const sorted=[...marketData].filter(c=>Number.isFinite(c.price_change_percentage_24h));
@@ -277,6 +286,7 @@ function setGlobal(g){
  document.getElementById('capChange').textContent='24h '+percent(g.market_cap_change_percentage_24h_usd);
 }
 
+/* Scanner calculations */
 function ema(vals,period){
  if(vals.length<period)return null;
  const k=2/(period+1);let v=vals[0];
@@ -358,9 +368,7 @@ async function refreshAll(){
  }finally{isBusy=false;btn.disabled=false;}
 }
 
-/* =========================
-   KALSHI CRYPTO FILTER
-========================= */
+/* ================= KALSHI CRYPTO ================= */
 
 function kalshiNum(m,keys){
  for(const key of keys){
@@ -369,22 +377,60 @@ function kalshiNum(m,keys){
  }
  return null;
 }
+
+/* Normaliza precio a porcentaje */
+function kalshiPricePercent(value,isDollar){
+ if(value===null||value===undefined)return null;
+ let n=Number(value);
+ if(!Number.isFinite(n))return null;
+ if(isDollar||n<=1)n=n*100;
+ return Math.max(0,Math.min(100,n));
+}
+
 function kalshiProbability(m,side){
- const dollarKeys=side==='yes'?['yes_ask_dollars','last_price_dollars','yes_bid_dollars']:['no_ask_dollars','no_bid_dollars'];
- const centsKeys=side==='yes'?['yes_ask','last_price','yes_bid']:['no_ask','no_bid'];
- let v=kalshiNum(m,dollarKeys);
- if(v!==null)return Math.max(0,Math.min(1,v))*100;
- v=kalshiNum(m,centsKeys);
- if(v!==null)return Math.max(0,Math.min(100,v));
- if(side==='no'){const yes=kalshiProbability(m,'yes');if(yes!==null)return 100-yes;}
+ const dollarKeys=side==='yes'
+  ?['yes_ask_dollars','yes_bid_dollars','last_price_dollars']
+  :['no_ask_dollars','no_bid_dollars'];
+
+ const centsKeys=side==='yes'
+  ?['yes_ask','yes_bid','last_price']
+  :['no_ask','no_bid'];
+
+ for(const key of dollarKeys){
+  const v=m?.[key];
+  if(v!==undefined&&v!==null&&v!==''){
+   const n=kalshiPricePercent(v,true);
+   if(n!==null)return n;
+  }
+ }
+ for(const key of centsKeys){
+  const v=m?.[key];
+  if(v!==undefined&&v!==null&&v!==''){
+   const n=kalshiPricePercent(v,false);
+   if(n!==null)return n;
+  }
+ }
+ if(side==='no'){
+  const yes=kalshiProbability(m,'yes');
+  if(yes!==null)return 100-yes;
+ }
  return null;
 }
-function kalshiVolume(m){return kalshiNum(m,['volume_24h','volume','volume_fp','volume_24h_fp']);}
-function kalshiOpenInterest(m){return kalshiNum(m,['open_interest','open_interest_fp']);}
-function kalshiTitle(m){return m.title||m.subtitle||m.market_title||m.ticker||'Kalshi Market';}
-function kalshiTicker(m){return m.ticker||m.market_ticker||m.id||'';}
 
-/* Cryptocurrency names and tickers */
+function kalshiVolume(m){
+ return kalshiNum(m,['volume_24h','volume_24h_fp','volume','volume_fp']);
+}
+function kalshiOpenInterest(m){
+ return kalshiNum(m,['open_interest','open_interest_fp']);
+}
+function kalshiTitle(m){
+ return m.title||m.subtitle||m.market_title||m.ticker||'Kalshi Market';
+}
+function kalshiTicker(m){
+ return m.ticker||m.market_ticker||m.id||'';
+}
+
+/* Crypto keywords */
 const CRYPTO_LIST=[
  'bitcoin','btc','ethereum','ether','eth','solana','sol',
  'xrp','ripple','dogecoin','doge','litecoin','ltc',
@@ -397,7 +443,6 @@ const CRYPTO_LIST=[
  'kaspa','kas','internet computer','icp','filecoin','fil'
 ];
 
-/* Exclude sports/events to prevent false positives */
 const SPORTS_BLOCKLIST=[
  'sports','sport','nfl','nba','nhl','mlb','wnba','ncaa',
  'ufc','fifa','soccer','football','basketball','baseball',
@@ -414,16 +459,13 @@ function isCryptoKalshi(m){
   m.event_title,m.description
  ].filter(Boolean).join(' ').toLowerCase();
 
- // Sports and event exclusion first
  if(SPORTS_BLOCKLIST.some(word=>fields.includes(word)))return false;
 
- // Match full coin names/symbols
  const nameMatch=CRYPTO_LIST.some(name=>{
   const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return new RegExp('(^|[^a-z0-9])'+escaped+'([^a-z0-9]|$)','i').test(fields);
  });
 
- // Kalshi crypto ticker formats
  const tickerFields=[
   m.ticker,m.market_ticker,m.event_ticker,m.series_ticker
  ].filter(Boolean).join(' ').toUpperCase();
@@ -433,13 +475,19 @@ function isCryptoKalshi(m){
  return nameMatch||tickerMatch;
 }
 
+function formatExpiry(m){
+ const value=m.close_time||m.expiration_time||m.expiration_ts||m.expiration_datetime||'';
+ if(!value)return'';
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return String(value);
+ return d.toLocaleString();
+}
+
 function renderKalshi(){
  const root=document.getElementById('kalshiResults');
  const search=(document.getElementById('kalshiSearch').value||'').trim().toLowerCase();
 
- // Filtro obligatorio Crypto antes del buscador
  const cryptoOnly=kalshiMarkets.filter(isCryptoKalshi);
-
  const filtered=cryptoOnly.filter(m=>{
   if(!search)return true;
   const text=[
@@ -450,10 +498,10 @@ function renderKalshi(){
  });
 
  document.getElementById('kalshiCount').textContent=
-  `Crypto: ${filtered.length} mercados · ${cryptoOnly.length} Crypto detectados`;
+  `Crypto: ${filtered.length} mercados mostrados · ${cryptoOnly.length} Crypto cargados`;
 
  if(!filtered.length){
-  root.innerHTML='<div class="empty">No hay mercados Crypto en la respuesta actual del servidor. Pulsa Actualizar o intenta BTC, Bitcoin, ETH o SOL.</div>';
+  root.innerHTML='<div class="empty">No hay mercados Crypto con esta búsqueda. Prueba BTC, Bitcoin, ETH, SOL o XRP.</div>';
   return;
  }
 
@@ -461,7 +509,7 @@ function renderKalshi(){
   const title=kalshiTitle(m),ticker=kalshiTicker(m);
   const yes=kalshiProbability(m,'yes'),no=kalshiProbability(m,'no');
   const vol=kalshiVolume(m),oi=kalshiOpenInterest(m);
-  const expiry=m.close_time||m.expiration_time||m.expiration_ts||'';
+  const expiry=formatExpiry(m);
   const yesText=yes===null?'—':yes.toFixed(1)+'%';
   const noText=no===null?'—':no.toFixed(1)+'%';
   const volumeText=vol===null?'—':compact(vol);
@@ -485,84 +533,132 @@ function renderKalshi(){
  }).join('');
 }
 
-async function refreshKalshi(){
- if(kalshiBusy)return;kalshiBusy=true;
+/* Conexión Kalshi mejorada */
+async function refreshKalshi(force=false){
+ if(kalshiBusy)return;
+ kalshiBusy=true;
+
  const btn=document.getElementById('kalshiRefresh');
  const status=document.getElementById('kalshiStatus');
  const root=document.getElementById('kalshiResults');
+
  btn.disabled=true;
  status.className='kalshi-status';
  status.textContent='Conectando con servidor Rocket / Kalshi…';
- if(!kalshiMarkets.length)root.innerHTML='<div class="empty">Cargando mercados Crypto…</div>';
+
+ if(!kalshiMarkets.length)
+  root.innerHTML='<div class="empty">Cargando mercados Crypto…</div>';
 
  try{
-  const url=KALSHI_SERVER+'/api/markets?limit=100';
-  const response=await fetch(url,{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});
+  /* Solicitamos un límite superior.
+     El servidor puede imponer su propio máximo. */
+  const url=KALSHI_SERVER+'/api/markets?limit=500&cryptoOnly=true';
+  const response=await fetch(url,{
+   method:'GET',
+   headers:{'Accept':'application/json'},
+   cache:'no-store'
+  });
+
   if(!response.ok)throw new Error('Servidor HTTP '+response.status);
+
   const data=await response.json();
-  if(data&&data.ok===false)throw new Error(data.error||'El servidor informó un error');
+  if(data&&data.ok===false)throw new Error(data.error||'Error del servidor');
 
   const received=Array.isArray(data.markets)?data.markets:[];
 
-  // Guardar únicamente Crypto en la variable que se renderiza
+  /* Aplicar filtro local adicional */
   kalshiMarkets=received.filter(isCryptoKalshi);
+  lastKalshiUpdate=Date.now();
 
   renderKalshi();
+
   status.className='kalshi-status ok';
-  status.textContent='✓ Conectado · Crypto filtrado · '+(data.source||'Kalshi')+' · '+new Date().toLocaleTimeString();
+  status.textContent='✓ Conectado · '+(data.source||'Kalshi Production')+
+   ' · '+kalshiMarkets.length+' mercados Crypto · '+new Date().toLocaleTimeString();
 
   if(!kalshiMarkets.length){
-   root.innerHTML='<div class="empty">El servidor respondió, pero los primeros mercados recibidos no contienen Crypto. Necesitamos ajustar el endpoint de Render para buscar Crypto directamente.</div>';
+   root.innerHTML='<div class="empty">El servidor respondió, pero no se recibieron mercados Crypto compatibles. Verifica el endpoint de Render.</div>';
   }
+
  }catch(e){
   status.className='kalshi-status err';
   status.textContent='Error de conexión: '+(e.message||e);
-  if(!kalshiMarkets.length)root.innerHTML='<div class="empty">No se pudieron cargar mercados. Revisa el servidor Render.</div>';
+
+  if(!kalshiMarkets.length)
+   root.innerHTML='<div class="empty">No se pudieron cargar mercados. Revisa el servidor Rocket en Render.</div>';
  }finally{
-  kalshiBusy=false;btn.disabled=false;
+  kalshiBusy=false;
+  btn.disabled=false;
  }
 }
 
-/* Navigation and menu */
+/* Navigation */
 function showView(view){
  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
- const target=document.getElementById(view);if(target)target.classList.add('active');
- document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ const target=document.getElementById(view);
+ if(target)target.classList.add('active');
+
+ document.querySelectorAll('[data-view]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.view===view);
+ });
+
  closeMenu();
  if(view==='scanner')runScanner();
  if(view==='kalshi')refreshKalshi();
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
+document.querySelectorAll('[data-view]').forEach(b=>{
+ b.addEventListener('click',()=>showView(b.dataset.view));
+});
 
 const backdrop=document.getElementById('drawerBackdrop');
 function openMenu(){backdrop.classList.add('open')}
 function closeMenu(){backdrop.classList.remove('open')}
+
 document.getElementById('menuOpen').onclick=openMenu;
 document.getElementById('menuClose').onclick=closeMenu;
-backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+backdrop.addEventListener('click',e=>{
+ if(e.target===backdrop)closeMenu();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeMenu();
+});
 
+/* 15-minute timer */
 function update15mClock(){
- const now=Date.now(),cycle=15*60*1000,start=Math.floor(now/cycle)*cycle,end=start+cycle,left=end-now;
+ const now=Date.now(),cycle=15*60*1000;
+ const start=Math.floor(now/cycle)*cycle,end=start+cycle,left=end-now;
  const mm=String(Math.floor(left/60000)).padStart(2,'0');
  const ss=String(Math.floor((left%60000)/1000)).padStart(2,'0');
+
  const clock=document.getElementById('cycleCountdown');
  if(clock)clock.textContent=mm+':'+ss;
+
  const label=document.getElementById('cycleWindow');
- if(label)label.textContent=new Date(start).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' – '+new Date(end).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ if(label)label.textContent=
+  new Date(start).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+
+  ' – '+new Date(end).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
 }
-setInterval(update15mClock,1000);update15mClock();
+
+/* Buttons */
+setInterval(update15mClock,1000);
+update15mClock();
 
 document.getElementById('scanRefresh').onclick=runScanner;
 document.getElementById('refreshAll').onclick=refreshAll;
-document.getElementById('kalshiRefresh').onclick=refreshKalshi;
+document.getElementById('kalshiRefresh').onclick=()=>refreshKalshi(true);
 document.getElementById('kalshiSearch').addEventListener('input',renderKalshi);
 
+/* Start */
 setupTV();
 refreshAll();
 runScanner();
+refreshKalshi();
+
+/* Auto refresh */
 setInterval(runScanner,60000);
 setInterval(refreshAll,90000);
+setInterval(()=>refreshKalshi(),60000);
 </script>
 </body>
 </html>
