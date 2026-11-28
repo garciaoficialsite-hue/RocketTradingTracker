@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
                     if (connection != null) {
                         connection.disconnect();
                     }
-                }
+        }
 
                 sendCallback(callbackId, result);
             });
