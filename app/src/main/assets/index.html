@@ -2,451 +2,74 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rocket Trading Tracker</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rocket Market Radar</title>
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- background:#050505;
- color:#f5f5f5;
- font-family:Arial,sans-serif;
- padding:18px;
-}
-
-main{max-width:650px;margin:auto}
-
-header{padding:12px 0 22px}
-
-h1{
- font-size:25px;
- margin:0;
- color:#f0c75e;
-}
-
-.sub{color:#999;font-size:13px}
-
-.panel,.coin{
- background:#111111;
- border:1px solid #3b301b;
- border-radius:16px;
- padding:16px;
- margin:12px 0;
-}
-
-.summary{display:flex;gap:10px}
-
-.panel{flex:1}
-
-.panel small{color:#b9a77d}
-
-.panel b{
- display:block;
- font-size:22px;
- margin-top:8px;
- color:#f0c75e;
-}
-
-.coinhead{
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
-
-.name{font-weight:bold;font-size:17px}
-
-.symbol{color:#999;font-size:12px;margin-top:5px}
-
-.price{
- font-size:22px;
- font-weight:bold;
- text-align:right;
- color:#f0c75e;
-}
-
-.signal{
- display:inline-block;
- padding:7px 11px;
- border-radius:20px;
- font-size:12px;
- font-weight:bold;
- margin-top:8px;
-}
-
-.BUY{color:#00d68f;background:#103b2b}
-.SELL{color:#ff6677;background:#451d25}
-.WAIT{color:#f0c75e;background:#493b1c}
-.ERROR{color:#ff6677;background:#451d25}
-
-.metrics{
- display:flex;
- justify-content:space-between;
- gap:6px;
- margin-top:16px;
- border-top:1px solid #3b301b;
- padding-top:14px;
-}
-
-.metrics small{
- display:block;
- color:#999;
- font-size:11px;
-}
-
-.metrics b{font-size:13px;color:#f0c75e}
-
-.foot{
- display:flex;
- justify-content:space-between;
- color:#999;
- font-size:11px;
- margin-top:14px;
-}
-
-button{
- width:100%;
- padding:15px;
- border:1px solid #b58a32;
- border-radius:12px;
- background:linear-gradient(135deg,#f0c75e,#b88627);
- color:#080808;
- font-size:16px;
- font-weight:bold;
- margin-top:12px;
-}
-
-button:disabled{opacity:.5}
-
-#status{
- text-align:center;
- color:#b9a77d;
- font-size:12px;
- margin-top:12px;
- overflow-wrap:anywhere;
-}
+:root{--bg:#050505;--card:#111214;--card2:#171719;--line:#332a19;--gold:#e7bc58;--gold2:#b98a32;--muted:#929296;--green:#20c98a;--red:#f06472;--white:#f4f4f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}main{max-width:780px;margin:auto;padding-bottom:28px}
+header{padding:18px 4px 14px;display:flex;align-items:center;justify-content:space-between}h1{font-size:23px;margin:0;color:var(--gold);letter-spacing:.3px}.sub{color:var(--muted);font-size:12px;margin:5px 0 0}.brandmark{font-size:27px}
+.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.nav button{width:auto;flex:1;min-width:78px;padding:11px 9px;margin:0;background:#171719;color:#aaa;border:1px solid #2d2d30;border-radius:11px;font-size:12px}.nav button.active{background:#322718;color:var(--gold);border-color:var(--gold2)}
+.view{display:none}.view.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}.sectiontitle{font-weight:bold;color:var(--gold);font-size:15px;margin:3px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:var(--card2);border:1px solid #27272a;border-radius:12px;padding:12px;min-height:78px}.stat label{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;color:var(--gold);font-size:19px;margin-top:8px;overflow-wrap:anywhere}.stat small{font-size:11px;color:var(--muted)}
+.rowcoin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #242426}.rowcoin:last-child{border-bottom:0}.coinleft{display:flex;align-items:center;gap:9px;min-width:0}.coinicon{width:30px;height:30px;border-radius:50%;background:#242426;object-fit:cover}.coinname{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.coinsym{font-size:11px;color:var(--muted);margin-top:3px}.coinright{text-align:right;white-space:nowrap}.coinprice{font-weight:bold}.change{font-size:12px;margin-top:4px}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}
+.pill{font-size:11px;font-weight:bold;padding:6px 9px;border-radius:99px;display:inline-block}.BUY{background:#103b2b;color:var(--green)}.SELL{background:#431d24;color:var(--red)}.WAIT{background:#42351b;color:var(--gold)}.ERROR{background:#431d24;color:var(--red)}.scanneritem{background:#171719;border:1px solid #29292c;border-radius:12px;padding:12px;margin:9px 0}.scanhead{display:flex;justify-content:space-between;align-items:center}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px}.metric{background:#111;padding:9px;border-radius:9px}.metric label{display:block;color:var(--muted);font-size:10px}.metric b{display:block;font-size:12px;color:var(--gold);margin-top:4px}
+button.action{width:100%;padding:14px;margin:9px 0 0;background:linear-gradient(130deg,var(--gold),var(--gold2));color:#080808;border:0;border-radius:12px;font-weight:bold;font-size:15px}button:disabled{opacity:.5}.status{text-align:center;color:#b9a77d;font-size:11px;margin:10px 0;overflow-wrap:anywhere}.widget{height:450px;overflow:hidden;border-radius:12px;background:#0c0c0c}.widget iframe{border:0;width:100%;height:100%}.footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}.empty{padding:16px;color:var(--muted);text-align:center}.heatmap{height:520px}.search{width:100%;background:#171719;border:1px solid #343437;color:#fff;border-radius:10px;padding:11px;margin-bottom:9px}.list{max-height:550px;overflow:auto}.smallbtn{background:#1b1b1d;border:1px solid #343437;color:var(--gold);border-radius:9px;padding:9px 10px;width:auto;margin:0;font-size:11px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.widget{height:500px}}
 </style>
 </head>
-
-<body>
-<main>
-
-<header>
-<h1>🚀 Rocket Trading Tracker</h1>
-<p class="sub">Scanner de criptomonedas · Velas de 15 minutos</p>
-</header>
-
-<div class="summary">
- <div class="panel">
-  <small>Mercados</small>
-  <b>3</b>
- </div>
-
- <div class="panel">
-  <small>BUY</small>
-  <b id="buys">0</b>
- </div>
-
- <div class="panel">
-  <small>SELL</small>
-  <b id="sells">0</b>
- </div>
-</div>
-
-<div id="markets">Preparando escáner...</div>
-
-<button id="refresh">↻ Actualizar ahora</button>
-
-<div id="status">Iniciando conexión...</div>
-
-<p class="sub">
-Las señales son indicadores experimentales, no recomendaciones financieras.
-Siempre verifica antes de operar.
-</p>
-
+<body><main>
+<header><div><h1>🚀 ROCKET MARKET RADAR</h1><p class="sub">Global crypto dashboard · CoinGecko + TradingView</p></div><span class="brandmark">✦</span></header>
+<nav class="nav"><button class="active" data-view="market">Market</button><button data-view="movers">Movers</button><button data-view="heatmap">Heatmap</button><button data-view="scanner">Scanner</button><button data-view="charts">Charts</button></nav>
+<section id="market" class="view active">
+<div class="card"><div class="sectiontitle">Global Market</div><div class="grid">
+<div class="stat"><label>Total market cap</label><strong id="globalCap">—</strong><small id="capChange">Global 24h</small></div>
+<div class="stat"><label>24h trading volume</label><strong id="globalVol">—</strong></div>
+<div class="stat"><label>BTC dominance</label><strong id="btcDom">—</strong></div>
+<div class="stat"><label>Active cryptocurrencies</label><strong id="coinCount">—</strong></div>
+</div></div>
+<div class="card"><div class="sectiontitle">Top market assets</div><div id="topCoins" class="list"><div class="empty">Loading market…</div></div></div>
+</section>
+<section id="movers" class="view"><div class="card"><div class="sectiontitle">Top Gainers · 24h</div><div id="gainers"></div></div><div class="card"><div class="sectiontitle">Top Losers · 24h</div><div id="losers"></div></div><div class="card"><div class="sectiontitle">Volume Leaders</div><div id="volumeLeaders"></div></div></section>
+<section id="heatmap" class="view"><div class="card"><div class="sectiontitle">Crypto Heatmap · TradingView</div><div id="heatmapWidget" class="widget heatmap"></div><p class="footnote">Widget de TradingView. El mapa se carga desde el servicio externo de TradingView y puede depender de la conexión del dispositivo.</p></div></section>
+<section id="scanner" class="view"><div class="card"><div class="sectiontitle">Rocket Scanner</div><p class="sub">RSI · EMA 9 / EMA 21 · volumen. Indicadores calculados con datos históricos disponibles del proveedor.</p><div id="scannerResults"><div class="empty">Preparando análisis…</div></div><button class="action" id="scanRefresh">Actualizar Scanner</button><div class="footnote">Las señales BUY/SELL/WAIT son experimentales y no son recomendaciones financieras. La fuente gratuita puede entregar datos horarios o de menor frecuencia; no equivale a velas de 15 minutos.</div></div></section>
+<section id="charts" class="view"><div class="card"><div class="sectiontitle">TradingView · BTC / USD</div><div id="btcChart" class="widget"></div><p class="footnote">Gráfico externo de TradingView. El ticker puede cambiarse desde la configuración del widget si se desea ampliar a otros pares.</p></div></section>
+<button class="action" id="refreshAll">↻ Actualizar mercado</button><div id="status" class="status">Iniciando conexión…</div><p class="footnote">Market data by CoinGecko. Charts & heatmap by TradingView. Los datos pueden retrasarse y están sujetos a disponibilidad, límites y condiciones de cada proveedor.</p>
 </main>
-
 <script>
-
-const symbols=[
- {symbol:"BTCUSDT",name:"Bitcoin"},
- {symbol:"XRPUSDT",name:"XRP"},
- {symbol:"SOLUSDT",name:"Solana"}
-];
-
-// Formatear precios
-function fmt(n){
- return Number(n).toLocaleString("en-US",{
-  minimumFractionDigits:2,
-  maximumFractionDigits:n<10?4:2
- });
-}
-
-// Puente con Android
-let nativeRequestId=0;
-const nativeCallbacks={};
-
-window.__nativeKlinesCallback=function(id,payload){
- const callback=nativeCallbacks[id];
-
- if(!callback)return;
-
- delete nativeCallbacks[id];
-
- try{
-  const data=JSON.parse(payload);
-
-  if(data.error){
-   callback.reject(new Error(data.error));
-  }else{
-   callback.resolve(data);
-  }
- }catch(error){
-  callback.reject(error);
- }
-};
-
-// Solicitar datos a Android
-function getKlinesNative(symbol){
- return new Promise((resolve,reject)=>{
-
-  if(!window.AndroidBridge){
-   reject(new Error("Puente Android no disponible"));
-   return;
-  }
-
-  const id=String(++nativeRequestId);
-
-  nativeCallbacks[id]={resolve,reject};
-
-  try{
-   window.AndroidBridge.getKlines(symbol,id);
-  }catch(error){
-   delete nativeCallbacks[id];
-   reject(error);
-  }
- });
-}
-
-// EMA
-function ema(values,period){
- const k=2/(period+1);
- let result=values[0];
-
- for(let i=1;i<values.length;i++){
-  result=values[i]*k+result*(1-k);
- }
-
- return result;
-}
-
-// RSI
-function rsi(values,period=14){
- let gains=0;
- let losses=0;
-
- for(let i=values.length-period;i<values.length;i++){
-  const change=values[i]-values[i-1];
-
-  if(change>0)gains+=change;
-  else losses-=change;
- }
-
- if(losses===0)return 100;
-
- return 100-100/(1+gains/losses);
-}
-
-// Analizar cada criptomoneda
-async function analyze(item){
-
- const candles=await getKlinesNative(item.symbol);
-
- if(!Array.isArray(candles)||candles.length<30){
-  throw new Error("Binance devolvió datos insuficientes");
- }
-
- const closes=candles.map(c=>Number(c[4]));
- const volumes=candles.map(c=>Number(c[5]));
-
- const price=closes.at(-1);
-
- const ema9=ema(closes.slice(-40),9);
- const ema21=ema(closes.slice(-60),21);
-
- const currentRsi=rsi(closes);
-
- const avgVolume=volumes.slice(-21,-1)
-  .reduce((a,b)=>a+b,0)/20;
-
- const volumeStrong=volumes.at(-1)>avgVolume;
-
- const bullish=
-  price>ema9 &&
-  ema9>ema21 &&
-  currentRsi>50 &&
-  volumeStrong;
-
- const bearish=
-  price<ema9 &&
-  ema9<ema21 &&
-  currentRsi<50 &&
-  volumeStrong;
-
- const signal=bullish?"BUY":
-              bearish?"SELL":"WAIT";
-
- return{
-  ...item,
-  price,
-  ema9,
-  ema21,
-  rsi:currentRsi,
-  volumeStrong,
-  signal,
-  updated:new Date()
+const COINS=[{id:'bitcoin',name:'Bitcoin',symbol:'BTC'},{id:'ethereum',name:'Ethereum',symbol:'ETH'},{id:'ripple',name:'XRP',symbol:'XRP'},{id:'solana',name:'Solana',symbol:'SOL'}];
+let marketData=[],isBusy=false,callbackSeq=0,callbacks={};
+window.__rocketCallback=function(id,jsonText){const cb=callbacks[id];if(!cb)return;delete callbacks[id];try{const parsed=JSON.parse(jsonText);if(parsed&&parsed.error)cb.reject(new Error(parsed.error));else cb.resolve(parsed);}catch(e){cb.reject(e)}};
+function nativeCall(method,...args){return new Promise((resolve,reject)=>{if(!window.RocketBridge){reject(new Error('Puente Android no disponible'));return;}const id=String(++callbackSeq);callbacks[id]={resolve,reject};try{window.RocketBridge[method](...args,id);}catch(e){delete callbacks[id];reject(e);}})}
+function money(v){if(v==null||!Number.isFinite(Number(v)))return'—';const n=Number(v);if(n>=1)return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});if(n>=.01)return'$'+n.toFixed(4);return'$'+n.toPrecision(4)}
+function compact(v){if(!Number.isFinite(Number(v)))return'—';return Number(v).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2})}
+function percent(v){if(v==null||!Number.isFinite(Number(v)))return'—';return(Number(v)>=0?'+':'')+Number(v).toFixed(2)+'%'}
+function row(c){const change=Number(c.price_change_percentage_24h||0);return`<div class="rowcoin"><div class="coinleft">${c.image?`<img class="coinicon" src="${c.image}" loading="lazy" onerror="this.style.display='none'">`:''}<div><div class="coinname">${safe(c.name)}</div><div class="coinsym">${safe(String(c.symbol||'').toUpperCase())} · Rank ${c.market_cap_rank||'—'}</div></div></div><div class="coinright"><div class="coinprice">${money(c.current_price)}</div><div class="change ${change>=0?'positive':'negative'}">${percent(change)}</div></div></div>`}
+function safe(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function renderList(el,arr){document.getElementById(el).innerHTML=arr.length?arr.map(row).join(''):'<div class="empty">No data available.</div>'}
+function renderMarket(){renderList('topCoins',marketData.slice(0,20));const sorted=[...marketData].filter(c=>Number.isFinite(c.price_change_percentage_24h));renderList('gainers',sorted.sort((a,b)=>b.price_change_percentage_24h-a.price_change_percentage_24h).slice(0,10));renderList('losers',sorted.sort((a,b)=>a.price_change_percentage_24h-b.price_change_percentage_24h).slice(0,10));renderList('volumeLeaders',[...marketData].sort((a,b)=>(b.total_volume||0)-(a.total_volume||0)).slice(0,10));}
+function setGlobal(g){if(!g)return;g=g.data||g;document.getElementById('globalCap').textContent=compact(g.total_market_cap?.usd);document.getElementById('globalVol').textContent=compact(g.total_volume?.usd);document.getElementById('btcDom').textContent=(g.market_cap_percentage?.btc||0).toFixed(1)+'%';document.getElementById('coinCount').textContent=(g.active_cryptocurrencies||0).toLocaleString();const ch=g.market_cap_change_percentage_24h_usd;document.getElementById('capChange').textContent='24h '+percent(ch);}
+function ema(vals,period){if(vals.length<period)return null;const k=2/(period+1);let v=vals[0];for(let i=1;i<vals.length;i++)v=vals[i]*k+v*(1-k);return v;}
+function rsi(vals,period=14){if(vals.length<period+1)return null;let gains=0,losses=0;for(let i=vals.length-period;i<vals.length;i++){const d=vals[i]-vals[i-1];if(d>0)gains+=d;else losses-=d;}if(losses===0)return 100;const rs=(gains/period)/(losses/period);return 100-100/(1+rs);}
+function scannerSignal(price,e9,e21,r,volumeRatio){if(price>e9&&e9>e21&&r>50&&volumeRatio>=1)return'BUY';if(price<e9&&e9<e21&&r<50&&volumeRatio>=1)return'SELL';return'WAIT';}
+async function runScanner(){const root=document.getElementById('scannerResults');root.innerHTML='<div class="empty">Fetching historical data…</div>';let html='';for(const coin of COINS){try{const chart=await nativeCall('getChart',coin.id,'1');const prices=(chart.prices||[]).map(x=>Number(x[1])).filter(Number.isFinite);const vols=(chart.total_volumes||[]).map(x=>Number(x[1])).filter(Number.isFinite);if(prices.length<22)throw new Error('Historial insuficiente para EMA 21');const p=prices.at(-1),e9=ema(prices.slice(-40),9),e21=ema(prices.slice(-60),21),rv=rsi(prices);const avg=vols.slice(-6,-1).reduce((a,b)=>a+b,0)/Math.max(1,vols.slice(-6,-1).length);const vr=avg>0?(vols.at(-1)/avg):0;const sig=scannerSignal(p,e9,e21,rv,vr);html+=`<div class="scanneritem"><div class="scanhead"><div><b>${coin.name}</b><div class="coinsym">${coin.symbol} · historical samples ${prices.length}</div></div><span class="pill ${sig}">${sig}</span></div><div class="metrics"><div class="metric"><label>RSI 14</label><b>${rv==null?'—':rv.toFixed(1)}</b></div><div class="metric"><label>EMA 9</label><b>${money(e9)}</b></div><div class="metric"><label>EMA 21</label><b>${money(e21)}</b></div></div><div class="sub" style="margin-top:9px">Volume ratio: ${vr.toFixed(2)}× · ${new Date().toLocaleTimeString()}</div></div>`;}catch(err){html+=`<div class="scanneritem"><div class="scanhead"><b>${coin.name} (${coin.symbol})</b><span class="pill ERROR">ERROR</span></div><div class="sub" style="margin-top:8px">${safe(err.message||'No se pudo analizar')}</div></div>`;}}
+root.innerHTML=html||'<div class="empty">Scanner no pudo completar el análisis.</div>';}
+function setupTV(){
+ const makeWidget=(host,scriptUrl,config)=>{
+  host.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+  const wrapper=host.firstElementChild;
+  const script=document.createElement('script');script.src=scriptUrl;script.async=true;script.type='text/javascript';script.textContent=JSON.stringify(config);
+  wrapper.appendChild(script);
  };
-}
-
-// Dibujar resultados
-function render(results){
-
- const root=document.getElementById("markets");
- root.innerHTML="";
-
- results.forEach(item=>{
-
-  const card=document.createElement("div");
-  card.className="coin";
-
-  const signal=item.signal||"ERROR";
-  const price=item.error?"—":"$"+fmt(item.price);
-
-  card.innerHTML=`
-   <div class="coinhead">
-    <div>
-     <div class="name">${item.name}</div>
-     <div class="symbol">${item.symbol}</div>
-    </div>
-
-    <div style="text-align:right">
-     <div class="price">${price}</div>
-     <span class="signal ${signal}">${signal}</span>
-    </div>
-   </div>
-  `;
-
-  if(item.error){
-
-   card.innerHTML+=`
-    <p class="sub">${item.error}</p>
-   `;
-
-  }else{
-
-   card.innerHTML+=`
-    <div class="metrics">
-
-     <div>
-      <small>RSI</small>
-      <b>${item.rsi.toFixed(2)}</b>
-     </div>
-
-     <div>
-      <small>EMA 9</small>
-      <b>$${fmt(item.ema9)}</b>
-     </div>
-
-     <div>
-      <small>EMA 21</small>
-      <b>$${fmt(item.ema21)}</b>
-     </div>
-
-    </div>
-
-    <div class="foot">
-     <span>Volumen: ${item.volumeStrong?"Alto":"Normal"}</span>
-     <span>${item.updated.toLocaleTimeString()}</span>
-    </div>
-   `;
-  }
-
-  root.appendChild(card);
+ makeWidget(document.getElementById('heatmapWidget'),'https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js',{
+  dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'en',colorTheme:'dark',isTransparent:true,showSymbolLogo:true,showTooltip:true,width:'100%',height:'100%'
  });
-
- document.getElementById("buys").textContent=
-  results.filter(x=>x.signal==="BUY").length;
-
- document.getElementById("sells").textContent=
-  results.filter(x=>x.signal==="SELL").length;
+ makeWidget(document.getElementById('btcChart'),'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js',{
+  autosize:true,symbol:'BITSTAMP:BTCUSD',interval:'60',timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',allow_symbol_change:true,calendar:false,support_host:'https://www.tradingview.com'
+ });
 }
 
-// Escáner
-let busy=false;
-
-async function scan(){
-
- if(busy)return;
-
- busy=true;
-
- const button=document.getElementById("refresh");
-
- button.disabled=true;
-
- document.getElementById("status").textContent=
-  "Conectando y analizando mercados...";
-
- const results=await Promise.all(
-  symbols.map(async item=>{
-   try{
-    return await analyze(item);
-   }catch(e){
-    return{
-     ...item,
-     signal:"ERROR",
-     error:e.message||"Error desconocido"
-    };
-   }
-  })
- );
-
- render(results);
-
- const errors=results.filter(x=>x.signal==="ERROR").length;
-
- if(errors===3){
-
-  document.getElementById("status").textContent=
-   "No se pudo conectar: "+
-   results.map(x=>x.name+": "+x.error).join(" | ");
-
- }else if(errors>0){
-
-  document.getElementById("status").textContent=
-   "Conexión parcial · Algunos mercados fallaron";
-
- }else{
-
-  document.getElementById("status").textContent=
-   "Actualizado "+new Date().toLocaleTimeString()+
-   " · Próxima actualización en 60 segundos";
- }
-
- busy=false;
- button.disabled=false;
-}
-
-// Botón actualizar
-document.getElementById("refresh").onclick=scan;
-
-// Inicio automático
-scan();
-
-// Actualizar cada minuto
-setInterval(scan,60000);
-
-</script>
-</body>
-</html>
+async function refreshAll(){if(isBusy)return;isBusy=true;const btn=document.getElementById('refreshAll');btn.disabled=true;document.getElementById('status').textContent='Actualizando mercado…';try{const [markets,global]=await Promise.all([nativeCall('getMarkets'),nativeCall('getGlobal')]);marketData=markets||[];setGlobal(global);renderMarket();document.getElementById('status').textContent='Market data actualizado '+new Date().toLocaleTimeString();}catch(e){document.getElementById('status').textContent='Error de datos: '+(e.message||e);if(!marketData.length)document.getElementById('topCoins').innerHTML='<div class="empty">No se pudieron cargar datos. Revisa conexión o límites de CoinGecko.</div>';}finally{isBusy=false;btn.disabled=false;}}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.view).classList.add('active');if(b.dataset.view==='scanner')runScanner();});
+document.getElementById('scanRefresh').onclick=runScanner;document.getElementById('refreshAll').onclick=refreshAll;setupTV();refreshAll();
+// Conservative refresh interval: reduce calls and avoid provider throttling.
+setInterval(refreshAll,90000);
+</script></body></html>
