@@ -51,10 +51,10 @@ public class MainActivity extends Activity {
 
     public class RocketBridge {
         @JavascriptInterface public void getMarkets(String callbackId) {
-            requestAsync(API + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h%2C7d", callbackId);
+            requestCoinPaprikaMarkets(callbackId);
         }
         @JavascriptInterface public void getGlobal(String callbackId) {
-            requestAsync(API + "/global", callbackId);
+            requestCoinPaprikaGlobal(callbackId);
         }
         @JavascriptInterface public void getChart(String coinId, String interval, String callbackId) {
             if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
@@ -71,6 +71,56 @@ public class MainActivity extends Activity {
             }
             request15mWithFallback(asset, callbackId);
         }
+    }
+
+    // Primary market source: CoinPaprika. CoinGecko is only a fallback.
+    private void requestCoinPaprikaMarkets(String callbackId) {
+        if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
+        executor.execute(() -> {
+            try {
+                JSONArray tickers = new JSONArray(httpGet("https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100"));
+                JSONArray out = new JSONArray();
+                for (int i = 0; i < tickers.length(); i++) {
+                    JSONObject coin = tickers.getJSONObject(i);
+                    JSONObject quotes = coin.optJSONObject("quotes");
+                    JSONObject usd = quotes == null ? null : quotes.optJSONObject("USD");
+                    if (usd == null) continue;
+                    JSONObject item = new JSONObject();
+                    item.put("id", coin.optString("id"));
+                    item.put("name", coin.optString("name"));
+                    item.put("symbol", coin.optString("symbol"));
+                    item.put("market_cap_rank", coin.optInt("rank", 0));
+                    item.put("current_price", usd.optDouble("price", 0));
+                    item.put("market_cap", usd.optDouble("market_cap", 0));
+                    item.put("total_volume", usd.optDouble("volume_24h", 0));
+                    item.put("price_change_percentage_24h", usd.optDouble("percent_change_24h", 0));
+                    out.put(item);
+                }
+                sendCallback(callbackId, out.toString());
+            } catch (Exception paprikaError) {
+                requestAsync(API + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h%2C7d", callbackId);
+            }
+        });
+    }
+
+    private void requestCoinPaprikaGlobal(String callbackId) {
+        if (callbackId == null || !callbackId.matches("[0-9]{1,10}")) return;
+        executor.execute(() -> {
+            try {
+                JSONObject src = new JSONObject(httpGet("https://api.coinpaprika.com/v1/global"));
+                JSONObject out = new JSONObject();
+                JSONObject cap = new JSONObject(); cap.put("usd", src.optDouble("market_cap_usd", 0));
+                JSONObject vol = new JSONObject(); vol.put("usd", src.optDouble("volume_24h_usd", 0));
+                JSONObject dominance = new JSONObject(); dominance.put("btc", src.optDouble("bitcoin_dominance_percentage", 0));
+                out.put("total_market_cap", cap); out.put("total_volume", vol);
+                out.put("market_cap_percentage", dominance);
+                out.put("active_cryptocurrencies", src.optInt("cryptocurrencies_number", 0));
+                out.put("market_cap_change_percentage_24h_usd", src.optDouble("market_cap_change_24h", 0));
+                sendCallback(callbackId, out.toString());
+            } catch (Exception paprikaError) {
+                requestAsync(API + "/global", callbackId);
+            }
+        });
     }
 
     // Real 15-minute OHLCV sources with automatic fallback. Only return data after validation.
