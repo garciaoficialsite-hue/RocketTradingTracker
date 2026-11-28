@@ -49,6 +49,7 @@ h1{font-size:23px;margin:0;color:var(--gold);letter-spacing:.3px}
 button.action{width:100%;padding:14px;margin:9px 0 0;background:linear-gradient(130deg,var(--gold),var(--gold2));color:#080808;border:0;border-radius:12px;font-weight:bold;font-size:15px}
 button:disabled{opacity:.5}
 .status{text-align:center;color:#b9a77d;font-size:11px;margin:10px 0;overflow-wrap:anywhere}
+.status.stale{color:var(--red)}
 .widget{height:450px;overflow:hidden;border-radius:12px;background:#0c0c0c}
 .widget iframe{border:0;width:100%;height:100%}
 .footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}
@@ -112,7 +113,6 @@ button:disabled{opacity:.5}
   </div>
 </section>
 
-<!-- SIGNALS: SOLO 15M Y 1H -->
 <section id="signals" class="view">
   <div class="card">
     <div class="sectiontitle">Rocket Signals · 15M / 1H</div>
@@ -147,6 +147,9 @@ const COINS=[
 ];
 
 let marketData=[],isBusy=false,callbackSeq=0,callbacks={};
+let signalsBusy=false;
+let lastSignalsSuccess=null;
+let signalsHasData=false;
 
 window.__rocketCallback=function(id,jsonText){
   const cb=callbacks[id];
@@ -242,7 +245,6 @@ function val(v,d=2){
   return v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d);
 }
 
-/* ACEPTAR VARIOS FORMATOS DE RESPUESTA DEL ENDPOINT */
 function getSignalArray(payload){
   if(Array.isArray(payload))return payload;
   if(Array.isArray(payload?.signals))return payload.signals;
@@ -251,7 +253,6 @@ function getSignalArray(payload){
   return[];
 }
 
-/* SOLO 15M Y 1H: ELIMINADAS 1M Y 5M */
 function renderSignal(s){
   const action=String(s.action||s.signal||'WAIT').toUpperCase();
   const cls=['BUY','SELL','WAIT'].includes(action)?action:'WAIT';
@@ -308,12 +309,17 @@ function renderSignal(s){
   </div>`;
 }
 
+/* SIGNALS: bloqueo de solicitudes duplicadas y conserva último resultado */
 async function loadRocketSignals(){
+  if(signalsBusy)return;
+
   const status=document.getElementById('signalsStatus');
   const root=document.getElementById('signalsResults');
   const button=document.getElementById('signalsRefresh');
 
+  signalsBusy=true;
   button.disabled=true;
+  status.classList.remove('stale');
   status.textContent='Consultando servidor Rocket…';
 
   try{
@@ -322,17 +328,36 @@ async function loadRocketSignals(){
 
     if(!arr.length){
       root.innerHTML='<div class="empty">El servidor respondió, pero no contiene señales. Revisa /api/signals.</div>';
-      status.textContent='Respuesta recibida · 0 señales';
+      lastSignalsSuccess=new Date();
+      signalsHasData=false;
+      status.textContent='Servidor respondió · 0 señales · '+lastSignalsSuccess.toLocaleTimeString();
       return;
     }
 
-    root.innerHTML=arr.map(renderSignal).join('');
-    const timestamp=data.retrievedAt||data.time||data.updatedAt;
-    status.textContent=`Señales recibidas: ${arr.length}${timestamp?' · '+timestamp:''} · ${new Date().toLocaleTimeString()}`;
+    /* Reemplaza las señales solo después de recibir datos válidos */
+    const newHTML=arr.map(renderSignal).join('');
+    root.innerHTML=newHTML;
+
+    lastSignalsSuccess=new Date();
+    signalsHasData=true;
+
+    const serverTime=data.retrievedAt||data.time||data.updatedAt;
+    status.textContent='🟢 '+arr.length+' señales · Actualizado '+lastSignalsSuccess.toLocaleTimeString()
+      +(serverTime?' · Servidor: '+serverTime:'');
+
   }catch(e){
-    status.textContent='Error al cargar señales: '+(e.message||e);
-    root.innerHTML='<div class="empty">No se pudo conectar a Rocket Signals. Comprueba el servidor y vuelve a intentar.</div>';
+    status.classList.add('stale');
+
+    if(signalsHasData){
+      status.textContent='⚠ STALE · No se pudo actualizar · Último dato: '
+        +(lastSignalsSuccess?lastSignalsSuccess.toLocaleTimeString():'desconocido')
+        +' · '+(e.message||e);
+    }else{
+      status.textContent='🔴 Error de conexión: '+(e.message||e);
+      root.innerHTML='<div class="empty">No se pudo conectar a Rocket Signals. Comprueba el servidor y vuelve a intentar.</div>';
+    }
   }finally{
+    signalsBusy=false;
     button.disabled=false;
   }
 }
@@ -405,7 +430,7 @@ async function refreshAll(){
   }
 }
 
-/* NAVEGACIÓN: SCANNER ELIMINADO */
+/* NAVIGATION */
 document.querySelectorAll('.nav button').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
@@ -414,7 +439,9 @@ document.querySelectorAll('.nav button').forEach(b=>{
     b.classList.add('active');
     document.getElementById(b.dataset.view).classList.add('active');
 
-    if(b.dataset.view==='signals')loadRocketSignals();
+    if(b.dataset.view==='signals'){
+      loadRocketSignals();
+    }
   };
 });
 
@@ -424,8 +451,16 @@ document.getElementById('refreshAll').onclick=refreshAll;
 setupTV();
 refreshAll();
 
+/* Mercado cada 90s */
 setInterval(refreshAll,90000);
-setInterval(loadRocketSignals,60000);
+
+/* Signals cada 15s, solo cuando la pantalla Signals está abierta */
+setInterval(()=>{
+  const signalsView=document.getElementById('signals');
+  if(signalsView.classList.contains('active')){
+    loadRocketSignals();
+  }
+},15000);
 </script>
 </body>
 </html>
