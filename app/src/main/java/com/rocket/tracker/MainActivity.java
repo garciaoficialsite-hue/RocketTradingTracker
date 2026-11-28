@@ -22,6 +22,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
 
     private WebView webView;
+
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
@@ -54,8 +55,9 @@ public class MainActivity extends Activity {
 
             if (!symbol.matches("[A-Z0-9]{3,20}") ||
                 !callbackId.matches("[0-9]{1,10}")) {
+
                 sendCallback(callbackId,
-                    "{\"error\":\"Solicitud inválida\"}");
+                        "{\"error\":\"Solicitud inválida\"}");
                 return;
             }
 
@@ -71,7 +73,7 @@ public class MainActivity extends Activity {
                     );
 
                     connection =
-                        (HttpURLConnection) url.openConnection();
+                            (HttpURLConnection) url.openConnection();
 
                     connection.setRequestMethod("GET");
                     connection.setConnectTimeout(10000);
@@ -80,13 +82,18 @@ public class MainActivity extends Activity {
                     int code = connection.getResponseCode();
 
                     InputStream stream =
-                        (code >= 200 && code < 300)
-                        ? connection.getInputStream()
-                        : connection.getErrorStream();
+                            (code >= 200 && code < 300)
+                            ? connection.getInputStream()
+                            : connection.getErrorStream();
+
+                    if (stream == null) {
+                        throw new Exception(
+                                "Respuesta vacía de Binance");
+                    }
 
                     BufferedReader reader =
-                        new BufferedReader(
-                            new InputStreamReader(stream));
+                            new BufferedReader(
+                                    new InputStreamReader(stream));
 
                     StringBuilder body = new StringBuilder();
                     String line;
@@ -100,29 +107,27 @@ public class MainActivity extends Activity {
                     if (code >= 200 && code < 300) {
                         result = body.toString();
                     } else {
-                        result = new JSONObject()
-                            .put("error",
-                                "Binance HTTP " + code)
-                            .toString();
+                        result = "{\"error\":\"Binance HTTP "
+                                + code + "\"}";
                     }
 
                 } catch (Exception e) {
-                    result = new JSONObject()
-                        } catch (Exception e) {
-    String message = e.getMessage();
-    if (message == null) {
-        message = "Error de conexión";
-    }
 
-    result = "{\"error\":" + JSONObject.quote(message) + "}";== null
-                            ? "Error de conexión"
-                            : e.getMessage())
-                        .toString();
+                    String message = e.getMessage();
+
+                    if (message == null) {
+                        message = "Error de conexión";
+                    }
+
+                    result = "{\"error\":"
+                            + JSONObject.quote(message) + "}";
+
                 } finally {
+
                     if (connection != null) {
                         connection.disconnect();
                     }
-        }
+                }
 
                 sendCallback(callbackId, result);
             });
@@ -130,15 +135,16 @@ public class MainActivity extends Activity {
     }
 
     private void sendCallback(String callbackId, String data) {
+
         String safeId = JSONObject.quote(callbackId);
         String safeData = JSONObject.quote(data);
 
         handler.post(() -> {
             if (webView != null) {
                 webView.evaluateJavascript(
-                    "window.__nativeKlinesCallback("
-                    + safeId + "," + safeData + ");",
-                    null
+                        "window.__nativeKlinesCallback("
+                        + safeId + "," + safeData + ");",
+                        null
                 );
             }
         });
@@ -146,10 +152,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+
         if (webView != null) {
             webView.destroy();
             webView = null;
         }
+
         executor.shutdown();
         super.onDestroy();
     }
