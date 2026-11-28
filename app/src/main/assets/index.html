@@ -1,96 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Trading Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f2f5ff;font-family:Arial,sans-serif;padding:18px}
+main{max-width:650px;margin:auto}
+header{padding:12px 0 22px}
+h1{font-size:25px;margin:0}
+.sub{color:#91a0ba;font-size:13px}
+.panel,.coin{background:#151e32;border:1px solid #293650;border-radius:16px;padding:16px;margin:12px 0}
+.summary{display:flex;gap:10px}
+.panel{flex:1}
+.panel small{color:#91a0ba}
+.panel b{display:block;font-size:22px;margin-top:8px}
+.coinhead{display:flex;justify-content:space-between;align-items:center}
+.name{font-weight:bold;font-size:17px}
+.symbol{color:#91a0ba;font-size:12px;margin-top:5px}
+.price{font-size:22px;font-weight:bold;text-align:right}
+.signal{display:inline-block;padding:7px 11px;border-radius:20px;font-size:12px;font-weight:bold;margin-top:8px}
+.BUY{color:#25e0a0;background:#124334}
+.SELL{color:#ff7186;background:#482333}
+.WAIT{color:#ffd166;background:#493b1c}
+.ERROR{color:#ff7186;background:#482333}
+.metrics{display:flex;justify-content:space-between;gap:6px;margin-top:16px;border-top:1px solid #293650;padding-top:14px}
+.metrics small{display:block;color:#91a0ba;font-size:11px}
+.metrics b{font-size:13px}
+.foot{display:flex;justify-content:space-between;color:#91a0ba;font-size:11px;margin-top:14px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#20d69a;color:#06251b;font-size:16px;font-weight:bold;margin-top:12px}
+button:disabled{opacity:.5}
+#status{text-align:center;color:#91a0ba;font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🚀 Rocket Trading Tracker</h1>
+<p class="sub">Scanner de criptomonedas · Velas de 15 minutos</p>
+</header>
 
-const SCANNER_CONFIG = {
-  interval: "15m",
-  refreshMs: 60000,
-  symbols: [
-    { symbol: "BTCUSDT", name: "Bitcoin" },
-    { symbol: "XRPUSDT", name: "XRP" },
-    { symbol: "SOLUSDT", name: "Solana" }
-  ]
-};
+<div class="summary">
+<div class="panel"><small>Mercados</small><b>3</b></div>
+<div class="panel"><small>BUY</small><b id="buys">0</b></div>
+<div class="panel"><small>SELL</small><b id="sells">0</b></div>
+</div>
 
-async function analyzeMarket(symbol) {
-  const url =
-    `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=15m&limit=100`;
+<div id="markets">Cargando mercados...</div>
+<button id="refresh">↻ Actualizar ahora</button>
+<div id="status">Conectando con Binance...</div>
+<p class="sub">Las señales son indicadores experimentales, no recomendaciones financieras. Siempre verifica antes de operar.</p>
+</main>
 
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("Market data unavailable");
+<script>
+const symbols=[
+ {symbol:"BTCUSDT",name:"Bitcoin"},
+ {symbol:"XRPUSDT",name:"XRP"},
+ {symbol:"SOLUSDT",name:"Solana"}
+];
 
-  const candles = await response.json();
-  const closes = candles.map(c => Number(c[4]));
-  const volumes = candles.map(c => Number(c[5]));
-
-  function ema(values, period) {
-    const k = 2 / (period + 1);
-    let result = values[0];
-
-    for (let i = 1; i < values.length; i++) {
-      result = values[i] * k + result * (1 - k);
-    }
-    return result;
-  }
-
-  function rsi(values, period = 14) {
-    let gains = 0, losses = 0;
-
-    for (let i = values.length - period; i < values.length; i++) {
-      const change = values[i] - values[i - 1];
-      if (change > 0) gains += change;
-      else losses -= change;
-    }
-
-    if (losses === 0) return 100;
-    const rs = gains / losses;
-    return 100 - 100 / (1 + rs);
-  }
-
-  const price = closes[closes.length - 1];
-  const ema9 = ema(closes.slice(-40), 9);
-  const ema21 = ema(closes.slice(-60), 21);
-  const currentRsi = rsi(closes);
-
-  const avgVolume =
-    volumes.slice(-21, -1).reduce((a, b) => a + b, 0) / 20;
-
-  const volumeStrong = volumes.at(-1) > avgVolume;
-  const bullish =
-    price > ema9 && ema9 > ema21 && currentRsi > 50 && volumeStrong;
-
-  const bearish =
-    price < ema9 && ema9 < ema21 && currentRsi < 50 && volumeStrong;
-
-  const signal = bullish ? "BUY" : bearish ? "SELL" : "WAIT";
-
-  return {
-    symbol,
-    price,
-    rsi: currentRsi.toFixed(2),
-    ema9,
-    ema21,
-    signal,
-    volumeStrong,
-    updated: new Date().toLocaleTimeString()
-  };
+function ema(values,period){
+ const k=2/(period+1);
+ let result=values[0];
+ for(let i=1;i<values.length;i++)
+  result=values[i]*k+result*(1-k);
+ return result;
 }
 
-async function scanAllMarkets() {
-  const results = await Promise.all(
-    SCANNER_CONFIG.symbols.map(async item => {
-      try {
-        return await analyzeMarket(item.symbol);
-      } catch (error) {
-        return {
-          symbol: item.symbol,
-          signal: "ERROR",
-          message: error.message
-        };
-      }
-    })
-  );
-
-  console.table(results);
-  return results;
+function rsi(values,period=14){
+ let gains=0,losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+  let change=values[i]-values[i-1];
+  if(change>0)gains+=change;
+  else losses-=change;
+ }
+ if(losses===0)return 100;
+ return 100-100/(1+gains/losses);
 }
 
-scanAllMarkets();
-setInterval(scanAllMarkets, SCANNER_CONFIG.refreshMs);
+function fmt(n){
+ return Number(n).toLocaleString("en-US",
+  {minimumFractionDigits:2,maximumFractionDigits: n<10?4:2});
+}
+
+async function analyze(item){
+ const url="https://api.binance.com/api/v3/klines?symbol="+
+ item.symbol+"&interval=15m&limit=100";
+
+ const response=await fetch(url);
+ if(!response.ok)throw Error("Datos no disponibles");
+
+ const candles=await response.json();
+ const closes=candles.map(c=>Number(c[4]));
+ const volumes=candles.map(c=>Number(c[5]));
+
+ const price=closes.at(-1);
+ const ema9=ema(closes.slice(-40),9);
+ const ema21=ema(closes.slice(-60),21);
+ const currentRsi=rsi(closes);
+
+ const avgVolume=volumes.slice(-21,-1)
+  .reduce((a,b)=>a+b,0)/20;
+
+ const volumeStrong=volumes.at(-1)>avgVolume;
+
+ const bullish=price>ema9 && ema9>ema21 &&
+  currentRsi>50 && volumeStrong;
+
+ const bearish=price<ema9 && ema9<ema21 &&
+  currentRsi<50 && volumeStrong;
+
+ const signal=bullish?"BUY":bearish?"SELL":"WAIT";
+
+ return {...item,price,ema9,ema21,
+  rsi:currentRsi,volumeStrong,signal,
+  updated:new Date()};
+}
+
+function render(results){
+ const root=document.getElementById("markets");
+ root.innerHTML="";
+
+ results.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="coin";
+
+  const signal=item.signal||"ERROR";
+  const price=item.error?"—":"$"+fmt(item.price);
+
+  card.innerHTML=`
+   <div class="coinhead">
+    <div>
+     <div class="name">${item.name}</div>
+     <div class="symbol">${item.symbol}</div>
+    </div>
+    <div style="text-align:right">
+     <div class="price">${price}</div>
+     <span class="signal ${signal}">${signal}</span>
+    </div>
+   </div>
+  `;
+
+  if(item.error){
+   card.innerHTML+=`<p class="sub">${item.error}</p>`;
+  }else{
+   card.innerHTML+=`
+    <div class="metrics">
+     <div><small>RSI</small><b>${item.rsi.toFixed(2)}</b></div>
+     <div><small>EMA 9</small><b>$${fmt(item.ema9)}</b></div>
+     <div><small>EMA 21</small><b>$${fmt(item.ema21)}</b></div>
+    </div>
+    <div class="foot">
+     <span>Volumen: ${item.volumeStrong?"Alto":"Normal"}</span>
+     <span>${item.updated.toLocaleTimeString()}</span>
+    </div>
+   `;
+  }
+  root.appendChild(card);
+ });
+
+ document.getElementById("buys").textContent=
+  results.filter(x=>x.signal==="BUY").length;
+ document.getElementById("sells").textContent=
+  results.filter(x=>x.signal==="SELL").length;
+}
+
+let busy=false;
+
+async function scan(){
+ if(busy)return;
+ busy=true;
+ const button=document.getElementById("refresh");
+ button.disabled=true;
+ document.getElementById("status").textContent="Analizando mercados...";
+
+ const results=await Promise.all(symbols.map(async item=>{
+  try{return await analyze(item);}
+  catch(e){return {...item,signal:"ERROR",error:e.message};}
+ }));
+
+ render(results);
+
+ const errors=results.filter(x=>x.signal==="ERROR").length;
+ document.getElementById("status").textContent=
+  errors===3?"Error de conexión con Binance":
+  "Actualizado "+new Date().toLocaleTimeString()+
+  (errors?" · Algunos datos fallaron":" · Próxima actualización en 60 segundos");
+
+ busy=false;
+ button.disabled=false;
+}
+
+document.getElementById("refresh").onclick=scan;
+scan();
+setInterval(scan,60000);
+</script>
+</body>
+</html>
