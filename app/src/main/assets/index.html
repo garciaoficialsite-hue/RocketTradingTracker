@@ -4,17 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rocket Market Radar</title>
+
 <style>
-:root{--bg:#050505;--card:#111214;--card2:#171719;--line:#332a19;--gold:#e7bc58;--gold2:#b98a32;--muted:#929296;--green:#20c98a;--red:#f06472;--white:#f4f4f4}
+:root{
+  --bg:#050505;--card:#111214;--card2:#171719;
+  --line:#332a19;--gold:#e7bc58;--gold2:#b98a32;
+  --muted:#929296;--green:#20c98a;--red:#f06472;
+  --white:#f4f4f4
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font:14px Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font:14px Arial,Helvetica,sans-serif;
+  padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)
+}
 main{max-width:780px;margin:auto;padding-bottom:28px}
 header{padding:18px 4px 14px;display:flex;align-items:center;justify-content:space-between}
 h1{font-size:23px;margin:0;color:var(--gold);letter-spacing:.3px}
 .sub{color:var(--muted);font-size:12px;margin:5px 0 0}
 .brandmark{font-size:27px}
 .nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
-.nav button,.nav .navlink{width:auto;flex:1;min-width:78px;padding:11px 9px;margin:0;background:#171719;color:#aaa;border:1px solid #2d2d30;border-radius:11px;font-size:12px;text-align:center;text-decoration:none;white-space:nowrap}
+.nav button,.nav .navlink{
+  width:auto;flex:1;min-width:78px;padding:11px 9px;margin:0;
+  background:#171719;color:#aaa;border:1px solid #2d2d30;
+  border-radius:11px;font-size:12px;text-align:center;
+  text-decoration:none;white-space:nowrap
+}
 .nav button.active{background:#322718;color:var(--gold);border-color:var(--gold2)}
 .nav .navlink{display:block;color:var(--gold)}
 .view{display:none}.view.active{display:block}
@@ -58,7 +73,65 @@ button:disabled{opacity:.5}
 .search{width:100%;background:#171719;border:1px solid #343437;color:#fff;border-radius:10px;padding:11px;margin-bottom:9px}
 .list{max-height:550px;overflow:auto}
 .smallbtn{background:#1b1b1d;border:1px solid #343437;color:var(--gold);border-radius:9px;padding:9px 10px;width:auto;margin:0;font-size:11px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.widget{height:500px}}
+
+/* SIGNALS NUEVO DISEÑO */
+.signal-card{background:#111214;border:1px solid #302719;border-radius:17px;padding:14px;margin-top:10px}
+.coin-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.coin-select{
+  background:#19191b;border:1px solid #303034;color:#aaa;
+  padding:11px 5px;border-radius:11px;font-weight:bold;
+  cursor:pointer;font-size:12px
+}
+.coin-select.active{
+  background:#332719;border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 10px #e7bc5815
+}
+.signal-live{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--green)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.signal-name{font-size:20px;font-weight:bold;margin:14px 0 4px}
+.signal-symbol{font-size:12px;color:var(--muted)}
+.signal-price{font-size:29px;font-weight:bold;margin-top:10px;letter-spacing:-.5px}
+.signal-price-change{font-size:12px;margin-top:5px}
+.signal-prediction{
+  border-radius:15px;padding:20px 12px;text-align:center;margin:15px 0;
+  border:1px solid #333;background:#171719
+}
+.signal-prediction.up{background:#103b2b;border-color:#1d704e}
+.signal-prediction.down{background:#431d24;border-color:#74323d}
+.signal-direction{font-size:38px;font-weight:900;letter-spacing:1px}
+.signal-prediction.up .signal-direction{color:var(--green)}
+.signal-prediction.down .signal-direction{color:var(--red)}
+.signal-direction-caption{font-size:11px;color:#ccc;margin-top:5px}
+.signal-status-pill{margin-top:9px}
+.signal-toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.signal-timer{
+  font-size:30px;font-weight:bold;color:var(--gold);
+  font-variant-numeric:tabular-nums
+}
+.timer-label{font-size:10px;color:var(--muted);margin-top:3px}
+.progress-track{height:7px;background:#29292c;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;background:var(--gold);width:0%;transition:width .4s}
+.signal-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.signal-stat{background:#18181a;border:1px solid #29292c;border-radius:11px;padding:12px}
+.signal-stat label{font-size:10px;color:var(--muted);display:block}
+.signal-stat strong{font-size:19px;color:var(--gold);display:block;margin-top:6px}
+.signal-stat small{font-size:10px;color:var(--muted)}
+.signal-details{margin-top:12px;border:1px solid #29292c;border-radius:11px;background:#171719}
+.signal-details summary{cursor:pointer;padding:12px;color:var(--gold);font-weight:bold;font-size:12px}
+.signal-detail-body{padding:0 10px 10px}
+.detail-section-title{color:var(--gold);font-size:12px;font-weight:bold;margin:12px 0 7px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.detail-box{background:#101012;padding:9px;border-radius:8px}
+.detail-box label{font-size:10px;color:var(--muted);display:block}
+.detail-box b{font-size:12px;color:#ddd;display:block;margin-top:4px;overflow-wrap:anywhere}
+.reason-list{font-size:11px;line-height:1.6;color:#ccc;padding-left:18px;margin:7px 0}
+.signal-footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}
+.signal-error{color:var(--red)}
+@media(min-width:560px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .widget{height:500px}
+  .coin-selector{grid-template-columns:repeat(8,1fr)}
+}
 </style>
 </head>
 
@@ -109,18 +182,42 @@ button:disabled{opacity:.5}
   <div class="card">
     <div class="sectiontitle">Crypto Heatmap · TradingView</div>
     <div id="heatmapWidget" class="widget heatmap"></div>
-    <p class="footnote">Widget de TradingView. El mapa se carga desde el servicio externo de TradingView y puede depender de la conexión del dispositivo.</p>
+    <p class="footnote">Widget de TradingView. El mapa se carga desde TradingView y puede depender de la conexión del dispositivo.</p>
   </div>
 </section>
 
+<!-- SIGNALS REDISEÑADO -->
 <section id="signals" class="view">
   <div class="card">
-    <div class="sectiontitle">Rocket Signals · 15M / 1H</div>
-    <p class="sub">Señales técnicas del servidor Rocket · Datos experimentales, no garantía ni recomendación.</p>
-    <div id="signalsStatus" class="status">Conectando al servidor de señales…</div>
-    <div id="signalsResults"><div class="empty">Esperando datos de señales…</div></div>
-    <button class="action" id="signalsRefresh">Actualizar Signals</button>
-    <p class="footnote">Indicadores: RSI 14, EMA 9/21/50, MACD, ATR, volumen, score y tendencia. Solo temporalidades 15 minutos y 1 hora. No ejecuta operaciones.</p>
+    <div class="signal-toprow">
+      <div>
+        <div class="sectiontitle" style="margin-bottom:4px">ROCKET SIGNALS</div>
+        <div class="sub">Predicción direccional · Mercado 15M</div>
+      </div>
+      <div class="signal-live"><span class="live-dot"></span> LIVE</div>
+    </div>
+
+    <div class="coin-selector" id="coinSelector">
+      <button class="coin-select active" data-symbol="BTC">BTC</button>
+      <button class="coin-select" data-symbol="ETH">ETH</button>
+      <button class="coin-select" data-symbol="SOL">SOL</button>
+      <button class="coin-select" data-symbol="XRP">XRP</button>
+      <button class="coin-select" data-symbol="DOGE">DOGE</button>
+      <button class="coin-select" data-symbol="ADA">ADA</button>
+      <button class="coin-select" data-symbol="AVAX">AVAX</button>
+      <button class="coin-select" data-symbol="LINK">LINK</button>
+    </div>
+
+    <div id="signalsStatus" class="status">Conectando con Rocket…</div>
+    <div id="selectedSignal">
+      <div class="empty">Esperando datos de señales…</div>
+    </div>
+
+    <button class="action" id="signalsRefresh">↻ Actualizar predicción</button>
+    <p class="signal-footnote">
+      Predicción técnica de dirección UP/DOWN para el intervalo de 15 minutos.
+      No es una probabilidad garantizada ni ejecuta operaciones.
+    </p>
   </div>
 </section>
 
@@ -128,13 +225,13 @@ button:disabled{opacity:.5}
   <div class="card">
     <div class="sectiontitle">TradingView · BTC / USD</div>
     <div id="btcChart" class="widget"></div>
-    <p class="footnote">Gráfico externo de TradingView. El ticker puede cambiarse desde la configuración del widget si se desea ampliar a otros pares.</p>
+    <p class="footnote">Gráfico externo de TradingView. El ticker puede cambiarse desde el widget.</p>
   </div>
 </section>
 
 <button class="action" id="refreshAll">↻ Actualizar mercado</button>
 <div id="status" class="status">Iniciando conexión…</div>
-<p class="footnote">Market data by CoinGecko. Charts & heatmap by TradingView. Los datos pueden retrasarse y están sujetos a disponibilidad, límites y condiciones de cada proveedor.</p>
+<p class="footnote">Market data by CoinGecko. Charts & heatmap by TradingView.</p>
 
 </main>
 
@@ -146,10 +243,22 @@ const COINS=[
   {id:'solana',name:'Solana',symbol:'SOL'}
 ];
 
+const SIGNAL_COINS=[
+  {symbol:'BTC',name:'Bitcoin'},
+  {symbol:'ETH',name:'Ethereum'},
+  {symbol:'SOL',name:'Solana'},
+  {symbol:'XRP',name:'XRP'},
+  {symbol:'DOGE',name:'Dogecoin'},
+  {symbol:'ADA',name:'Cardano'},
+  {symbol:'AVAX',name:'Avalanche'},
+  {symbol:'LINK',name:'Chainlink'}
+];
+
 let marketData=[],isBusy=false,callbackSeq=0,callbacks={};
-let signalsBusy=false;
-let lastSignalsSuccess=null;
-let signalsHasData=false;
+let signalsBusy=false,lastSignalsSuccess=null,signalsHasData=false;
+let signalArray=[],selectedSymbol='BTC',lastSignalPayload=null;
+let countdownTimer=null,signalAutoTimer=null;
+let lastSignalMap={};
 
 window.__rocketCallback=function(id,jsonText){
   const cb=callbacks[id];
@@ -182,23 +291,19 @@ function money(v){
   if(n>=.01)return'$'+n.toFixed(4);
   return'$'+n.toPrecision(4);
 }
-
 function compact(v){
   if(!Number.isFinite(Number(v)))return'—';
   return Number(v).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
 }
-
 function percent(v){
   if(v==null||!Number.isFinite(Number(v)))return'—';
   return(Number(v)>=0?'+':'')+Number(v).toFixed(2)+'%';
 }
-
 function safe(s){
   return String(s).replace(/[&<>"']/g,ch=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
 }
-
 function row(c){
   const change=Number(c.price_change_percentage_24h||0);
   return `<div class="rowcoin">
@@ -215,13 +320,11 @@ function row(c){
     </div>
   </div>`;
 }
-
 function renderList(el,arr){
   document.getElementById(el).innerHTML=arr.length
     ?arr.map(row).join('')
     :'<div class="empty">No data available.</div>';
 }
-
 function renderMarket(){
   renderList('topCoins',marketData.slice(0,20));
   const sorted=[...marketData].filter(c=>Number.isFinite(c.price_change_percentage_24h));
@@ -229,7 +332,6 @@ function renderMarket(){
   renderList('losers',[...sorted].sort((a,b)=>a.price_change_percentage_24h-b.price_change_percentage_24h).slice(0,10));
   renderList('volumeLeaders',[...marketData].sort((a,b)=>(b.total_volume||0)-(a.total_volume||0)).slice(0,10));
 }
-
 function setGlobal(g){
   if(!g)return;
   g=g.data||g;
@@ -240,11 +342,9 @@ function setGlobal(g){
   const ch=g.market_cap_change_percentage_24h_usd;
   document.getElementById('capChange').textContent='24h '+percent(ch);
 }
-
 function val(v,d=2){
   return v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d);
 }
-
 function getSignalArray(payload){
   if(Array.isArray(payload))return payload;
   if(Array.isArray(payload?.signals))return payload.signals;
@@ -253,108 +353,272 @@ function getSignalArray(payload){
   return[];
 }
 
-function renderSignal(s){
-  const action=String(s.action||s.signal||'WAIT').toUpperCase();
-  const cls=['BUY','SELL','WAIT'].includes(action)?action:'WAIT';
-  const t=s.timeframes||s.frames||{};
-  const tfOrder=['15m','1h'];
+/* -------- SIGNALS: selector y pantalla individual -------- */
 
-  const frameCards=tfOrder.map(tf=>{
-    const f=t[tf]||{};
-    const mac=f.macd||{};
-    const trend=String(f.trend||'—').toUpperCase();
-    const trendClass=trend==='BULLISH'?'BUY':trend==='BEARISH'?'SELL':'WAIT';
+function getDirection(s){
+  return String(s.prediction||s.direction||s.signal||s.action||'').toUpperCase();
+}
+function directionClass(direction){
+  if(direction==='UP'||direction==='BUY'||direction==='BULLISH')return'up';
+  if(direction==='DOWN'||direction==='SELL'||direction==='BEARISH')return'down';
+  return'';
+}
+function directionLabel(direction){
+  const cls=directionClass(direction);
+  if(cls==='up')return'UP ▲';
+  if(cls==='down')return'DOWN ▼';
+  return'WAIT';
+}
+function getFrame(s,tf){
+  return s?.timeframes?.[tf]||s?.frames?.[tf]||{};
+}
+function getExpiry(s){
+  if(s?.expiresAt){
+    const d=new Date(s.expiresAt);
+    if(!isNaN(d.getTime()))return d.getTime();
+  }
+  const f=getFrame(s,'15m');
+  if(f.candleTime){
+    return Number(f.candleTime)*1000+15*60*1000;
+  }
+  return null;
+}
+function getCandleStart(s){
+  const f=getFrame(s,'15m');
+  if(f.candleTime)return Number(f.candleTime)*1000;
+  const expiry=getExpiry(s);
+  return expiry?expiry-15*60*1000:null;
+}
+function calcChangeFromOpen(s){
+  const f=getFrame(s,'15m');
+  const open=Number(f.candleOpen);
+  const price=Number(s.price??f.price);
+  if(!open||!price)return null;
+  return ((price-open)/open)*100;
+}
+function renderSelectedSignal(s){
+  if(!s){
+    return '<div class="empty">No se encontró la señal de esta moneda en el servidor.</div>';
+  }
 
-    return `<div class="scanneritem">
-      <div class="scanhead">
-        <b>${tf==='15m'?'15 MINUTOS (15M)':'1 HORA (1H)'}</b>
-        <span class="pill ${trendClass}">${safe(trend)}</span>
-      </div>
-      <div class="metrics">
-        <div class="metric"><label>Price</label><b>${money(f.price)}</b></div>
-        <div class="metric"><label>RSI 14</label><b>${val(f.rsi14,1)}</b></div>
-        <div class="metric"><label>EMA 9</label><b>${money(f.ema9)}</b></div>
-        <div class="metric"><label>EMA 21</label><b>${money(f.ema21)}</b></div>
-        <div class="metric"><label>EMA 50</label><b>${money(f.ema50)}</b></div>
-        <div class="metric"><label>MACD hist</label><b>${val(mac.histogram,5)}</b></div>
-        <div class="metric"><label>ATR</label><b>${money(f.atr)}</b></div>
-        <div class="metric"><label>ATR %</label><b>${val(f.atrPercent,2)}%</b></div>
-        <div class="metric"><label>Volume ratio</label><b>${val(f.volumeRatio,2)}×</b></div>
-      </div>
-      <div class="sub" style="margin-top:8px">
-        Momentum: ${safe(String(f.momentum||'—'))}
-        · MACD: ${val(mac.macd,5)}
-        · MACD signal: ${val(mac.signal,5)}
-      </div>
-    </div>`;
-  }).join('');
+  const direction=getDirection(s);
+  const dClass=directionClass(direction);
+  const status=String(s.signalStatus||'').toUpperCase();
+  const statusLabel=status==='VALID'?'VALID':status==='WEAK'?'WEAK':'PREDICTION';
+  const price=Number(s.price??getFrame(s,'15m').price);
+  const change=calcChangeFromOpen(s);
+  const score=Number(s.score);
+  const confidence=s.confidence||'—';
+  const confirmations=s.confirmations??s.sellConfirmations??s.buyConfirmations??'—';
+  const tf15=getFrame(s,'15m');
+  const tf1h=getFrame(s,'1h');
+  const mac15=tf15.macd||{};
+  const mac1h=tf1h.macd||{};
+  const reasons=Array.isArray(s.reasons)?s.reasons:[];
+  const expiry=getExpiry(s);
+  const start=getCandleStart(s);
+  const now=Date.now();
+  let progress=0;
+  if(start&&expiry&&expiry>start){
+    progress=Math.max(0,Math.min(100,((now-start)/(expiry-start))*100));
+  }
+  const trend15=String(tf15.trend||'—').toUpperCase();
+  const trend1h=String(tf1h.trend||'—').toUpperCase();
 
-  const reasons=Array.isArray(s.reasons)
-    ?s.reasons.map(x=>`<li>${safe(x)}</li>`).join('')
-    :'<li>Sin detalles de razones disponibles.</li>';
+  return `<div class="signal-card">
+    <div class="signal-live"><span class="live-dot"></span> PREDICCIÓN ACTUAL</div>
 
-  return `<div class="scanneritem">
-    <div class="scanhead">
-      <div>
-        <b>${safe(s.symbol||s.ticker||s.coin||'Crypto')}</b>
-        <div class="coinsym">Score: ${val(s.score,0)} · Bull: ${val(s.bullScore,0)} · Bear: ${val(s.bearScore,0)}</div>
-      </div>
-      <span class="pill ${cls}">${safe(action)}</span>
+    <div class="signal-name">${safe(s.name||SIGNAL_COINS.find(c=>c.symbol===s.symbol)?.name||s.symbol||'Crypto')}</div>
+    <div class="signal-symbol">${safe(s.symbol||selectedSymbol)} · Kraken live data</div>
+
+    <div class="signal-price">${money(price)}</div>
+    <div class="signal-price-change ${change==null?'muted':change>=0?'positive':'negative'}">
+      ${change==null?'Cambio de intervalo no disponible':(change>=0?'▲ ':'▼ ')+percent(change)+' desde apertura 15M'}
     </div>
-    ${frameCards}
-    <div class="metric">
-      <label>Reasons</label>
-      <div style="margin-top:6px;font-size:12px;line-height:1.5">${reasons}</div>
+
+    <div class="signal-prediction ${dClass}">
+      <div class="signal-direction">${directionLabel(direction)}</div>
+      <div class="signal-direction-caption">Predicción para el cierre del intervalo de 15 minutos</div>
+      <div class="signal-status-pill">
+        <span class="pill ${status==='VALID'?'BUY':status==='WEAK'?'WAIT':'WAIT'}">${safe(statusLabel)}</span>
+      </div>
+    </div>
+
+    <div class="signal-toprow">
+      <div>
+        <div class="signal-timer" id="signalCountdown">--:--</div>
+        <div class="timer-label">TIEMPO RESTANTE · 15M</div>
+      </div>
+      <div style="text-align:right">
+        <div class="signal-timer" style="font-size:22px">${score>=0&&Number.isFinite(score)?score+'/100':'—'}</div>
+        <div class="timer-label">SCORE TÉCNICO</div>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="signalProgress" style="width:${progress}%"></div></div>
+
+    <div class="signal-stats">
+      <div class="signal-stat">
+        <label>Confianza técnica</label>
+        <strong>${safe(String(confidence))}</strong>
+        <small>No es probabilidad</small>
+      </div>
+      <div class="signal-stat">
+        <label>Confirmaciones</label>
+        <strong>${safe(String(confirmations))}</strong>
+        <small>Confirmaciones técnicas</small>
+      </div>
+      <div class="signal-stat">
+        <label>Tendencia 15M</label>
+        <strong>${safe(trend15)}</strong>
+      </div>
+      <div class="signal-stat">
+        <label>Tendencia 1H</label>
+        <strong>${safe(trend1h)}</strong>
+      </div>
+    </div>
+
+    <details class="signal-details">
+      <summary>Ver detalles del análisis</summary>
+      <div class="signal-detail-body">
+        <div class="detail-section-title">TIMEFRAME 15 MINUTOS</div>
+        <div class="detail-grid">
+          <div class="detail-box"><label>RSI 14</label><b>${val(tf15.rsi14,1)}</b></div>
+          <div class="detail-box"><label>Momentum</label><b>${safe(String(tf15.momentum||'—'))}</b></div>
+          <div class="detail-box"><label>EMA 9</label><b>${money(tf15.ema9)}</b></div>
+          <div class="detail-box"><label>EMA 21</label><b>${money(tf15.ema21)}</b></div>
+          <div class="detail-box"><label>EMA 50</label><b>${money(tf15.ema50)}</b></div>
+          <div class="detail-box"><label>MACD</label><b>${val(mac15.macd,5)}</b></div>
+          <div class="detail-box"><label>MACD signal</label><b>${val(mac15.signal,5)}</b></div>
+          <div class="detail-box"><label>MACD histogram</label><b>${val(mac15.histogram,5)}</b></div>
+          <div class="detail-box"><label>ATR</label><b>${money(tf15.atr)}</b></div>
+          <div class="detail-box"><label>Volumen ratio</label><b>${val(tf15.volumeRatio,2)}×</b></div>
+        </div>
+
+        <div class="detail-section-title">TIMEFRAME 1 HORA</div>
+        <div class="detail-grid">
+          <div class="detail-box"><label>RSI 14</label><b>${val(tf1h.rsi14,1)}</b></div>
+          <div class="detail-box"><label>Momentum</label><b>${safe(String(tf1h.momentum||'—'))}</b></div>
+          <div class="detail-box"><label>EMA 9</label><b>${money(tf1h.ema9)}</b></div>
+          <div class="detail-box"><label>EMA 21</label><b>${money(tf1h.ema21)}</b></div>
+          <div class="detail-box"><label>EMA 50</label><b>${money(tf1h.ema50)}</b></div>
+          <div class="detail-box"><label>MACD histogram</label><b>${val(mac1h.histogram,5)}</b></div>
+          <div class="detail-box"><label>ATR %</label><b>${val(tf1h.atrPercent,3)}%</b></div>
+          <div class="detail-box"><label>Volumen ratio</label><b>${val(tf1h.volumeRatio,2)}×</b></div>
+        </div>
+
+        <div class="detail-section-title">MOTIVOS DE LA PREDICCIÓN</div>
+        ${reasons.length
+          ?`<ul class="reason-list">${reasons.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`
+          :'<div class="muted">No hay motivos disponibles.</div>'}
+      </div>
+    </details>
+
+    <div class="signal-footnote">
+      Datos: Kraken Public OHLC · Actualizado: ${safe(s.predictionTime||'—')}
     </div>
   </div>`;
 }
 
-/* SIGNALS: bloqueo de solicitudes duplicadas y conserva último resultado */
+function updateCountdown(){
+  const s=lastSignalMap[selectedSymbol];
+  if(!s)return;
+  const countdown=document.getElementById('signalCountdown');
+  const progress=document.getElementById('signalProgress');
+  if(!countdown)return;
+
+  const expiry=getExpiry(s);
+  const start=getCandleStart(s);
+  if(!expiry){
+    countdown.textContent='--:--';
+    return;
+  }
+  const remaining=Math.max(0,expiry-Date.now());
+  const sec=Math.floor(remaining/1000);
+  const mins=Math.floor(sec/60);
+  const seconds=sec%60;
+  countdown.textContent=String(mins).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+
+  if(start&&expiry>start&&progress){
+    const pct=Math.max(0,Math.min(100,((Date.now()-start)/(expiry-start))*100));
+    progress.style.width=pct+'%';
+  }
+  if(remaining<=0){
+    countdown.textContent='00:00';
+  }
+}
+
+function renderCurrentSignal(){
+  const s=lastSignalMap[selectedSymbol];
+  document.getElementById('selectedSignal').innerHTML=renderSelectedSignal(s);
+  updateCountdown();
+}
+
+function selectCoin(symbol){
+  selectedSymbol=symbol;
+  document.querySelectorAll('.coin-select').forEach(b=>{
+    b.classList.toggle('active',b.dataset.symbol===symbol);
+  });
+  renderCurrentSignal();
+}
+
+document.querySelectorAll('.coin-select').forEach(b=>{
+  b.addEventListener('click',()=>selectCoin(b.dataset.symbol));
+});
+
 async function loadRocketSignals(){
   if(signalsBusy)return;
-
   const status=document.getElementById('signalsStatus');
-  const root=document.getElementById('signalsResults');
   const button=document.getElementById('signalsRefresh');
-
   signalsBusy=true;
   button.disabled=true;
   status.classList.remove('stale');
-  status.textContent='Consultando servidor Rocket…';
+  status.textContent='Actualizando predicción…';
 
   try{
     const data=await nativeCall('getSignals');
     const arr=getSignalArray(data);
-
     if(!arr.length){
-      root.innerHTML='<div class="empty">El servidor respondió, pero no contiene señales. Revisa /api/signals.</div>';
-      lastSignalsSuccess=new Date();
-      signalsHasData=false;
-      status.textContent='Servidor respondió · 0 señales · '+lastSignalsSuccess.toLocaleTimeString();
+      status.classList.add('stale');
+      status.textContent='Servidor respondió, pero no hay señales disponibles.';
+      if(!signalsHasData){
+        document.getElementById('selectedSignal').innerHTML='<div class="empty">No se recibieron señales del servidor.</div>';
+      }
       return;
     }
 
-    /* Reemplaza las señales solo después de recibir datos válidos */
-    const newHTML=arr.map(renderSignal).join('');
-    root.innerHTML=newHTML;
+    const newMap={};
+    arr.forEach(s=>{
+      const symbol=String(s.symbol||s.ticker||s.coin||'').toUpperCase();
+      if(symbol)newMap[symbol]=s;
+    });
 
-    lastSignalsSuccess=new Date();
+    /* conservar datos previos si la respuesta nueva no contiene una moneda */
+    Object.keys(lastSignalMap).forEach(symbol=>{
+      if(!newMap[symbol])newMap[symbol]=lastSignalMap[symbol];
+    });
+
+    lastSignalMap=newMap;
+    signalArray=arr;
+    lastSignalPayload=data;
     signalsHasData=true;
+    lastSignalsSuccess=new Date();
 
-    const serverTime=data.retrievedAt||data.time||data.updatedAt;
-    status.textContent='🟢 '+arr.length+' señales · Actualizado '+lastSignalsSuccess.toLocaleTimeString()
-      +(serverTime?' · Servidor: '+serverTime:'');
+    renderCurrentSignal();
+
+    const serverTime=data.retrievedAt||data.time||data.updatedAt||'';
+    status.textContent='🟢 LIVE · '+selectedSymbol+' · Actualizado '+lastSignalsSuccess.toLocaleTimeString()
+      +(serverTime?' · '+serverTime:'');
 
   }catch(e){
     status.classList.add('stale');
-
     if(signalsHasData){
-      status.textContent='⚠ STALE · No se pudo actualizar · Último dato: '
-        +(lastSignalsSuccess?lastSignalsSuccess.toLocaleTimeString():'desconocido')
-        +' · '+(e.message||e);
+      status.textContent='⚠ Datos anteriores · No se pudo actualizar · Última actualización '
+        +(lastSignalsSuccess?lastSignalsSuccess.toLocaleTimeString():'desconocida');
     }else{
-      status.textContent='🔴 Error de conexión: '+(e.message||e);
-      root.innerHTML='<div class="empty">No se pudo conectar a Rocket Signals. Comprueba el servidor y vuelve a intentar.</div>';
+      status.textContent='🔴 Error: '+(e.message||e);
+      document.getElementById('selectedSignal').innerHTML=
+        '<div class="empty signal-error">No se pudo conectar al servidor Rocket.</div>';
     }
   }finally{
     signalsBusy=false;
@@ -362,6 +626,7 @@ async function loadRocketSignals(){
   }
 }
 
+/* -------- TradingView widgets -------- */
 function setupTV(){
   const makeWidget=(host,scriptUrl,config)=>{
     host.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
@@ -375,46 +640,31 @@ function setupTV(){
   };
 
   makeWidget(document.getElementById('heatmapWidget'),'https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js',{
-    dataSource:'Crypto',
-    blockSize:'market_cap_calc',
-    blockColor:'change',
-    locale:'en',
-    colorTheme:'dark',
-    isTransparent:true,
-    showSymbolLogo:true,
-    showTooltip:true,
-    width:'100%',
-    height:'100%'
+    dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',
+    locale:'en',colorTheme:'dark',isTransparent:true,
+    showSymbolLogo:true,showTooltip:true,width:'100%',height:'100%'
   });
 
   makeWidget(document.getElementById('btcChart'),'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js',{
-    autosize:true,
-    symbol:'BITSTAMP:BTCUSD',
-    interval:'60',
-    timezone:'Etc/UTC',
-    theme:'dark',
-    style:'1',
-    locale:'en',
-    allow_symbol_change:true,
-    calendar:false,
+    autosize:true,symbol:'BITSTAMP:BTCUSD',interval:'60',
+    timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',
+    allow_symbol_change:true,calendar:false,
     support_host:'https://www.tradingview.com'
   });
 }
 
+/* -------- Market data -------- */
 async function refreshAll(){
   if(isBusy)return;
   isBusy=true;
-
   const btn=document.getElementById('refreshAll');
   btn.disabled=true;
   document.getElementById('status').textContent='Actualizando mercado…';
 
   try{
     const [markets,global]=await Promise.all([
-      nativeCall('getMarkets'),
-      nativeCall('getGlobal')
+      nativeCall('getMarkets'),nativeCall('getGlobal')
     ]);
-
     marketData=markets||[];
     setGlobal(global);
     renderMarket();
@@ -422,7 +672,7 @@ async function refreshAll(){
   }catch(e){
     document.getElementById('status').textContent='Error de datos: '+(e.message||e);
     if(!marketData.length){
-      document.getElementById('topCoins').innerHTML='<div class="empty">No se pudieron cargar datos. Revisa conexión o límites de CoinGecko.</div>';
+      document.getElementById('topCoins').innerHTML='<div class="empty">No se pudieron cargar datos.</div>';
     }
   }finally{
     isBusy=false;
@@ -430,12 +680,11 @@ async function refreshAll(){
   }
 }
 
-/* NAVIGATION */
+/* -------- Navigation -------- */
 document.querySelectorAll('.nav button').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
     document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
-
     b.classList.add('active');
     document.getElementById(b.dataset.view).classList.add('active');
 
@@ -451,16 +700,18 @@ document.getElementById('refreshAll').onclick=refreshAll;
 setupTV();
 refreshAll();
 
-/* Mercado cada 90s */
+/* Market cada 90s */
 setInterval(refreshAll,90000);
 
-/* Signals cada 15s, solo cuando la pantalla Signals está abierta */
+/* Signals refresca cada 15 segundos solo si está abierta */
 setInterval(()=>{
-  const signalsView=document.getElementById('signals');
-  if(signalsView.classList.contains('active')){
+  if(document.getElementById('signals').classList.contains('active')){
     loadRocketSignals();
   }
 },15000);
+
+/* Countdown local, cada segundo */
+setInterval(updateCountdown,1000);
 </script>
 </body>
 </html>
