@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -112,10 +111,7 @@ button:disabled{opacity:.5}
 .signal-direction-caption{font-size:11px;color:#ccc;margin-top:5px}
 .signal-status-pill{margin-top:9px}
 .signal-toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.signal-timer{
-  font-size:30px;font-weight:bold;color:var(--gold);
-  font-variant-numeric:tabular-nums
-}
+.signal-timer{font-size:30px;font-weight:bold;color:var(--gold);font-variant-numeric:tabular-nums}
 .timer-label{font-size:10px;color:var(--muted);margin-top:3px}
 .progress-track{height:7px;background:#29292c;border-radius:99px;overflow:hidden;margin-top:10px}
 .progress-fill{height:100%;background:var(--gold);width:0%;transition:width .4s}
@@ -145,10 +141,85 @@ button:disabled{opacity:.5}
 .signal-error{color:var(--red)}
 .signal-warning{color:#f0bd56}
 .signal-neutral{color:var(--gold)}
+
+/* ===== ROCKET CHALLENGE CALENDAR ===== */
+.challenge-input,.challenge-select,.challenge-textarea{
+  width:100%;background:#171719;color:#fff;border:1px solid #343437;
+  border-radius:10px;padding:11px;font-size:14px;outline:none
+}
+.challenge-input:focus,.challenge-select:focus,.challenge-textarea:focus{
+  border-color:var(--gold)
+}
+.challenge-textarea{min-height:85px;resize:vertical}
+.challenge-label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}
+.challenge-field{min-width:0}
+.challenge-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.challenge-field.full{grid-column:1/-1}
+.challenge-btn{
+  border:1px solid #393336;background:#19191b;color:#eee;
+  padding:11px;border-radius:10px;font-weight:bold
+}
+.challenge-btn.gold{background:linear-gradient(130deg,var(--gold),var(--gold2));color:#080808;border:0}
+.challenge-btn.danger{border-color:#71333b;color:var(--red)}
+.challenge-btn.small{padding:7px 9px;font-size:11px}
+.challenge-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.challenge-actions>*{flex:1}
+.challenge-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.challenge-stat{background:#171719;border:1px solid #29292c;border-radius:11px;padding:12px}
+.challenge-stat label{display:block;font-size:10px;color:var(--muted)}
+.challenge-stat strong{display:block;color:var(--gold);font-size:18px;margin-top:6px;overflow-wrap:anywhere}
+.challenge-stat small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.challenge-progress{height:8px;background:#29292c;border-radius:20px;overflow:hidden;margin-top:10px}
+.challenge-progress div{height:100%;background:var(--gold);width:0;transition:width .3s}
+.challenge-month-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.challenge-month-head strong{color:var(--gold);font-size:16px}
+.challenge-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+.challenge-weekday{text-align:center;color:var(--muted);font-size:10px;padding:6px 0}
+.challenge-day{
+  min-height:58px;background:#151517;border:1px solid #29292c;
+  border-radius:8px;padding:5px;position:relative;cursor:pointer;overflow:hidden
+}
+.challenge-day.emptyday{background:transparent;border:0;cursor:default}
+.challenge-day.today{border-color:var(--gold)}
+.challenge-day.selected{box-shadow:0 0 0 1px var(--gold);background:#302719}
+.challenge-day.recorded{border-color:#3b5c4b}
+.challenge-day.win{background:#102a20}
+.challenge-day.loss{background:#35191e}
+.challenge-day .daynum{font-size:11px;color:#ddd}
+.challenge-day .day-result{font-size:10px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.challenge-day .day-balance{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden}
+.challenge-day .day-mark{position:absolute;right:4px;top:4px;font-size:9px}
+.challenge-day.win .day-result{color:var(--green)}
+.challenge-day.loss .day-result{color:var(--red)}
+.challenge-day.no-trade .day-result{color:var(--muted)}
+.challenge-editor{border:1px solid #39302a;background:#171719;border-radius:12px;padding:12px;margin-top:12px}
+.challenge-day-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.challenge-day-header strong{color:var(--gold)}
+.challenge-record-list{margin-top:12px}
+.challenge-record{
+  border:1px solid #29292c;background:#171719;border-radius:11px;
+  padding:11px;margin:8px 0
+}
+.challenge-record-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.challenge-record-title{font-weight:bold}
+.challenge-record-detail{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.challenge-record-buttons{display:flex;gap:6px;margin-top:8px}
+.challenge-record-buttons button{flex:1}
+.challenge-balance-positive{color:var(--green)!important}
+.challenge-balance-negative{color:var(--red)!important}
+.challenge-empty{color:var(--muted);padding:12px;text-align:center;font-size:12px}
+.challenge-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:9px}
+.challenge-header-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.challenge-header-row .challenge-btn{width:auto}
+.challenge-quick{display:flex;gap:6px;flex-wrap:wrap}
+.challenge-quick button{flex:1;min-width:60px}
+
 @media(min-width:560px){
   .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .widget{height:500px}
   .coin-selector{grid-template-columns:repeat(8,1fr)}
+  .challenge-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .challenge-day{min-height:72px}
 }
 </style>
 </head>
@@ -170,9 +241,11 @@ button:disabled{opacity:.5}
   <button data-view="heatmap">Heatmap</button>
   <button data-view="signals">Signals</button>
   <button data-view="charts">Charts</button>
+  <button data-view="challenge">Challenge</button>
   <a class="navlink" href="https://www.instagram.com/jose_jnc504/" target="_blank" rel="noopener">Instagram</a>
 </nav>
 
+<!-- MARKET -->
 <section id="market" class="view active">
   <div class="card">
     <div class="sectiontitle">Global Market</div>
@@ -189,12 +262,14 @@ button:disabled{opacity:.5}
   </div>
 </section>
 
+<!-- MOVERS -->
 <section id="movers" class="view">
   <div class="card"><div class="sectiontitle">Top Gainers · 24h</div><div id="gainers"></div></div>
   <div class="card"><div class="sectiontitle">Top Losers · 24h</div><div id="losers"></div></div>
   <div class="card"><div class="sectiontitle">Volume Leaders</div><div id="volumeLeaders"></div></div>
 </section>
 
+<!-- HEATMAP -->
 <section id="heatmap" class="view">
   <div class="card">
     <div class="sectiontitle">Crypto Heatmap · TradingView</div>
@@ -203,6 +278,7 @@ button:disabled{opacity:.5}
   </div>
 </section>
 
+<!-- SIGNALS -->
 <section id="signals" class="view">
   <div class="card">
     <div class="signal-toprow">
@@ -243,11 +319,147 @@ button:disabled{opacity:.5}
   </div>
 </section>
 
+<!-- CHARTS -->
 <section id="charts" class="view">
   <div class="card">
     <div class="sectiontitle">TradingView · BTC / USD</div>
     <div id="btcChart" class="widget"></div>
     <p class="footnote">Gráfico externo de TradingView. El ticker puede cambiarse desde el widget.</p>
+  </div>
+</section>
+
+<!-- ROCKET CHALLENGE CALENDAR -->
+<section id="challenge" class="view">
+
+  <div class="card">
+    <div class="challenge-header-row">
+      <div>
+        <div class="sectiontitle">🚀 ROCKET CHALLENGE CALENDAR</div>
+        <div class="sub">Personaliza tu reto · Registra cada día</div>
+      </div>
+      <button class="challenge-btn small" id="challengeToggleSettings">⚙ Settings</button>
+    </div>
+
+    <div id="challengeSettings" style="margin-top:12px">
+      <div class="sectiontitle">Challenge Settings · Editable</div>
+
+      <div class="challenge-form-grid">
+        <div class="challenge-field full">
+          <label class="challenge-label">Challenge Name</label>
+          <input class="challenge-input" id="chName" placeholder="Nombre personalizado">
+        </div>
+
+        <div class="challenge-field">
+          <label class="challenge-label">Starting Balance</label>
+          <input class="challenge-input" id="chStartBalance" type="number" step="any" placeholder="Cualquier cantidad">
+        </div>
+
+        <div class="challenge-field">
+          <label class="challenge-label">Target Balance</label>
+          <input class="challenge-input" id="chTargetBalance" type="number" step="any" placeholder="Objetivo">
+        </div>
+
+        <div class="challenge-field">
+          <label class="challenge-label">Duration (days)</label>
+          <input class="challenge-input" id="chDuration" type="number" step="1" placeholder="Duración">
+        </div>
+
+        <div class="challenge-field">
+          <label class="challenge-label">Start Date</label>
+          <input class="challenge-input" id="chStartDate" type="date">
+        </div>
+
+        <div class="challenge-field">
+          <label class="challenge-label">Currency</label>
+          <input class="challenge-input" id="chCurrency" placeholder="USD, EUR, BTC, etc.">
+        </div>
+
+        <div class="challenge-field">
+          <label class="challenge-label">Daily Goal</label>
+          <input class="challenge-input" id="chDailyGoal" placeholder="Cantidad, AUTO o vacío">
+        </div>
+
+        <div class="challenge-field full">
+          <label class="challenge-label">Asset / Market</label>
+          <input class="challenge-input" id="chAsset" placeholder="BTC, ETH, SOL, forex, stocks, custom…">
+        </div>
+      </div>
+
+      <div class="challenge-actions">
+        <button class="challenge-btn gold" id="challengeSaveSettings">💾 Save Settings</button>
+        <button class="challenge-btn" id="challengeResetSettings">Reset Settings</button>
+      </div>
+      <p class="challenge-note">Todo es personalizado. Los campos pueden quedar vacíos y no existen límites de challenge preestablecidos.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sectiontitle">Challenge Progress</div>
+
+    <div class="challenge-stats">
+      <div class="challenge-stat">
+        <label>Current Balance</label>
+        <strong id="chCurrentBalance">—</strong>
+        <small id="chBalanceChange">Balance acumulado</small>
+      </div>
+      <div class="challenge-stat">
+        <label>Target Balance</label>
+        <strong id="chTargetDisplay">—</strong>
+        <small id="chTargetPercent">Objetivo</small>
+      </div>
+      <div class="challenge-stat">
+        <label>Days Recorded</label>
+        <strong id="chDaysRecorded">0</strong>
+        <small id="chDaysDuration">Días registrados</small>
+      </div>
+      <div class="challenge-stat">
+        <label>Net P/L</label>
+        <strong id="chNetPL">—</strong>
+        <small id="chWinLoss">Win / Loss</small>
+      </div>
+    </div>
+
+    <div class="challenge-progress"><div id="chProgressBar"></div></div>
+    <div id="chProgressText" class="challenge-note">Configura tu challenge para comenzar.</div>
+  </div>
+
+  <div class="card">
+    <div class="challenge-month-head">
+      <button class="challenge-btn small" id="chPrevMonth">◀</button>
+      <strong id="chMonthLabel">Calendar</strong>
+      <button class="challenge-btn small" id="chNextMonth">▶</button>
+    </div>
+
+    <div class="challenge-calendar" id="chCalendar"></div>
+    <div class="challenge-note">
+      Toca un día para registrar o editar. Verde = Win; rojo = Loss; gris = No Trade / otros.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sectiontitle">Daily Entry · Registro diario</div>
+    <div id="challengeDayEditor">
+      <div class="challenge-empty">Selecciona un día del calendario.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sectiontitle">Challenge History</div>
+    <div id="challengeHistory">
+      <div class="challenge-empty">No hay registros todavía.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sectiontitle">Challenge Data</div>
+    <div class="challenge-actions">
+      <button class="challenge-btn" id="chExport">Export JSON</button>
+      <button class="challenge-btn danger" id="chDeleteAll">Delete Challenge Data</button>
+    </div>
+    <p class="challenge-note">
+      Los datos se guardan en el almacenamiento local de este navegador/dispositivo.
+      Exporta un JSON para tener una copia de seguridad.
+    </p>
   </div>
 </section>
 
@@ -258,6 +470,10 @@ button:disabled{opacity:.5}
 </main>
 
 <script>
+/* =========================================================
+   MARKET + SIGNALS ORIGINAL
+========================================================= */
+
 const COINS=[
   {id:'bitcoin',name:'Bitcoin',symbol:'BTC'},
   {id:'ethereum',name:'Ethereum',symbol:'ETH'},
@@ -365,80 +581,57 @@ function setGlobal(g){
   document.getElementById('capChange').textContent='Global 24h '+percent(ch);
 }
 
-/* ===== ROCKET SERVER FORMAT ===== */
-
+/* ROCKET SERVER FORMAT */
 function getSignalArray(payload){
   if(Array.isArray(payload?.signals))return payload.signals;
   if(Array.isArray(payload?.data?.signals))return payload.data.signals;
   if(Array.isArray(payload))return payload;
   return[];
 }
-
 function getDirection(s){
-  // Server ROCKET-DYNAMIC-4.0 sends direction BUY/SELL/WAIT.
   const d=String(s?.direction||'').toUpperCase();
   if(d==='BUY'||d==='UP'||d==='BULLISH')return'UP';
   if(d==='SELL'||d==='DOWN'||d==='BEARISH')return'DOWN';
-
-  // Fallback to actionable signal if direction is missing.
   const signal=String(s?.signal||'').toUpperCase();
   if(signal==='BUY')return'UP';
   if(signal==='SELL')return'DOWN';
   return'WAIT';
 }
-
 function getAction(s){
   const signal=String(s?.signal||'').toUpperCase();
   return signal==='BUY'||signal==='SELL'?signal:'WAIT';
 }
-
 function getAnalysis(s,tf){
-  const key=tf==='15m'?'15m':'1h';
-  return s?.analysis?.[key]||{};
+  return s?.analysis?.[tf==='15m'?'15m':'1h']||{};
 }
-
 function getDirectionClass(dir){
   if(dir==='UP')return'up';
   if(dir==='DOWN')return'down';
   return'neutral';
 }
-
 function getDirectionLabel(dir){
   if(dir==='UP')return'UP ▲';
   if(dir==='DOWN')return'DOWN ▼';
   return'WAIT';
 }
-
 function scoreValue(v){
   const n=Number(v);
   return Number.isFinite(n)?n:0;
 }
-
 function getReasons(s,dir){
-  if(dir==='UP'){
-    return Array.isArray(s.reasonsUp)?s.reasonsUp:
-      Array.isArray(s.reasons)?s.reasons:[];
-  }
-  if(dir==='DOWN'){
-    return Array.isArray(s.reasonsDown)?s.reasonsDown:
-      Array.isArray(s.reasons)?s.reasons:[];
-  }
+  if(dir==='UP')return Array.isArray(s.reasonsUp)?s.reasonsUp:Array.isArray(s.reasons)?s.reasons:[];
+  if(dir==='DOWN')return Array.isArray(s.reasonsDown)?s.reasonsDown:Array.isArray(s.reasons)?s.reasons:[];
   return Array.isArray(s.reasons)?s.reasons:[];
 }
-
 function formatIndicator(v,d=3){
   if(v==null||!Number.isFinite(Number(v)))return'—';
   return Number(v).toFixed(d);
 }
 
 function renderSelectedSignal(s){
-  if(!s){
-    return '<div class="empty">No hay datos actuales para esta moneda.</div>';
-  }
+  if(!s)return'<div class="empty">No hay datos actuales para esta moneda.</div>';
 
-  const dir=getDirection(s);
-  const action=getAction(s);
-  const dClass=getDirectionClass(dir);
+  const dir=getDirection(s),action=getAction(s),dClass=getDirectionClass(dir);
   const status=String(s.status||'WEAK').toUpperCase();
   const statusText=status==='VALID'?'CONFIRMADA':status==='WEAK'?'DÉBIL':'—';
   const price=Number(s.livePrice??s.currentPrice??s.price);
@@ -447,8 +640,7 @@ function renderSelectedSignal(s){
   const sellScore=scoreValue(s.sellScore??s.downScore);
   const difference=scoreValue(s.scoreDifference);
   const confirmations=Number(s.confirmations||0);
-  const tf=getAnalysis(s,selectedTF);
-  const macd=tf.macd||{};
+  const tf=getAnalysis(s,selectedTF),macd=tf.macd||{};
   const trend=String(tf.trend||'NEUTRAL').toUpperCase();
   const candle=String(tf.candle||'—').toUpperCase();
   const momentum=Number(tf.momentum);
@@ -457,78 +649,37 @@ function renderSelectedSignal(s){
   const age=Number(s.candleAgeSeconds);
   const predTime=s.predictionTime||'—';
   const lastCandle=s.lastCandleTime||null;
-
   const change=Number(tf.candleChange);
   const changeAvailable=Number.isFinite(change);
 
   return `<div class="signal-card">
     <div class="signal-live"><span class="live-dot"></span> DATOS ${dataFresh?'ACTUALIZADOS':'ATRASADOS'}</div>
-
     <div class="signal-name">${safe(s.name||SIGNAL_COINS.find(c=>c.symbol===s.symbol)?.name||s.symbol||selectedSymbol)}</div>
     <div class="signal-symbol">${safe(s.symbol||selectedSymbol)} · Kraken OHLC · ${selectedTF==='15m'?'15 MINUTOS':'1 HORA'}</div>
-
     <div class="signal-price">${money(price)}</div>
     <div class="signal-price-change ${changeAvailable?(change>=0?'positive':'negative'):'muted'}">
       ${changeAvailable?(change>=0?'▲ ':'▼ ')+percent(change)+' cambio de vela '+selectedTF:'Cambio de vela no disponible'}
     </div>
-
     <div class="signal-prediction ${dClass}">
       <div class="signal-direction">${getDirectionLabel(dir)}</div>
-      <div class="signal-direction-caption">
-        Sesgo técnico calculado · ${selectedTF==='15m'?'Próximo cierre 15M':'Próximo cierre 1H'}
-      </div>
-      <div class="signal-status-pill">
-        <span class="pill ${action}">${action==='WAIT'?'WAIT · SIN CONFIRMACIÓN':action+' · '+statusText}</span>
-      </div>
+      <div class="signal-direction-caption">Sesgo técnico calculado · ${selectedTF==='15m'?'Próximo cierre 15M':'Próximo cierre 1H'}</div>
+      <div class="signal-status-pill"><span class="pill ${action}">${action==='WAIT'?'WAIT · SIN CONFIRMACIÓN':action+' · '+statusText}</span></div>
     </div>
-
     <div class="signal-toprow">
-      <div>
-        <div class="signal-timer" id="signalCountdown">--:--</div>
-        <div class="timer-label">TIEMPO RESTANTE · ${selectedTF==='15m'?'15M':'1H'}</div>
-      </div>
-      <div style="text-align:right">
-        <div class="signal-timer" style="font-size:22px">${score}/100</div>
-        <div class="timer-label">SCORE DEL SESGO</div>
-      </div>
+      <div><div class="signal-timer" id="signalCountdown">--:--</div><div class="timer-label">TIEMPO RESTANTE · ${selectedTF==='15m'?'15M':'1H'}</div></div>
+      <div style="text-align:right"><div class="signal-timer" style="font-size:22px">${score}/100</div><div class="timer-label">SCORE DEL SESGO</div></div>
     </div>
-
     <div class="progress-track"><div class="progress-fill" id="signalProgress"></div></div>
-
     <div class="score-row">
-      <div class="score-box buy">
-        <label>Score alcista · BUY</label>
-        <strong>${buyScore}/100</strong>
-      </div>
-      <div class="score-box sell">
-        <label>Score bajista · SELL</label>
-        <strong>${sellScore}/100</strong>
-      </div>
+      <div class="score-box buy"><label>Score alcista · BUY</label><strong>${buyScore}/100</strong></div>
+      <div class="score-box sell"><label>Score bajista · SELL</label><strong>${sellScore}/100</strong></div>
     </div>
-
     <div class="signal-stats">
-      <div class="signal-stat">
-        <label>Estado</label>
-        <strong>${safe(statusText)}</strong>
-        <small>${status==='VALID'?'Cumple condiciones del motor':'No cumple todas las condiciones'}</small>
-      </div>
-      <div class="signal-stat">
-        <label>Confianza técnica</label>
-        <strong>${safe(String(s.confidence||'LOW'))}</strong>
-        <small>No representa probabilidad</small>
-      </div>
-      <div class="signal-stat">
-        <label>Confirmaciones</label>
-        <strong>${confirmations}</strong>
-        <small>Mínimo requerido: ${s.minimumConfirmations??1}</small>
-      </div>
-      <div class="signal-stat">
-        <label>Diferencia de scores</label>
-        <strong>${difference}</strong>
-        <small>Ventaja del lado dominante</small>
-      </div>
+      <div class="signal-stat"><label>Estado</label><strong>${safe(statusText)}</strong><small>${status==='VALID'?'Cumple condiciones del motor':'No cumple todas las condiciones'}</small></div>
+      <div class="signal-stat"><label>Confianza técnica</label><strong>${safe(String(s.confidence||'LOW'))}</strong><small>No representa probabilidad</small></div>
+      <div class="signal-stat"><label>Confirmaciones</label><strong>${confirmations}</strong><small>Mínimo requerido: ${s.minimumConfirmations??1}</small></div>
+      <div class="signal-stat"><label>Diferencia de scores</label><strong>${difference}</strong><small>Ventaja del lado dominante</small></div>
     </div>
-
     <details class="signal-details" open>
       <summary>Indicadores · ${selectedTF}</summary>
       <div class="signal-detail-body">
@@ -549,32 +700,19 @@ function renderSelectedSignal(s){
           <div class="detail-box"><label>Vela actual</label><b>${safe(candle)}</b></div>
           <div class="detail-box"><label>Cambio vela</label><b>${changeAvailable?percent(change):'—'}</b></div>
         </div>
-
         <div class="detail-section-title">RAZONES ALCISTAS</div>
-        ${Array.isArray(s.reasonsUp)&&s.reasonsUp.length
-          ?`<ul class="reason-list">${s.reasonsUp.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`
-          :'<div class="muted">Sin condiciones alcistas destacadas.</div>'}
-
+        ${Array.isArray(s.reasonsUp)&&s.reasonsUp.length?`<ul class="reason-list">${s.reasonsUp.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`:'<div class="muted">Sin condiciones alcistas destacadas.</div>'}
         <div class="detail-section-title">RAZONES BAJISTAS</div>
-        ${Array.isArray(s.reasonsDown)&&s.reasonsDown.length
-          ?`<ul class="reason-list">${s.reasonsDown.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`
-          :'<div class="muted">Sin condiciones bajistas destacadas.</div>'}
-
+        ${Array.isArray(s.reasonsDown)&&s.reasonsDown.length?`<ul class="reason-list">${s.reasonsDown.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`:'<div class="muted">Sin condiciones bajistas destacadas.</div>'}
         <div class="detail-section-title">RAZONES DEL SESGO ACTUAL</div>
-        ${reasons.length
-          ?`<ul class="reason-list">${reasons.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`
-          :'<div class="muted">No hay razones adicionales.</div>'}
+        ${reasons.length?`<ul class="reason-list">${reasons.map(r=>`<li>${safe(r)}</li>`).join('')}</ul>`:'<div class="muted">No hay razones adicionales.</div>'}
       </div>
     </details>
-
     <div class="signal-footnote">
-      Engine: ${safe(lastSignalPayload?.engineVersion||'Rocket')} ·
-      Datos: ${safe(s.source||'Kraken')}<br>
-      Último cálculo: ${safe(predTime)}<br>
-      Vela 15M: ${safe(lastCandle||'—')}<br>
+      Engine: ${safe(lastSignalPayload?.engineVersion||'Rocket')} · Datos: ${safe(s.source||'Kraken')}<br>
+      Último cálculo: ${safe(predTime)}<br>Vela 15M: ${safe(lastCandle||'—')}<br>
       Edad de vela: ${Number.isFinite(age)?age+' segundos':'—'}<br>
-      Caché del servidor: ${s.cached?'Sí':'No'} ·
-      ${dataFresh?'Datos recientes':'⚠ Datos posiblemente atrasados'}
+      Caché del servidor: ${s.cached?'Sí':'No'} · ${dataFresh?'Datos recientes':'⚠ Datos posiblemente atrasados'}
     </div>
   </div>`;
 }
@@ -583,235 +721,646 @@ function updateCountdown(){
   const countdown=document.getElementById('signalCountdown');
   const progress=document.getElementById('signalProgress');
   if(!countdown)return;
-
   const now=Date.now();
   let start,expiry;
-
   if(selectedTF==='15m'){
     const s=lastSignalMap[selectedSymbol];
     const candleTime=s?.lastCandleTime?new Date(s.lastCandleTime).getTime():null;
-
-    if(candleTime&&Number.isFinite(candleTime)){
-      start=candleTime;
-      expiry=start+15*60*1000;
-    }else{
-      start=Math.floor(now/(15*60*1000))*15*60*1000;
-      expiry=start+15*60*1000;
-    }
+    if(candleTime&&Number.isFinite(candleTime)){start=candleTime;expiry=start+15*60*1000;}
+    else{start=Math.floor(now/(15*60*1000))*15*60*1000;expiry=start+15*60*1000;}
   }else{
     start=Math.floor(now/(60*60*1000))*60*60*1000;
     expiry=start+60*60*1000;
   }
-
   const remaining=Math.max(0,expiry-now);
   const sec=Math.floor(remaining/1000);
-  const mins=Math.floor(sec/60);
-  const seconds=sec%60;
-
-  countdown.textContent=String(mins).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
-
+  countdown.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   if(progress&&expiry>start){
-    const pct=Math.max(0,Math.min(100,((now-start)/(expiry-start))*100));
-    progress.style.width=pct+'%';
+    progress.style.width=Math.max(0,Math.min(100,((now-start)/(expiry-start))*100))+'%';
   }
 }
-
 function renderCurrentSignal(){
-  const s=lastSignalMap[selectedSymbol];
-  document.getElementById('selectedSignal').innerHTML=renderSelectedSignal(s);
+  document.getElementById('selectedSignal').innerHTML=renderSelectedSignal(lastSignalMap[selectedSymbol]);
   updateCountdown();
 }
-
 function selectCoin(symbol){
   selectedSymbol=symbol;
-  document.querySelectorAll('.coin-select').forEach(b=>{
-    b.classList.toggle('active',b.dataset.symbol===symbol);
-  });
+  document.querySelectorAll('.coin-select').forEach(b=>b.classList.toggle('active',b.dataset.symbol===symbol));
   renderCurrentSignal();
 }
-
 function selectTimeframe(tf){
   selectedTF=tf;
-  document.querySelectorAll('.tf-btn').forEach(b=>{
-    b.classList.toggle('active',b.dataset.tf===tf);
-  });
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.toggle('active',b.dataset.tf===tf));
   renderCurrentSignal();
 }
-
-document.querySelectorAll('.coin-select').forEach(b=>{
-  b.addEventListener('click',()=>selectCoin(b.dataset.symbol));
-});
-
-document.querySelectorAll('.tf-btn').forEach(b=>{
-  b.addEventListener('click',()=>selectTimeframe(b.dataset.tf));
-});
-
-/* ===== LOAD SIGNALS ===== */
+document.querySelectorAll('.coin-select').forEach(b=>b.addEventListener('click',()=>selectCoin(b.dataset.symbol)));
+document.querySelectorAll('.tf-btn').forEach(b=>b.addEventListener('click',()=>selectTimeframe(b.dataset.tf)));
 
 async function loadRocketSignals(){
   if(signalsBusy)return;
-
   const status=document.getElementById('signalsStatus');
   const button=document.getElementById('signalsRefresh');
-
-  signalsBusy=true;
-  button.disabled=true;
+  signalsBusy=true;button.disabled=true;
   status.classList.remove('stale');
   status.textContent='Consultando Kraken y calculando señales…';
-
   try{
     const data=await nativeCall('getSignals');
     const arr=getSignalArray(data);
-
-    if(!data||data.ok===false){
-      throw new Error(data?.error||'El servidor devolvió una respuesta inválida');
-    }
-
+    if(!data||data.ok===false)throw new Error(data?.error||'El servidor devolvió una respuesta inválida');
     if(!arr.length){
       status.classList.add('stale');
       status.textContent='Servidor respondió, pero no hay señales disponibles.';
-      signalsHasData=false;
-      lastSignalMap={};
-      document.getElementById('selectedSignal').innerHTML=
-        '<div class="empty">No se recibieron datos actuales.</div>';
+      signalsHasData=false;lastSignalMap={};
+      document.getElementById('selectedSignal').innerHTML='<div class="empty">No se recibieron datos actuales.</div>';
       return;
     }
-
-    // NO conserva monedas ausentes de la nueva respuesta.
-    // Se usa exclusivamente el mapa nuevo.
     const newMap={};
     arr.forEach(s=>{
       const symbol=String(s.symbol||s.ticker||s.coin||'').toUpperCase();
       if(symbol)newMap[symbol]=s;
     });
-
-    lastSignalMap=newMap;
-    signalArray=arr;
-    lastSignalPayload=data;
-    signalsHasData=true;
-    lastSignalsSuccess=new Date();
-
+    lastSignalMap=newMap;signalArray=arr;lastSignalPayload=data;
+    signalsHasData=true;lastSignalsSuccess=new Date();
     renderCurrentSignal();
-
     const valid=Number(data.validCount??arr.filter(s=>s.status==='VALID').length);
     const buys=Number(data.buyCount??arr.filter(s=>s.signal==='BUY').length);
     const sells=Number(data.sellCount??arr.filter(s=>s.signal==='SELL').length);
     const waits=Number(data.waitCount??arr.filter(s=>s.signal==='WAIT').length);
     const fresh=Number(data.freshDataCount??arr.filter(s=>s.dataFresh!==false).length);
     const stale=Number(data.staleDataCount??arr.filter(s=>s.dataFresh===false).length);
-
-    status.textContent=
-      '🟢 '+arr.length+' monedas · BUY '+buys+' · SELL '+sells+
-      ' · WAIT '+waits+' · Confirmadas '+valid+
-      ' · Datos recientes '+fresh+
-      (stale?' · Atrasados '+stale:'')+
-      ' · '+lastSignalsSuccess.toLocaleTimeString();
-
+    status.textContent='🟢 '+arr.length+' monedas · BUY '+buys+' · SELL '+sells+
+      ' · WAIT '+waits+' · Confirmadas '+valid+' · Datos recientes '+fresh+
+      (stale?' · Atrasados '+stale:'')+' · '+lastSignalsSuccess.toLocaleTimeString();
   }catch(e){
     status.classList.add('stale');
-
     if(signalsHasData){
-      status.textContent='⚠ Error de actualización: '+(e.message||e)+
-        ' · Mostrando última respuesta disponible';
+      status.textContent='⚠ Error de actualización: '+(e.message||e)+' · Mostrando última respuesta disponible';
     }else{
       status.textContent='🔴 Error: '+(e.message||e);
-      document.getElementById('selectedSignal').innerHTML=
-        '<div class="empty signal-error">No se pudo conectar al servidor Rocket.</div>';
+      document.getElementById('selectedSignal').innerHTML='<div class="empty signal-error">No se pudo conectar al servidor Rocket.</div>';
     }
-  }finally{
-    signalsBusy=false;
-    button.disabled=false;
-  }
+  }finally{signalsBusy=false;button.disabled=false;}
 }
 
-/* ===== TRADINGVIEW ===== */
-
+/* TRADINGVIEW */
 function setupTV(){
   const makeWidget=(host,scriptUrl,config)=>{
     host.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
     const wrapper=host.firstElementChild;
     const script=document.createElement('script');
-    script.src=scriptUrl;
-    script.async=true;
-    script.type='text/javascript';
+    script.src=scriptUrl;script.async=true;script.type='text/javascript';
     script.textContent=JSON.stringify(config);
     wrapper.appendChild(script);
   };
-
   makeWidget(document.getElementById('heatmapWidget'),'https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js',{
     dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',
     locale:'en',colorTheme:'dark',isTransparent:true,
     showSymbolLogo:true,showTooltip:true,width:'100%',height:'100%'
   });
-
   makeWidget(document.getElementById('btcChart'),'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js',{
-    autosize:true,symbol:'BITSTAMP:BTCUSD',interval:'60',
-    timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',
-    allow_symbol_change:true,calendar:false,
+    autosize:true,symbol:'BITSTAMP:BTCUSD',interval:'60',timezone:'Etc/UTC',
+    theme:'dark',style:'1',locale:'en',allow_symbol_change:true,calendar:false,
     support_host:'https://www.tradingview.com'
   });
 }
 
-/* ===== MARKET DATA ===== */
-
+/* MARKET DATA */
 async function refreshAll(){
   if(isBusy)return;
   isBusy=true;
   const btn=document.getElementById('refreshAll');
-  btn.disabled=true;
-  document.getElementById('status').textContent='Actualizando mercado…';
-
+  btn.disabled=true;document.getElementById('status').textContent='Actualizando mercado…';
   try{
-    const [markets,global]=await Promise.all([
-      nativeCall('getMarkets'),nativeCall('getGlobal')
-    ]);
-    marketData=markets||[];
-    setGlobal(global);
-    renderMarket();
+    const [markets,global]=await Promise.all([nativeCall('getMarkets'),nativeCall('getGlobal')]);
+    marketData=markets||[];setGlobal(global);renderMarket();
     document.getElementById('status').textContent='Market data actualizado '+new Date().toLocaleTimeString();
   }catch(e){
     document.getElementById('status').textContent='Error de datos: '+(e.message||e);
-    if(!marketData.length){
-      document.getElementById('topCoins').innerHTML='<div class="empty">No se pudieron cargar datos.</div>';
-    }
-  }finally{
-    isBusy=false;
-    btn.disabled=false;
-  }
+    if(!marketData.length)document.getElementById('topCoins').innerHTML='<div class="empty">No se pudieron cargar datos.</div>';
+  }finally{isBusy=false;btn.disabled=false;}
 }
 
-/* ===== NAVIGATION ===== */
-
+/* NAVIGATION */
 document.querySelectorAll('.nav button').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
     document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    document.getElementById(b.dataset.view).classList.add('active');
-
-    if(b.dataset.view==='signals'){
-      loadRocketSignals();
-    }
+    b.classList.add('active');document.getElementById(b.dataset.view).classList.add('active');
+    if(b.dataset.view==='signals')loadRocketSignals();
+    if(b.dataset.view==='challenge')renderChallengeAll();
   };
 });
-
 document.getElementById('signalsRefresh').onclick=loadRocketSignals;
 document.getElementById('refreshAll').onclick=refreshAll;
 
+/* =========================================================
+   ROCKET CHALLENGE CALENDAR — CUSTOM / LOCAL STORAGE
+========================================================= */
+
+const CH_STORAGE_KEY='rocket_challenge_custom_v1';
+
+const emptyChallenge={
+  settings:{
+    name:'',
+    startBalance:'',
+    targetBalance:'',
+    duration:'',
+    startDate:'',
+    currency:'',
+    dailyGoal:'',
+    asset:''
+  },
+  records:{}
+};
+
+let challengeData=loadChallengeData();
+let challengeSelectedDate='';
+let challengeViewDate=new Date();
+let challengeEditingRecordId=null;
+
+function loadChallengeData(){
+  try{
+    const saved=localStorage.getItem(CH_STORAGE_KEY);
+    if(!saved)return structuredClone(emptyChallenge);
+    const parsed=JSON.parse(saved);
+    return{
+      settings:{...emptyChallenge.settings,...(parsed.settings||{})},
+      records:parsed.records||{}
+    };
+  }catch(e){return structuredClone(emptyChallenge);}
+}
+function saveChallengeData(){
+  localStorage.setItem(CH_STORAGE_KEY,JSON.stringify(challengeData));
+}
+function chCurrency(){
+  return challengeData.settings.currency||'';
+}
+function chFormat(value){
+  if(value==null||value===''||!Number.isFinite(Number(value)))return'—';
+  const n=Number(value);
+  const currency=chCurrency();
+  return (currency?currency+' ':'')+n.toLocaleString(undefined,{maximumFractionDigits:8});
+}
+function chNum(value){
+  if(value===''||value==null)return null;
+  const n=Number(value);
+  return Number.isFinite(n)?n:null;
+}
+function chDateISO(date){
+  const d=new Date(date);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function chParseDate(iso){
+  if(!iso)return null;
+  const parts=iso.split('-').map(Number);
+  if(parts.length!==3)return null;
+  return new Date(parts[0],parts[1]-1,parts[2]);
+}
+function chAddDays(date,days){
+  const d=new Date(date);
+  d.setDate(d.getDate()+days);
+  return d;
+}
+function chDayDiff(start,end){
+  const a=chParseDate(start),b=chParseDate(end);
+  if(!a||!b)return null;
+  return Math.round((b-a)/86400000);
+}
+function chToday(){
+  return chDateISO(new Date());
+}
+function chRecordList(){
+  const list=[];
+  Object.entries(challengeData.records||{}).forEach(([date,records])=>{
+    (Array.isArray(records)?records:[]).forEach(record=>{
+      list.push({...record,date});
+    });
+  });
+  return list.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function chBalanceAt(date){
+  const start=chNum(challengeData.settings.startBalance);
+  if(start===null)return null;
+  let balance=start;
+  chRecordList().filter(r=>r.date<=date).forEach(r=>{
+    const outcome=chNum(r.outcome);
+    if(outcome!==null)balance+=outcome;
+  });
+  return balance;
+}
+function chCurrentBalance(){
+  const start=chNum(challengeData.settings.startBalance);
+  if(start===null)return null;
+  return chBalanceAt('9999-12-31')??start;
+}
+function chNetPL(){
+  return chRecordList().reduce((sum,r)=>sum+(chNum(r.outcome)||0),0);
+}
+function chWinsLosses(){
+  const records=chRecordList();
+  let wins=0,losses=0,breakEven=0,noTrade=0;
+  records.forEach(r=>{
+    const result=String(r.result||'').toLowerCase();
+    if(result==='w'||result==='win')wins++;
+    else if(result==='l'||result==='loss')losses++;
+    else if(result==='be'||result==='break even')breakEven++;
+    else if(result==='no trade')noTrade++;
+  });
+  return{wins,losses,breakEven,noTrade};
+}
+function chRecordsForDate(date){
+  return challengeData.records[date]||[];
+}
+function chDateInChallenge(date){
+  const settings=challengeData.settings;
+  if(!settings.startDate)return true;
+  if(date<settings.startDate)return false;
+  const duration=chNum(settings.duration);
+  if(duration===null||duration<=0)return true;
+  const end=chDateISO(chAddDays(chParseDate(settings.startDate),duration-1));
+  return date<=end;
+}
+function chChallengeDay(date){
+  if(!challengeData.settings.startDate)return null;
+  const diff=chDayDiff(challengeData.settings.startDate,date);
+  if(diff===null||diff<0)return null;
+  const duration=chNum(challengeData.settings.duration);
+  if(duration&&diff>=duration)return null;
+  return diff+1;
+}
+function chEscape(s){
+  return safe(String(s??''));
+}
+function chRecordOutcome(record){
+  const result=String(record.result||'');
+  if(result==='W'||result==='Win')return'WIN';
+  if(result==='L'||result==='Loss')return'LOSS';
+  if(result==='BE'||result==='Break Even')return'BE';
+  if(result==='No Trade')return'NO TRADE';
+  return result||'CUSTOM';
+}
+
+/* Settings */
+function loadChallengeSettingsToForm(){
+  const s=challengeData.settings;
+  document.getElementById('chName').value=s.name||'';
+  document.getElementById('chStartBalance').value=s.startBalance??'';
+  document.getElementById('chTargetBalance').value=s.targetBalance??'';
+  document.getElementById('chDuration').value=s.duration??'';
+  document.getElementById('chStartDate').value=s.startDate||'';
+  document.getElementById('chCurrency').value=s.currency||'';
+  document.getElementById('chDailyGoal').value=s.dailyGoal||'';
+  document.getElementById('chAsset').value=s.asset||'';
+}
+function saveChallengeSettings(){
+  challengeData.settings={
+    name:document.getElementById('chName').value,
+    startBalance:document.getElementById('chStartBalance').value,
+    targetBalance:document.getElementById('chTargetBalance').value,
+    duration:document.getElementById('chDuration').value,
+    startDate:document.getElementById('chStartDate').value,
+    currency:document.getElementById('chCurrency').value,
+    dailyGoal:document.getElementById('chDailyGoal').value,
+    asset:document.getElementById('chAsset').value
+  };
+  saveChallengeData();
+  renderChallengeAll();
+  alert('Challenge settings saved.');
+}
+function resetChallengeSettings(){
+  if(!confirm('Reset challenge settings? This will not delete your daily records.'))return;
+  challengeData.settings={...emptyChallenge.settings};
+  saveChallengeData();
+  loadChallengeSettingsToForm();
+  renderChallengeAll();
+}
+
+/* Progress summary */
+function renderChallengeProgress(){
+  const s=challengeData.settings;
+  const start=chNum(s.startBalance);
+  const target=chNum(s.targetBalance);
+  const current=chCurrentBalance();
+  const net=chNetPL();
+  const records=chRecordList();
+  const wl=chWinsLosses();
+
+  document.getElementById('chCurrentBalance').textContent=chFormat(current);
+  document.getElementById('chBalanceChange').textContent=start===null?'Balance acumulado':(net>=0?'+':'')+chFormat(net)+' desde inicio';
+  document.getElementById('chTargetDisplay').textContent=chFormat(target);
+  document.getElementById('chDaysRecorded').textContent=records.length;
+  document.getElementById('chDaysDuration').textContent=s.duration?('Duración: '+s.duration+' días'):'Días registrados';
+  document.getElementById('chNetPL').textContent=(net>=0?'+':'')+chFormat(net);
+  document.getElementById('chNetPL').className=net>=0?'challenge-balance-positive':'challenge-balance-negative';
+  document.getElementById('chWinLoss').textContent='W '+wl.wins+' · L '+wl.losses+' · BE '+wl.breakEven+' · NT '+wl.noTrade;
+
+  let progress=0;
+  if(start!==null&&target!==null&&target!==start&&current!==null){
+    progress=((current-start)/(target-start))*100;
+  }
+  progress=Math.max(0,Math.min(100,progress));
+  document.getElementById('chProgressBar').style.width=progress+'%';
+
+  const name=s.name||'My Custom Challenge';
+  let text=name+' · ';
+  if(start!==null&&target!==null&&current!==null){
+    text+=chFormat(current)+' / '+chFormat(target)+' · '+progress.toFixed(1)+'% toward target';
+  }else{
+    text+='Añade Starting Balance y Target Balance para ver progreso.';
+  }
+  if(s.dailyGoal){
+    text+=' · Daily Goal: '+s.dailyGoal;
+  }
+  document.getElementById('chProgressText').textContent=text;
+}
+
+/* Calendar */
+function renderChallengeCalendar(){
+  const host=document.getElementById('chCalendar');
+  const month=challengeViewDate.getMonth(),year=challengeViewDate.getFullYear();
+  const first=new Date(year,month,1);
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const offset=(first.getDay()+6)%7; // Monday first
+  const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  document.getElementById('chMonthLabel').textContent=
+    challengeViewDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+
+  let html=weekdays.map(d=>`<div class="challenge-weekday">${d}</div>`).join('');
+  for(let i=0;i<offset;i++)html+='<div class="challenge-day emptyday"></div>';
+
+  for(let day=1;day<=daysInMonth;day++){
+    const date=chDateISO(new Date(year,month,day));
+    const records=chRecordsForDate(date);
+    const total=records.reduce((sum,r)=>sum+(chNum(r.outcome)||0),0);
+    const hasRecords=records.length>0;
+    const today=date===chToday();
+    const selected=date===challengeSelectedDate;
+    const challengeDay=chChallengeDay(date);
+    let cls='challenge-day';
+    if(hasRecords)cls+=' recorded';
+    if(total>0)cls+=' win';
+    if(total<0)cls+=' loss';
+    if(hasRecords&&records.every(r=>String(r.result).toLowerCase()==='no trade'))cls+=' no-trade';
+    if(today)cls+=' today';
+    if(selected)cls+=' selected';
+
+    let resultText='';
+    if(hasRecords){
+      const resultLabel=records.map(r=>r.result||'Custom').join(', ');
+      resultText=(total>0?'+':'')+chFormat(total);
+      if(total===0)resultText=resultLabel;
+    }
+    const balance=hasRecords?chBalanceAt(date):null;
+    html+=`<div class="${cls}" data-date="${date}" onclick="selectChallengeDate('${date}')">
+      <span class="daynum">${day}</span>
+      ${challengeDay?`<span class="day-mark">D${challengeDay}</span>`:''}
+      ${hasRecords?`<div class="day-result">${chEscape(resultText)}</div><div class="day-balance">${chEscape(chFormat(balance))}</div>`:''}
+    </div>`;
+  }
+  host.innerHTML=html;
+}
+
+/* Day editor */
+function renderChallengeEditor(){
+  const host=document.getElementById('challengeDayEditor');
+  if(!challengeSelectedDate){
+    host.innerHTML='<div class="challenge-empty">Selecciona un día del calendario.</div>';
+    return;
+  }
+  const date=challengeSelectedDate;
+  const day=chChallengeDay(date);
+  const records=chRecordsForDate(date);
+  const dateText=chParseDate(date)?.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})||date;
+  const dayText=day?' · Challenge Day '+day:'';
+
+  let recordsHtml='';
+  if(records.length){
+    recordsHtml=records.map((r,i)=>{
+      const outcome=chNum(r.outcome);
+      const resultClass=outcome>0?'positive':outcome<0?'negative':'muted';
+      return `<div class="challenge-record">
+        <div class="challenge-record-top">
+          <div class="challenge-record-title">${chEscape(r.asset||challengeData.settings.asset||'Asset not specified')} · ${chEscape(r.result||'Custom')}</div>
+          <strong class="${resultClass}">${outcome===null?'—':(outcome>0?'+':'')+chFormat(outcome)}</strong>
+        </div>
+        <div class="challenge-record-detail">
+          Outcome: ${chEscape(r.outcome??'')} · Balance after entry: ${chEscape(chFormat(chBalanceAt(date)))}<br>
+          ${r.notes?('Notes: '+chEscape(r.notes)):'No notes'}
+        </div>
+        <div class="challenge-record-buttons">
+          <button class="challenge-btn small" onclick="editChallengeRecord('${date}',${i})">Edit</button>
+          <button class="challenge-btn small danger" onclick="deleteChallengeRecord('${date}',${i})">Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    recordsHtml='<div class="challenge-empty">No entries for this day yet.</div>';
+  }
+
+  host.innerHTML=`<div class="challenge-editor">
+    <div class="challenge-day-header">
+      <strong>${chEscape(dateText)}${dayText}</strong>
+      <span class="muted">${chEscape(challengeData.settings.asset||'Custom asset')}</span>
+    </div>
+
+    <div id="challengeEntryForm">
+      <div class="challenge-form-grid" style="margin-top:12px">
+        <div class="challenge-field">
+          <label class="challenge-label">Asset / Market</label>
+          <input class="challenge-input" id="entryAsset" placeholder="Any asset">
+        </div>
+        <div class="challenge-field">
+          <label class="challenge-label">Trade Result</label>
+          <input class="challenge-input" id="entryResult" placeholder="W, L, BE, No Trade or custom">
+        </div>
+        <div class="challenge-field">
+          <label class="challenge-label">Outcome (P/L)</label>
+          <input class="challenge-input" id="entryOutcome" type="number" step="any" placeholder="Profit or loss amount">
+        </div>
+        <div class="challenge-field">
+          <label class="challenge-label">Daily Goal (optional)</label>
+          <input class="challenge-input" id="entryGoal" placeholder="Custom goal for this day">
+        </div>
+        <div class="challenge-field full">
+          <label class="challenge-label">Notes</label>
+          <textarea class="challenge-textarea" id="entryNotes" placeholder="Notes, strategy, setup, mistakes, lessons…"></textarea>
+        </div>
+      </div>
+
+      <div class="challenge-quick" style="margin-top:9px">
+        <button class="challenge-btn small" onclick="quickChallengeResult('W')">W</button>
+        <button class="challenge-btn small" onclick="quickChallengeResult('L')">L</button>
+        <button class="challenge-btn small" onclick="quickChallengeResult('BE')">BE</button>
+        <button class="challenge-btn small" onclick="quickChallengeResult('No Trade')">No Trade</button>
+      </div>
+
+      <div class="challenge-actions">
+        <button class="challenge-btn gold" id="challengeSaveEntry" onclick="saveChallengeEntry()">Save Daily Entry</button>
+        <button class="challenge-btn" onclick="clearChallengeEntryForm()">Clear Form</button>
+      </div>
+    </div>
+
+    <div class="challenge-record-list">
+      <div class="detail-section-title">Entries for this day (${records.length})</div>
+      ${recordsHtml}
+    </div>
+  </div>`;
+
+  if(challengeEditingRecordId!==null){
+    const record=records[challengeEditingRecordId];
+    if(record){
+      document.getElementById('entryAsset').value=record.asset||'';
+      document.getElementById('entryResult').value=record.result||'';
+      document.getElementById('entryOutcome').value=record.outcome??'';
+      document.getElementById('entryGoal').value=record.goal||'';
+      document.getElementById('entryNotes').value=record.notes||'';
+      document.getElementById('challengeSaveEntry').textContent='Update Entry';
+    }
+  }
+}
+function selectChallengeDate(date){
+  challengeSelectedDate=date;
+  challengeEditingRecordId=null;
+  renderChallengeCalendar();
+  renderChallengeEditor();
+}
+function quickChallengeResult(result){
+  const field=document.getElementById('entryResult');
+  if(field)field.value=result;
+}
+function clearChallengeEntryForm(){
+  ['entryAsset','entryResult','entryOutcome','entryGoal','entryNotes'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  challengeEditingRecordId=null;
+  const btn=document.getElementById('challengeSaveEntry');
+  if(btn)btn.textContent='Save Daily Entry';
+}
+function saveChallengeEntry(){
+  if(!challengeSelectedDate)return;
+  const date=challengeSelectedDate;
+  const record={
+    asset:document.getElementById('entryAsset').value,
+    result:document.getElementById('entryResult').value,
+    outcome:document.getElementById('entryOutcome').value,
+    goal:document.getElementById('entryGoal').value,
+    notes:document.getElementById('entryNotes').value,
+    createdAt:new Date().toISOString()
+  };
+  if(!challengeData.records[date])challengeData.records[date]=[];
+
+  if(challengeEditingRecordId!==null){
+    const index=challengeEditingRecordId;
+    challengeData.records[date][index]={
+      ...challengeData.records[date][index],...record,updatedAt:new Date().toISOString()
+    };
+  }else{
+    challengeData.records[date].push(record);
+  }
+  challengeEditingRecordId=null;
+  saveChallengeData();
+  renderChallengeAll();
+  renderChallengeEditor();
+}
+function editChallengeRecord(date,index){
+  challengeSelectedDate=date;
+  challengeEditingRecordId=index;
+  renderChallengeCalendar();
+  renderChallengeEditor();
+}
+function deleteChallengeRecord(date,index){
+  if(!confirm('Delete this daily record?'))return;
+  challengeData.records[date].splice(index,1);
+  if(!challengeData.records[date].length)delete challengeData.records[date];
+  challengeEditingRecordId=null;
+  saveChallengeData();
+  renderChallengeAll();
+}
+function renderChallengeHistory(){
+  const host=document.getElementById('challengeHistory');
+  const records=chRecordList();
+  if(!records.length){
+    host.innerHTML='<div class="challenge-empty">No records yet. Add your first daily entry.</div>';
+    return;
+  }
+  host.innerHTML=[...records].reverse().map(r=>{
+    const pl=chNum(r.outcome);
+    const cls=pl>0?'positive':pl<0?'negative':'muted';
+    return `<div class="challenge-record">
+      <div class="challenge-record-top">
+        <div class="challenge-record-title">${chEscape(r.date)} · ${chEscape(r.asset||'Custom Asset')}</div>
+        <strong class="${cls}">${pl===null?'—':(pl>0?'+':'')+chFormat(pl)}</strong>
+      </div>
+      <div class="challenge-record-detail">
+        Result: ${chEscape(r.result||'Custom')} · Balance: ${chEscape(chFormat(chBalanceAt(r.date)))}<br>
+        ${r.notes?chEscape(r.notes):'No notes'}
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderChallengeAll(){
+  renderChallengeProgress();
+  renderChallengeCalendar();
+  renderChallengeEditor();
+  renderChallengeHistory();
+}
+
+/* Calendar month navigation */
+document.getElementById('chPrevMonth').onclick=()=>{
+  challengeViewDate=new Date(challengeViewDate.getFullYear(),challengeViewDate.getMonth()-1,1);
+  renderChallengeCalendar();
+};
+document.getElementById('chNextMonth').onclick=()=>{
+  challengeViewDate=new Date(challengeViewDate.getFullYear(),challengeViewDate.getMonth()+1,1);
+  renderChallengeCalendar();
+};
+
+/* Settings buttons */
+document.getElementById('challengeSaveSettings').onclick=saveChallengeSettings;
+document.getElementById('challengeResetSettings').onclick=resetChallengeSettings;
+document.getElementById('challengeToggleSettings').onclick=()=>{
+  const el=document.getElementById('challengeSettings');
+  el.style.display=el.style.display==='none'?'block':'none';
+};
+
+/* Export data */
+document.getElementById('chExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify(challengeData,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='rocket-challenge-backup.json';
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(url);
+};
+
+/* Delete local challenge */
+document.getElementById('chDeleteAll').onclick=()=>{
+  if(!confirm('Delete all Challenge settings and daily records? This cannot be undone.'))return;
+  challengeData=structuredClone(emptyChallenge);
+  challengeSelectedDate='';
+  challengeEditingRecordId=null;
+  saveChallengeData();
+  loadChallengeSettingsToForm();
+  renderChallengeAll();
+};
+
+/* Initialize Challenge */
+loadChallengeSettingsToForm();
+renderChallengeAll();
+
+/* Initialize app */
 setupTV();
 refreshAll();
 
-/* Mercado cada 90 segundos */
+/* Market every 90 sec */
 setInterval(refreshAll,90000);
 
-/* Señales cada 15 segundos mientras Signals esté abierta */
+/* Signals every 15 sec while open */
 setInterval(()=>{
-  if(document.getElementById('signals').classList.contains('active')){
-    loadRocketSignals();
-  }
+  if(document.getElementById('signals').classList.contains('active'))loadRocketSignals();
 },15000);
 
-/* Contador cada segundo */
+/* Signals timer every second */
 setInterval(updateCountdown,1000);
 </script>
 </body>
