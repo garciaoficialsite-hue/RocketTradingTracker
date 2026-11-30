@@ -41,7 +41,6 @@ public class MainActivity extends Activity {
     private static final String ROCKET_SERVER =
             "https://rocket-kalshi-server.onrender.com";
 
-    // CoinGecko API Key opcional
     private static final String CG_DEMO_API_KEY = "";
 
     private static final int NOTIFICATION_PERMISSION_CODE = 2001;
@@ -49,8 +48,6 @@ public class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        requestNotificationPermissionIfNeeded();
 
         webView = new WebView(this);
         setContentView(webView);
@@ -74,6 +71,7 @@ public class MainActivity extends Activity {
                     WebView view,
                     String url
             ) {
+
                 if (url == null) return false;
 
                 if (url.startsWith("https://www.instagram.com/")
@@ -105,6 +103,8 @@ public class MainActivity extends Activity {
         webView.loadUrl(
                 "file:///android_asset/index.html"
         );
+
+        requestNotificationPermissionIfNeeded();
     }
 
     // =========================================================
@@ -143,6 +143,7 @@ public class MainActivity extends Activity {
             String[] permissions,
             int[] grantResults
     ) {
+
         super.onRequestPermissionsResult(
                 requestCode,
                 permissions,
@@ -150,20 +151,21 @@ public class MainActivity extends Activity {
         );
 
         if (requestCode == NOTIFICATION_PERMISSION_CODE) {
-
-            // Iniciar servicio tras responder al permiso
             startRocketSignalService();
         }
     }
 
     // =========================================================
-    // START ROCKET BACKGROUND SERVICE
+    // START BACKGROUND SIGNAL SERVICE
     // =========================================================
 
     private void startRocketSignalService() {
 
         Intent serviceIntent =
-                new Intent(this, RocketSignalService.class);
+                new Intent(
+                        this,
+                        RocketSignalService.class
+                );
 
         serviceIntent.setAction(
                 RocketSignalService.ACTION_START
@@ -172,29 +174,21 @@ public class MainActivity extends Activity {
         try {
 
             if (Build.VERSION.SDK_INT >= 26) {
-
                 startForegroundService(serviceIntent);
-
             } else {
-
                 startService(serviceIntent);
             }
 
         } catch (Exception e) {
-
             e.printStackTrace();
         }
     }
 
     // =========================================================
-    // ANDROID BRIDGE
+    // JAVASCRIPT BRIDGE
     // =========================================================
 
     public class RocketBridge {
-
-        // -----------------------------------------------------
-        // COINGECKO MARKETS
-        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getMarkets(String callbackId) {
@@ -215,10 +209,6 @@ public class MainActivity extends Activity {
             );
         }
 
-        // -----------------------------------------------------
-        // GLOBAL MARKET
-        // -----------------------------------------------------
-
         @JavascriptInterface
         public void getGlobal(String callbackId) {
 
@@ -228,10 +218,6 @@ public class MainActivity extends Activity {
                     callbackId
             );
         }
-
-        // -----------------------------------------------------
-        // HISTORICAL CHART DATA
-        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getChart(
@@ -268,10 +254,6 @@ public class MainActivity extends Activity {
             );
         }
 
-        // -----------------------------------------------------
-        // ROCKET SIGNALS
-        // -----------------------------------------------------
-
         @JavascriptInterface
         public void getSignals(String callbackId) {
 
@@ -284,7 +266,7 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
-    // NETWORK REQUESTS
+    // NETWORK
     // =========================================================
 
     private void requestAsync(
@@ -295,7 +277,6 @@ public class MainActivity extends Activity {
 
         if (callbackId == null
                 || !callbackId.matches("[0-9]{1,10}")) {
-
             return;
         }
 
@@ -312,7 +293,6 @@ public class MainActivity extends Activity {
                         requestUrl.openConnection();
 
                 connection.setRequestMethod("GET");
-
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(20000);
 
@@ -326,7 +306,6 @@ public class MainActivity extends Activity {
                         "RocketMarketRadar/1.0 Android"
                 );
 
-                // CoinGecko API Key opcional
                 if (!CG_DEMO_API_KEY.trim().isEmpty()) {
 
                     connection.setRequestProperty(
@@ -340,22 +319,16 @@ public class MainActivity extends Activity {
                 InputStream stream;
 
                 if (code >= 200 && code < 300) {
-
                     stream = connection.getInputStream();
-
                 } else {
-
                     stream = connection.getErrorStream();
                 }
 
                 String body = readStream(stream);
 
                 if (code >= 200 && code < 300) {
-
                     response = body;
-
                 } else {
-
                     response = buildError(
                             type,
                             code,
@@ -476,7 +449,7 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
-    // SEND RESULT BACK TO JAVASCRIPT
+    // JAVASCRIPT CALLBACK
     // =========================================================
 
     private void sendCallback(
@@ -518,7 +491,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
 
         if (webView != null) {
-
             webView.destroy();
             webView = null;
         }
