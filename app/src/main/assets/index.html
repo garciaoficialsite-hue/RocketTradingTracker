@@ -1,321 +1,42 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rocket Market Radar</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#030304"><title>Rocket Market Radar</title>
 <style>
-:root{--bg:#050505;--card:#111214;--card2:#171719;--line:#332a19;--gold:#e7bc58;--gold2:#b98a32;--muted:#929296;--green:#20c98a;--red:#f06472;--white:#f4f4f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}main{max-width:780px;margin:auto;padding-bottom:28px}
-header{padding:18px 4px 14px;display:flex;align-items:center;justify-content:space-between}h1{font-size:23px;margin:0;color:var(--gold);letter-spacing:.3px}.sub{color:var(--muted);font-size:12px;margin:5px 0 0}.brandmark{font-size:27px}
-.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.nav button{width:auto;flex:1;min-width:78px;padding:11px 9px;margin:0;background:#171719;color:#aaa;border:1px solid #2d2d30;border-radius:11px;font-size:12px}.nav button.active{background:#322718;color:var(--gold);border-color:var(--gold2)}
-.view{display:none}.view.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}.sectiontitle{font-weight:bold;color:var(--gold);font-size:15px;margin:3px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:var(--card2);border:1px solid #27272a;border-radius:12px;padding:12px;min-height:78px}.stat label{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;color:var(--gold);font-size:19px;margin-top:8px;overflow-wrap:anywhere}.stat small{font-size:11px;color:var(--muted)}
-.rowcoin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #242426}.rowcoin:last-child{border-bottom:0}.coinleft{display:flex;align-items:center;gap:9px;min-width:0}.coinicon{width:30px;height:30px;border-radius:50%;background:#242426;object-fit:cover}.coinname{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.coinsym{font-size:11px;color:var(--muted);margin-top:3px}.coinright{text-align:right;white-space:nowrap}.coinprice{font-weight:bold}.change{font-size:12px;margin-top:4px}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}
-.pill{font-size:11px;font-weight:bold;padding:6px 9px;border-radius:99px;display:inline-block}.BUY{background:#103b2b;color:var(--green)}.SELL{background:#431d24;color:var(--red)}.WAIT{background:#42351b;color:var(--gold)}.ERROR{background:#431d24;color:var(--red)}.signalcard{background:#171719;border:1px solid #29292c;border-radius:12px;padding:12px;margin:9px 0}.scanhead{display:flex;justify-content:space-between;align-items:center}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px}.metric{background:#111;padding:9px;border-radius:9px}.metric label{display:block;color:var(--muted);font-size:10px}.metric b{display:block;font-size:12px;color:var(--gold);margin-top:4px}
-button.action{width:100%;padding:14px;margin:9px 0 0;background:linear-gradient(130deg,var(--gold),var(--gold2));color:#080808;border:0;border-radius:12px;font-weight:bold;font-size:15px}button:disabled{opacity:.5}.status{text-align:center;color:#b9a77d;font-size:11px;margin:10px 0;overflow-wrap:anywhere}.widget{height:450px;overflow:hidden;border-radius:12px;background:#0c0c0c}.widget iframe{border:0;width:100%;height:100%}.footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}.empty{padding:16px;color:var(--muted);text-align:center}.heatmap{height:520px}.search{width:100%;background:#171719;border:1px solid #343437;color:#fff;border-radius:10px;padding:11px;margin-bottom:9px}.list{max-height:550px;overflow:auto}.smallbtn{background:#1b1b1d;border:1px solid #343437;color:var(--gold);border-radius:9px;padding:9px 10px;width:auto;margin:0;font-size:11px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.widget{height:500px}}
-
-/* Integrated Rocket Neon Gold premium skin */
-
-/* ===== ROCKET MARKET RADAR · NEON GOLD PREMIUM SKIN ===== */
-:root{
-  --bg:#030304;--card:#0c0c0f;--card2:#121216;
-  --line:#4c3713;--gold:#ffd35a;--gold2:#ff9f1c;
-  --muted:#9696a1;--green:#00ff9d;--red:#ff355d;--white:#f8f8fb;
-}
-*{box-sizing:border-box}
-body{
- margin:0;color:var(--white);
- background:
-  radial-gradient(ellipse at 50% -10%,#39230b 0%,transparent 42%),
-  radial-gradient(ellipse at 100% 30%,#101a13 0%,transparent 30%),
-  repeating-linear-gradient(0deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 4px),
-  #030304;
- font:14px Arial,Helvetica,sans-serif;
- padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
-}
-main{max-width:780px;margin:auto;padding-bottom:28px}
-header{padding:20px 4px 16px;display:flex;align-items:center;justify-content:space-between}
-h1{
- font-size:clamp(20px,5vw,28px);margin:0;letter-spacing:.6px;
- background:linear-gradient(100deg,#fff4b0,#ffc533,#ff8b13,#fff0a0);
- -webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 0 9px #ffb52d66)
-}
-.sub{color:#aaaab5;font-size:12px;margin:6px 0 0}
-.brandmark{font-size:30px;color:#ffe38a;text-shadow:0 0 10px #ffbd2e,0 0 25px #ff8700}
-.nav{display:flex;gap:8px;overflow:auto;padding:4px 2px 14px;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav button,.nav .navlink{
- flex:1;min-width:82px;width:auto;padding:12px 9px;margin:0;
- background:linear-gradient(145deg,#1a1a1e,#09090b);color:#b7b7c0;
- border:1px solid #38383d;border-radius:13px;font-size:12px;text-align:center;
- text-decoration:none;white-space:nowrap;box-shadow:inset 0 1px #ffffff12,0 4px 12px #0008;
- transition:.2s ease;
-}
-.nav button.active,.nav .navlink{
- color:var(--gold);border-color:#d69c2c;
- background:linear-gradient(145deg,#39270d,#15100a);
- box-shadow:0 0 12px #ffb62738,inset 0 0 12px #ffb62712;
-}
-.nav button.active{box-shadow:0 0 12px #ffbf3a75,0 0 25px #ff9c2030,inset 0 0 12px #ffbf3a22}
-.view{display:none}.view.active{display:block}
-.card,.signal-card{
- background:linear-gradient(145deg,#121216ee,#09090bee);
- border:1px solid #4b3718;border-radius:17px;padding:14px;margin:10px 0;
- box-shadow:0 0 0 1px #f9b52b08,inset 0 1px #ffffff08,0 8px 25px #0009;
- position:relative;overflow:hidden;
-}
-.card:before,.signal-card:before{
- content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
- background:linear-gradient(120deg,#ffce4b08,transparent 32%,transparent 70%,#ff9f1c06);
-}
-.sectiontitle{font-weight:800;color:var(--gold);font-size:15px;margin:3px 0 12px;text-shadow:0 0 8px #ffbf3533}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat,.challenge-stat,.signal-stat{
- background:linear-gradient(145deg,#1a1a1f,#101014);
- border:1px solid #34343b;border-radius:13px;padding:12px;min-height:78px;
- box-shadow:inset 0 1px #ffffff0a,0 4px 10px #0005;
-}
-.stat label,.signal-stat label,.challenge-stat label{display:block;color:var(--muted);font-size:11px}
-.stat strong,.challenge-stat strong{display:block;color:var(--gold);font-size:19px;margin-top:8px;overflow-wrap:anywhere;text-shadow:0 0 10px #ffbd2b20}
-.stat small,.challenge-stat small{font-size:11px;color:var(--muted)}
-.rowcoin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #29292d}
-.rowcoin:last-child{border-bottom:0}
-.coinleft{display:flex;align-items:center;gap:9px;min-width:0}
-.coinicon{width:32px;height:32px;border-radius:50%;background:#242426;object-fit:cover;border:1px solid #ffffff18;box-shadow:0 0 10px #ffffff08}
-.coinname{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.coinsym{font-size:11px;color:var(--muted);margin-top:3px}
-.coinright{text-align:right;white-space:nowrap}
-.coinprice{font-weight:bold}
-.change{font-size:12px;margin-top:4px}
-.positive{color:var(--green);text-shadow:0 0 8px #00ff9d28}
-.negative{color:var(--red);text-shadow:0 0 8px #ff355d28}
-.muted{color:var(--muted)}
-.pill{font-size:11px;font-weight:bold;padding:7px 10px;border-radius:99px;display:inline-block;border:1px solid currentColor}
-.BUY{background:#062b1c;color:var(--green);box-shadow:0 0 12px #00ff9d20}
-.SELL{background:#350b17;color:var(--red);box-shadow:0 0 12px #ff355d25}
-.WAIT{background:#32230a;color:var(--gold);box-shadow:0 0 12px #ffc13b18}
-.ERROR{background:#350b17;color:var(--red)}
-.scanneritem{background:linear-gradient(145deg,#1b1b20,#111114);border:1px solid #34343b;border-radius:13px;padding:12px;margin:9px 0}
-.scanhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px}
-.metric{background:#101014;padding:9px;border-radius:9px;border:1px solid #29292e;min-width:0}
-.metric label{display:block;color:var(--muted);font-size:10px}
-.metric b{display:block;font-size:12px;color:var(--gold);margin-top:4px;overflow-wrap:anywhere}
-button.action{
- width:100%;padding:14px;margin:9px 0 0;
- background:linear-gradient(110deg,#ffe47b,#ffb52c,#e88913);color:#080808;
- border:1px solid #ffe28b;border-radius:13px;font-weight:bold;font-size:15px;
- box-shadow:0 0 14px #ffb52d45,inset 0 1px #fff8;transition:.18s;
-}
-button.action:active,.challenge-btn:active,.tf-btn:active,.coin-select:active{transform:scale(.98);filter:brightness(1.2)}
-button:disabled{opacity:.5}
-.status{text-align:center;color:#d0ad65;font-size:11px;margin:10px 0;overflow-wrap:anywhere}
-.status.stale{color:var(--red)}
-.widget{height:450px;overflow:hidden;border-radius:12px;background:#0c0c0c;border:1px solid #3b2b15}
-.widget iframe{border:0;width:100%;height:100%}
-.footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}
-.empty{padding:16px;color:var(--muted);text-align:center}
-.heatmap{height:520px}
-
-/* Signals panel controls */
-.signal-card{background:linear-gradient(145deg,#101014,#08080a);border-color:#5b421a;padding:14px;margin-top:10px}
-.coin-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
-.coin-select{
- background:linear-gradient(145deg,#1b1b20,#0b0b0d);border:1px solid #3a3a40;color:#b5b5bd;
- padding:11px 5px;border-radius:12px;font-weight:bold;cursor:pointer;font-size:12px;
- box-shadow:inset 0 1px #ffffff0b,0 3px 9px #0007;transition:.2s;
-}
-.coin-select.active{
- background:linear-gradient(145deg,#4a320c,#211608);border-color:#ffd35a;color:#ffe27c;
- box-shadow:0 0 12px #ffbf3b70,0 0 26px #ff9f1c25,inset 0 0 12px #ffbf3b22;
-}
-.tf-selector{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
-.tf-btn{
- background:linear-gradient(145deg,#1b1b20,#0b0b0d);border:1px solid #393940;color:#aaa;
- padding:12px;border-radius:12px;font-weight:bold;transition:.2s
-}
-.tf-btn.active{background:linear-gradient(145deg,#4a320c,#211608);border-color:#ffd35a;color:#ffe27c;box-shadow:0 0 13px #ffbf3b58}
-.signal-live{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--green)}
-.live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green, #00ff9d);animation:livePulse 1.6s infinite}
-@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 5px #00ff9d,0 0 12px #00ff9d55}50%{opacity:.55;box-shadow:0 0 2px #00ff9d}}
-.signal-name{font-size:22px;font-weight:800;margin:15px 0 4px}
-.signal-symbol{font-size:12px;color:var(--muted)}
-.signal-price{font-size:clamp(27px,7vw,35px);font-weight:900;margin-top:10px;letter-spacing:-.6px;text-shadow:0 0 15px #ffffff0c}
-.signal-price-change{font-size:12px;margin-top:5px}
-.signal-prediction{
- border-radius:16px;padding:23px 12px;text-align:center;margin:15px 0;
- border:1px solid #3d3d42;background:linear-gradient(145deg,#1b1b20,#101014);
- box-shadow:inset 0 1px #ffffff12,0 5px 16px #0007;position:relative;overflow:hidden;
-}
-.signal-prediction.up{background:linear-gradient(145deg,#073a25,#041a11);border-color:#00ff9d;box-shadow:0 0 17px #00ff9d30,inset 0 0 20px #00ff9d0c}
-.signal-prediction.down{background:linear-gradient(145deg,#480c1d,#210810);border-color:#ff355d;box-shadow:0 0 17px #ff355d32,inset 0 0 20px #ff355d0c}
-.signal-prediction.neutral{background:linear-gradient(145deg,#3b2b0b,#1b1408);border-color:#ffd35a;box-shadow:0 0 14px #ffd35a22}
-.signal-direction{font-size:clamp(34px,9vw,43px);font-weight:900;letter-spacing:1px;text-shadow:0 0 15px currentColor}
-.signal-prediction.up .signal-direction{color:var(--green)}
-.signal-prediction.down .signal-direction{color:var(--red)}
-.signal-prediction.neutral .signal-direction{color:var(--gold)}
-.signal-direction-caption{font-size:11px;color:#ddd;margin-top:6px}
-.signal-status-pill{margin-top:10px}
-.signal-toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.signal-timer{font-size:clamp(27px,7vw,34px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #ffbd3525}
-.timer-label{font-size:10px;color:var(--muted);margin-top:3px}
-.progress-track{height:9px;background:#29292d;border:1px solid #38383d;border-radius:99px;overflow:hidden;margin-top:11px}
-.progress-fill{height:100%;background:linear-gradient(90deg,#a66b0d,#ffcf45,#fff09a);width:0%;transition:width .4s;box-shadow:0 0 10px #ffbf3b}
-.signal-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
-.signal-stat{background:linear-gradient(145deg,#1b1b20,#101014);border:1px solid #36363b;border-radius:12px;padding:12px}
-.signal-stat strong{font-size:19px;color:var(--gold);display:block;margin-top:6px;overflow-wrap:anywhere;text-shadow:0 0 8px #ffbd2b20}
-.signal-stat small{font-size:10px;color:var(--muted)}
-.score-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.score-box{border-radius:13px;padding:12px;background:linear-gradient(145deg,#1b1b20,#101014);border:1px solid #38383e;box-shadow:inset 0 1px #ffffff0a}
-.score-box.buy{border-color:#00b96e;box-shadow:0 0 12px #00ff9d15,inset 0 0 12px #00ff9d08}
-.score-box.sell{border-color:#c52d4b;box-shadow:0 0 12px #ff355d15,inset 0 0 12px #ff355d08}
-.score-box label{font-size:10px;color:var(--muted)}
-.score-box strong{font-size:clamp(20px,6vw,24px);display:block;margin-top:5px}
-.score-box.buy strong{color:var(--green);text-shadow:0 0 10px #00ff9d25}
-.score-box.sell strong{color:var(--red);text-shadow:0 0 10px #ff355d25}
-.signal-details{margin-top:12px;border:1px solid #38383e;border-radius:12px;background:linear-gradient(145deg,#18181c,#0d0d10)}
-.signal-details summary{cursor:pointer;padding:12px;color:var(--gold);font-weight:bold;font-size:12px}
-.signal-detail-body{padding:0 10px 10px}
-.detail-section-title{color:var(--gold);font-size:12px;font-weight:bold;margin:12px 0 7px}
-.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.detail-box{background:#101014;padding:9px;border-radius:8px;border:1px solid #29292e}
-.detail-box label{font-size:10px;color:var(--muted);display:block}
-.detail-box b{font-size:12px;color:#ddd;display:block;margin-top:4px;overflow-wrap:anywhere}
-.reason-list{font-size:11px;line-height:1.6;color:#ccc;padding-left:18px;margin:7px 0}
-.signal-footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}
-.signal-error{color:var(--red)}.signal-warning{color:#f0bd56}.signal-neutral{color:var(--gold)}
-
-/* Challenge module inherits premium surfaces */
-.challenge-input,.challenge-select,.challenge-textarea{
- width:100%;background:#101014;color:#fff;border:1px solid #393940;
- border-radius:11px;padding:11px;font-size:14px;outline:none;transition:.2s;
-}
-.challenge-input:focus,.challenge-select:focus,.challenge-textarea:focus{
- border-color:var(--gold);box-shadow:0 0 10px #ffbd3530;
-}
-.challenge-textarea{min-height:85px;resize:vertical}
-.challenge-label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}
-.challenge-field{min-width:0}
-.challenge-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.challenge-field.full{grid-column:1/-1}
-.challenge-btn{
- border:1px solid #494044;background:linear-gradient(145deg,#1d1d21,#0c0c0e);color:#eee;
- padding:11px;border-radius:11px;font-weight:bold;box-shadow:inset 0 1px #ffffff0b;transition:.2s;
-}
-.challenge-btn.gold{background:linear-gradient(110deg,#ffe47b,#ffb52c,#e88913);color:#080808;border:0;box-shadow:0 0 13px #ffb52d35}
-.challenge-btn.danger{border-color:#8a283b;color:var(--red)}
-.challenge-btn.small{padding:7px 9px;font-size:11px}
-.challenge-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.challenge-actions>*{flex:1}
-.challenge-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.challenge-stat strong{font-size:18px}
-.challenge-progress{height:9px;background:#29292d;border:1px solid #38383d;border-radius:20px;overflow:hidden;margin-top:10px}
-.challenge-progress div{height:100%;background:linear-gradient(90deg,#a66b0d,#ffcf45,#fff09a);width:0;transition:width .3s;box-shadow:0 0 10px #ffbf3b}
-.challenge-month-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.challenge-month-head strong{color:var(--gold);font-size:16px;text-shadow:0 0 9px #ffbd2b22}
-.challenge-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
-.challenge-weekday{text-align:center;color:var(--muted);font-size:10px;padding:6px 0}
-.challenge-day{min-height:58px;background:linear-gradient(145deg,#17171b,#0d0d10);border:1px solid #303036;border-radius:8px;padding:5px;position:relative;cursor:pointer;overflow:hidden}
-.challenge-day.emptyday{background:transparent;border:0;cursor:default}
-.challenge-day.today{border-color:var(--gold);box-shadow:0 0 8px #ffbd2b22}
-.challenge-day.selected{box-shadow:0 0 0 1px var(--gold),0 0 12px #ffbd2b30;background:#30230e}
-.challenge-day.recorded{border-color:#3b7058}
-.challenge-day.win{background:linear-gradient(145deg,#103524,#081c12)}
-.challenge-day.loss{background:linear-gradient(145deg,#39131d,#1b090e)}
-.challenge-day .daynum{font-size:11px;color:#ddd}
-.challenge-day .day-result{font-size:10px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.challenge-day .day-balance{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden}
-.challenge-day .day-mark{position:absolute;right:4px;top:4px;font-size:9px;color:#eac15c}
-.challenge-day.win .day-result{color:var(--green)}
-.challenge-day.loss .day-result{color:var(--red)}
-.challenge-day.no-trade .day-result{color:var(--muted)}
-.challenge-editor{border:1px solid #4b3718;background:linear-gradient(145deg,#17171b,#0c0c0e);border-radius:13px;padding:12px;margin-top:12px}
-.challenge-day-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.challenge-day-header strong{color:var(--gold)}
-.challenge-record-list{margin-top:12px}
-.challenge-record{border:1px solid #303036;background:linear-gradient(145deg,#19191d,#101013);border-radius:12px;padding:11px;margin:8px 0}
-.challenge-record-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.challenge-record-title{font-weight:bold}
-.challenge-record-detail{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
-.challenge-record-buttons{display:flex;gap:6px;margin-top:8px}
-.challenge-record-buttons button{flex:1}
-.challenge-balance-positive{color:var(--green)!important}.challenge-balance-negative{color:var(--red)!important}
-.challenge-empty{color:var(--muted);padding:12px;text-align:center;font-size:12px}
-.challenge-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:9px}
-.challenge-header-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.challenge-header-row .challenge-btn{width:auto}
-.challenge-quick{display:flex;gap:6px;flex-wrap:wrap}
-.challenge-quick button{flex:1;min-width:60px}
-@media(min-width:560px){
- .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .widget{height:500px}
- .coin-selector{grid-template-columns:repeat(8,1fr)}
- .challenge-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
- .challenge-day{min-height:72px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*:before,*:after{animation:none!important;transition:none!important}
-}
-
-</style>
-</head>
-<body><main>
-<header><div><h1>🚀 ROCKET MARKET RADAR</h1><p class="sub">Global crypto dashboard · CoinGecko + TradingView</p></div><span class="brandmark">✦</span></header>
-<nav class="nav"><button class="active" data-view="market">Market</button><button data-view="movers">Movers</button><button data-view="heatmap">Heatmap</button><button data-view="signals">Signals</button><button data-view="charts">Charts</button><button data-view="instagram">Instagram</button></nav>
-<section id="market" class="view active">
-<div class="card"><div class="sectiontitle">Global Market</div><div class="grid">
-<div class="stat"><label>Total market cap</label><strong id="globalCap">—</strong><small id="capChange">Global 24h</small></div>
-<div class="stat"><label>24h trading volume</label><strong id="globalVol">—</strong></div>
-<div class="stat"><label>BTC dominance</label><strong id="btcDom">—</strong></div>
-<div class="stat"><label>Active cryptocurrencies</label><strong id="coinCount">—</strong></div>
-</div></div>
-<div class="card"><div class="sectiontitle">Top market assets</div><div id="topCoins" class="list"><div class="empty">Loading market…</div></div></div>
-</section>
-<section id="movers" class="view"><div class="card"><div class="sectiontitle">Top Gainers · 24h</div><div id="gainers"></div></div><div class="card"><div class="sectiontitle">Top Losers · 24h</div><div id="losers"></div></div><div class="card"><div class="sectiontitle">Volume Leaders</div><div id="volumeLeaders"></div></div></section>
-<section id="heatmap" class="view"><div class="card"><div class="sectiontitle">Crypto Heatmap · TradingView</div><div id="heatmapWidget" class="widget heatmap"></div><p class="footnote">Widget de TradingView. El mapa se carga desde el servicio externo de TradingView y puede depender de la conexión del dispositivo.</p></div></section>
-<section id="signals" class="view"><div class="card"><div class="sectiontitle">Rocket Signals · 15M + 1H</div><p class="sub">Señales técnicas calculadas por el servidor Rocket · datos experimentales, no garantía ni recomendación.</p><div id="signalsStatus" class="status">Conectando al servidor de señales…</div><div id="signalsResults"><div class="empty">Esperando datos de señales…</div></div><button class="action" id="signalsRefresh">Actualizar Signals</button><p class="footnote">Solo temporalidades 15 minutos y 1 hora · RSI 14, EMA 9/21/50, MACD, ATR y volumen. No ejecuta operaciones.</p></div></section>
-<section id="charts" class="view"><div class="card"><div class="sectiontitle">TradingView · BTC / USD</div><div id="btcChart" class="widget"></div><p class="footnote">Gráfico externo de TradingView. El ticker puede cambiarse desde la configuración del widget si se desea ampliar a otros pares.</p></div></section>
-<section id="instagram" class="view"><div class="card"><div class="sectiontitle">Instagram</div><p class="sub">Sigue Rocket y visita el perfil de Instagram.</p><button class="action" onclick="openInstagram()">Abrir Instagram @jose_jnc504</button><p class="footnote">Se abrirá el perfil en Instagram o en el navegador.</p></div></section>
-<button class="action" id="refreshAll">↻ Actualizar mercado</button><div id="status" class="status">Iniciando conexión…</div><p class="footnote">Market data by CoinGecko. Charts & heatmap by TradingView. Los datos pueden retrasarse y están sujetos a disponibilidad, límites y condiciones de cada proveedor.</p>
+:root{--bg:#030304;--card:#0c0c0f;--card2:#121216;--line:#4c3713;--gold:#ffd35a;--gold2:#ff9f1c;--muted:#9696a1;--green:#00ff9d;--red:#ff355d;--white:#f8f8fb}*{box-sizing:border-box}body{margin:0;color:var(--white);background:radial-gradient(ellipse at 50% -10%,#39230b 0%,transparent 42%),radial-gradient(ellipse at 100% 30%,#101a13 0%,transparent 30%),repeating-linear-gradient(0deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 4px),#030304;font:14px Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}main{max-width:780px;margin:auto;padding-bottom:100px}header{padding:20px 4px 16px;display:flex;align-items:center;justify-content:space-between}h1{font-size:clamp(20px,5vw,28px);margin:0;letter-spacing:.6px;background:linear-gradient(100deg,#fff4b0,#ffc533,#ff8b13,#fff0a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 9px #ffb52d66)}.sub{color:#aaaab5;font-size:12px;margin:6px 0 0}.brandmark{font-size:30px;color:#ffe38a;text-shadow:0 0 10px #ffbd2e,0 0 25px #ff8700}.nav{display:flex;gap:8px;overflow:auto;padding:4px 2px 14px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:1;min-width:78px;width:auto;padding:12px 9px;margin:0;background:linear-gradient(145deg,#1a1a1e,#09090b);color:#b7b7c0;border:1px solid #38383d;border-radius:13px;font-size:12px;white-space:nowrap}.nav button.active{color:var(--gold);border-color:#d69c2c;background:linear-gradient(145deg,#39270d,#15100a);box-shadow:0 0 12px #ffbf3a75,inset 0 0 12px #ffbf3a22}.view{display:none}.view.active{display:block}.card,.signal-card{background:linear-gradient(145deg,#121216ee,#09090bee);border:1px solid #4b3718;border-radius:17px;padding:14px;margin:10px 0;box-shadow:inset 0 1px #ffffff08,0 8px 25px #0009;position:relative;overflow:hidden}.sectiontitle{font-weight:800;color:var(--gold);font-size:15px;margin:3px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat,.challenge-stat,.signal-stat{background:linear-gradient(145deg,#1a1a1f,#101014);border:1px solid #34343b;border-radius:13px;padding:12px;min-height:78px}.stat label,.signal-stat label,.challenge-stat label{display:block;color:var(--muted);font-size:11px}.stat strong,.challenge-stat strong{display:block;color:var(--gold);font-size:19px;margin-top:8px;overflow-wrap:anywhere}.stat small,.challenge-stat small{font-size:11px;color:var(--muted)}.pill{font-size:11px;font-weight:bold;padding:7px 10px;border-radius:99px;display:inline-block;border:1px solid currentColor}.BUY,.UP{background:#062b1c;color:var(--green)}.SELL,.DOWN{background:#350b17;color:var(--red)}.WAIT,.HOLD{background:#32230a;color:var(--gold)}.INVALIDATED{background:#392b10;color:#ffca55}.signal-live{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--green)}.live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.45}}.signal-name{font-size:22px;font-weight:800;margin:12px 0 3px}.signal-symbol{font-size:12px;color:var(--muted)}.signal-price{font-size:clamp(27px,7vw,35px);font-weight:900;margin-top:10px}.prediction{border-radius:16px;padding:22px 12px;text-align:center;margin:14px 0;border:1px solid #3d3d42;background:linear-gradient(145deg,#1b1b20,#101014)}.prediction.up{background:linear-gradient(145deg,#073a25,#041a11);border-color:var(--green)}.prediction.down{background:linear-gradient(145deg,#480c1d,#210810);border-color:var(--red)}.prediction.neutral{background:linear-gradient(145deg,#3b2b0b,#1b1408);border-color:var(--gold)}.direction{font-size:clamp(34px,9vw,43px);font-weight:900;letter-spacing:1px}.prediction.up .direction{color:var(--green)}.prediction.down .direction{color:var(--red)}.prediction.neutral .direction{color:var(--gold)}.direction-caption{font-size:11px;color:#ddd;margin-top:6px}.stats2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.signal-stat strong{font-size:19px;color:var(--gold);display:block;margin-top:6px;overflow-wrap:anywhere}.signal-stat small{color:var(--muted);font-size:10px}.status{text-align:center;color:#d0ad65;font-size:11px;margin:10px 0;overflow-wrap:anywhere}.status.stale{color:var(--red)}button.action{width:100%;padding:14px;margin:9px 0 0;background:linear-gradient(110deg,#ffe47b,#ffb52c,#e88913);color:#080808;border:1px solid #ffe28b;border-radius:13px;font-weight:bold;font-size:15px;box-shadow:0 0 14px #ffb52d45}.buttonrow{display:flex;gap:8px}.buttonrow button{flex:1}.secondary{background:#19191d;color:var(--gold);border:1px solid #51401e;border-radius:11px;padding:11px;font-weight:bold}.widget{height:450px;overflow:hidden;border-radius:12px;background:#0c0c0c;border:1px solid #3b2b15}.widget iframe{border:0;width:100%;height:100%}.footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}.empty{padding:16px;color:var(--muted);text-align:center}.filterrow{display:flex;gap:6px;overflow:auto;margin:8px 0}.filter{background:#171719;color:#aaa;border:1px solid #35353a;border-radius:9px;padding:9px 12px;white-space:nowrap}.filter.active{color:var(--gold);border-color:var(--gold);background:#33240d}.historyitem{border:1px solid #33333a;background:#151519;border-radius:12px;padding:11px;margin:8px 0}.historytop{display:flex;justify-content:space-between;gap:8px;align-items:center}.historymeta{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}.accuracygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.challenge-input,.challenge-select,.challenge-textarea{width:100%;background:#101014;color:#fff;border:1px solid #393940;border-radius:11px;padding:11px;font-size:14px;outline:none}.challenge-textarea{min-height:75px;resize:vertical}.challenge-label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.challenge-field{min-width:0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.challenge-btn{border:1px solid #494044;background:linear-gradient(145deg,#1d1d21,#0c0c0e);color:#eee;padding:11px;border-radius:11px;font-weight:bold}.challenge-btn.gold{background:linear-gradient(110deg,#ffe47b,#ffb52c,#e88913);color:#080808;border:0}.challenge-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.challenge-actions>*{flex:1}.challenge-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.progress{height:9px;background:#29292d;border:1px solid #38383d;border-radius:20px;overflow:hidden;margin-top:10px}.progress div{height:100%;background:linear-gradient(90deg,#a66b0d,#ffcf45,#fff09a);width:0}.monthhead{display:flex;justify-content:space-between;align-items:center}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.weekday{text-align:center;color:var(--muted);font-size:10px;padding:6px 0}.day{min-height:58px;background:#17171b;border:1px solid #303036;border-radius:8px;padding:5px;cursor:pointer;overflow:hidden}.day.blank{background:transparent;border:0}.day.today{border-color:var(--gold)}.day.selected{box-shadow:0 0 0 1px var(--gold);background:#30230e}.day.win{background:#103524}.day.loss{background:#39131d}.day .num{font-size:11px}.day .result{font-size:10px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day .amount{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap}.day.win .result{color:var(--green)}.day.loss .result{color:var(--red)}.challenge-record{border:1px solid #303036;background:#19191d;border-radius:12px;padding:11px;margin:8px 0}.recorddetail{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}.recordbuttons{display:flex;gap:6px;margin-top:8px}.recordbuttons button{flex:1}.muted{color:var(--muted)}@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}.widget{height:500px}.challenge-stats{grid-template-columns:repeat(4,1fr)}.day{min-height:72px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><div><h1>🚀 ROCKET MARKET RADAR</h1><p class="sub">Live crypto signals · prediction tracking</p></div><span class="brandmark">✦</span></header>
+<nav class="nav"><button class="active" data-view="signals">Signals</button><button data-view="history">History</button><button data-view="charts">Charts</button><button data-view="challenge">Challenge</button><button data-view="instagram">Instagram</button></nav>
+<section id="signals" class="view active"><div class="card"><div class="sectiontitle">ROCKET LIVE SIGNALS</div><div class="signal-live"><span class="live-dot"></span><span id="liveStatus">Connecting to Rocket engine…</span></div><p class="sub">Market-structure aware signals. Old predictions are kept in history when a direction changes.</p><div id="signalStatus" class="status">Loading signals…</div><div id="signalsList"><div class="empty">Waiting for signal feed.</div></div><button class="action" id="refreshSignals">↻ Refresh Signals</button><p class="footnote">Experimental predictions only—not financial advice or order execution. Direction changes are logged as separate events; unresolved predictions are not counted as wins/losses.</p></div></section>
+<section id="history" class="view"><div class="card"><div class="sectiontitle">PREDICTION ACCURACY</div><div class="accuracygrid"><div class="stat"><label>Resolved</label><strong id="resolvedCount">0</strong></div><div class="stat"><label>Accuracy</label><strong id="accuracy">—</strong></div><div class="stat"><label>Correct</label><strong id="correctCount">0</strong></div><div class="stat"><label>Incorrect</label><strong id="incorrectCount">0</strong></div></div><p class="footnote">Accuracy = correct / (correct + incorrect). Invalidated and pending calls are excluded.</p></div><div class="card"><div class="sectiontitle">FILTER BY HORIZON</div><div class="filterrow" id="horizonFilters"><button class="filter active" data-h="all">All</button><button class="filter" data-h="1m">1m</button><button class="filter" data-h="3m">3m</button><button class="filter" data-h="5m">5m</button><button class="filter" data-h="10m">10m</button><button class="filter" data-h="15m">15m</button></div><div id="historyList"><div class="empty">No predictions recorded yet.</div></div><button class="secondary" id="exportHistory">Export history JSON</button><button class="secondary" id="clearHistory" style="margin-top:8px">Clear local history</button></div></section>
+<section id="charts" class="view"><div class="card"><div class="sectiontitle">TradingView · BTC / USD</div><div id="btcChart" class="widget"></div><p class="footnote">TradingView chart widget. Change the ticker in the chart controls.</p></div></section>
+<section id="challenge" class="view"><div class="card"><div class="sectiontitle">CUSTOM CHALLENGE SETUP</div><div class="formgrid"><div class="challenge-field full"><label class="challenge-label">Challenge name</label><input id="chName" class="challenge-input" placeholder="My challenge"></div><div class="challenge-field"><label class="challenge-label">Starting balance</label><input id="chStart" class="challenge-input" type="number" step="any" placeholder="100"></div><div class="challenge-field"><label class="challenge-label">Target balance</label><input id="chTarget" class="challenge-input" type="number" step="any" placeholder="10000"></div><div class="challenge-field"><label class="challenge-label">Currency</label><input id="chCurrency" class="challenge-input" value="USD"></div><div class="challenge-field"><label class="challenge-label">Duration (days)</label><input id="chDuration" class="challenge-input" type="number" min="1" placeholder="30"></div><div class="challenge-field"><label class="challenge-label">Start date</label><input id="chDate" class="challenge-input" type="date"></div><div class="challenge-field"><label class="challenge-label">Asset (free text)</label><input id="chAsset" class="challenge-input" placeholder="BTC, ETH, SOL…"></div><div class="challenge-field"><label class="challenge-label">Daily goal mode</label><select id="chGoalMode" class="challenge-select"><option value="custom">Custom amount</option><option value="auto">Automatic target</option><option value="none">No daily goal</option></select></div><div class="challenge-field"><label class="challenge-label">Daily goal amount</label><input id="chGoal" class="challenge-input" type="number" step="any" placeholder="Optional"></div></div><div class="challenge-actions"><button class="challenge-btn gold" id="saveChallenge">Save challenge</button><button class="challenge-btn" id="newChallenge">New / reset</button></div></div><div class="card"><div class="sectiontitle">CHALLENGE OVERVIEW</div><div class="challenge-stats"><div class="challenge-stat"><label>Current balance</label><strong id="currentBalance">—</strong></div><div class="challenge-stat"><label>Net result</label><strong id="netResult">—</strong></div><div class="challenge-stat"><label>Progress to target</label><strong id="targetProgress">—</strong></div><div class="challenge-stat"><label>Days logged</label><strong id="daysLogged">0</strong></div></div><div class="progress"><div id="challengeProgress"></div></div><p class="sub" id="challengeSummary">Create a challenge above to begin.</p></div><div class="card"><div class="monthhead"><button class="challenge-btn" id="prevMonth">‹</button><strong id="monthLabel">Calendar</strong><button class="challenge-btn" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><div class="challenge-note">Tap a date to record that day. Records are editable and stored on this device.</div></div><div class="card"><div class="sectiontitle">EDIT DAY RECORD</div><div id="selectedDateLabel" class="sub">Select a calendar date.</div><div class="formgrid" style="margin-top:10px"><div class="challenge-field"><label class="challenge-label">Trade result</label><select id="dayResult" class="challenge-select"><option>No Trade</option><option>W</option><option>L</option><option>BE</option><option>Custom</option></select></div><div class="challenge-field"><label class="challenge-label">Custom result label</label><input id="dayCustom" class="challenge-input" placeholder="Your label"></div><div class="challenge-field"><label class="challenge-label">Outcome amount (+/-)</label><input id="dayAmount" class="challenge-input" type="number" step="any" placeholder="0"></div><div class="challenge-field"><label class="challenge-label">Asset (day)</label><input id="dayAsset" class="challenge-input" placeholder="BTC etc."></div><div class="challenge-field full"><label class="challenge-label">Personal notes</label><textarea id="dayNotes" class="challenge-textarea" placeholder="Notes, setup, emotions, lessons…"></textarea></div></div><div class="challenge-actions"><button class="challenge-btn gold" id="saveDay">Save day</button><button class="challenge-btn" id="deleteDay">Delete day</button></div></div><div class="card"><div class="sectiontitle">RECENT DAY RECORDS</div><div id="dayRecords"></div></div></section>
+<section id="instagram" class="view"><div class="card"><div class="sectiontitle">INSTAGRAM</div><p class="sub">Follow Rocket updates.</p><button class="action" id="instagramOpen">Open Instagram @jose_jnc504</button></div></section>
+<div class="status" id="bottomStatus">Rocket initialized.</div>
 </main>
 <script>
-const COINS=[{id:'bitcoin',name:'Bitcoin',symbol:'BTC'},{id:'ethereum',name:'Ethereum',symbol:'ETH'},{id:'ripple',name:'XRP',symbol:'XRP'},{id:'solana',name:'Solana',symbol:'SOL'}];
-let marketData=[],isBusy=false,callbackSeq=0,callbacks={};
-window.__rocketCallback=function(id,jsonText){const cb=callbacks[id];if(!cb)return;delete callbacks[id];try{const parsed=JSON.parse(jsonText);if(parsed&&parsed.error)cb.reject(new Error(parsed.error));else cb.resolve(parsed);}catch(e){cb.reject(e)}};
-function nativeCall(method,...args){return new Promise((resolve,reject)=>{if(!window.RocketBridge){reject(new Error('Puente Android no disponible'));return;}const id=String(++callbackSeq);callbacks[id]={resolve,reject};try{window.RocketBridge[method](...args,id);}catch(e){delete callbacks[id];reject(e);}})}
-function money(v){if(v==null||!Number.isFinite(Number(v)))return'—';const n=Number(v);if(n>=1)return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});if(n>=.01)return'$'+n.toFixed(4);return'$'+n.toPrecision(4)}
-function compact(v){if(!Number.isFinite(Number(v)))return'—';return Number(v).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2})}
-function percent(v){if(v==null||!Number.isFinite(Number(v)))return'—';return(Number(v)>=0?'+':'')+Number(v).toFixed(2)+'%'}
-function row(c){const change=Number(c.price_change_percentage_24h||0);return`<div class="rowcoin"><div class="coinleft">${c.image?`<img class="coinicon" src="${c.image}" loading="lazy" onerror="this.style.display='none'">`:''}<div><div class="coinname">${safe(c.name)}</div><div class="coinsym">${safe(String(c.symbol||'').toUpperCase())} · Rank ${c.market_cap_rank||'—'}</div></div></div><div class="coinright"><div class="coinprice">${money(c.current_price)}</div><div class="change ${change>=0?'positive':'negative'}">${percent(change)}</div></div></div>`}
-function safe(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function renderList(el,arr){document.getElementById(el).innerHTML=arr.length?arr.map(row).join(''):'<div class="empty">No data available.</div>'}
-function renderMarket(){renderList('topCoins',marketData.slice(0,20));const sorted=[...marketData].filter(c=>Number.isFinite(c.price_change_percentage_24h));renderList('gainers',sorted.sort((a,b)=>b.price_change_percentage_24h-a.price_change_percentage_24h).slice(0,10));renderList('losers',sorted.sort((a,b)=>a.price_change_percentage_24h-b.price_change_percentage_24h).slice(0,10));renderList('volumeLeaders',[...marketData].sort((a,b)=>(b.total_volume||0)-(a.total_volume||0)).slice(0,10));}
-function setGlobal(g){if(!g)return;g=g.data||g;document.getElementById('globalCap').textContent=compact(g.total_market_cap?.usd);document.getElementById('globalVol').textContent=compact(g.total_volume?.usd);document.getElementById('btcDom').textContent=(g.market_cap_percentage?.btc||0).toFixed(1)+'%';document.getElementById('coinCount').textContent=(g.active_cryptocurrencies||0).toLocaleString();const ch=g.market_cap_change_percentage_24h_usd;document.getElementById('capChange').textContent='24h '+percent(ch);}
-function ema(vals,period){if(vals.length<period)return null;const k=2/(period+1);let v=vals[0];for(let i=1;i<vals.length;i++)v=vals[i]*k+v*(1-k);return v;}
-function rsi(vals,period=14){if(vals.length<period+1)return null;let gains=0,losses=0;for(let i=vals.length-period;i<vals.length;i++){const d=vals[i]-vals[i-1];if(d>0)gains+=d;else losses-=d;}if(losses===0)return 100;const rs=(gains/period)/(losses/period);return 100-100/(1+rs);}
-function val(v,d=2){return v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d)}
-function getSignalArray(payload){if(Array.isArray(payload))return payload;if(Array.isArray(payload?.signals))return payload.signals;if(Array.isArray(payload?.data?.signals))return payload.data.signals;if(Array.isArray(payload?.results))return payload.results;return[];}
-function renderSignal(s){const action=String(s.action||s.signal||'WAIT').toUpperCase();const cls=['BUY','SELL','WAIT'].includes(action)?action:'WAIT';const t=s.timeframes||s.frames||{};const tfOrder=['15m','1h'];const frameCards=tfOrder.map(tf=>{const f=t[tf]||{};const mac=f.macd||{};const frameAction=String(f.action||f.signal||f.trend||'WAIT').toUpperCase();const frameClass=frameAction==='BUY'||frameAction==='BULLISH'?'BUY':frameAction==='SELL'||frameAction==='BEARISH'?'SELL':'WAIT';return `<div class="signalcard"><div class="scanhead"><b>${safe(tf==='15m'?'15 MINUTOS':'1 HORA')}</b><span class="pill ${frameClass}">${safe(frameAction)}</span></div><div class="metrics"><div class="metric"><label>Price</label><b>${money(f.price)}</b></div><div class="metric"><label>RSI 14</label><b>${val(f.rsi14,1)}</b></div><div class="metric"><label>EMA 9</label><b>${money(f.ema9)}</b></div><div class="metric"><label>EMA 21</label><b>${money(f.ema21)}</b></div><div class="metric"><label>EMA 50</label><b>${money(f.ema50)}</b></div><div class="metric"><label>MACD hist</label><b>${val(mac.histogram,5)}</b></div><div class="metric"><label>ATR</label><b>${money(f.atr)}</b></div><div class="metric"><label>ATR %</label><b>${val(f.atrPercent,2)}%</b></div><div class="metric"><label>Volume ratio</label><b>${val(f.volumeRatio,2)}×</b></div></div><div class="sub" style="margin-top:8px">Momentum: ${safe(String(f.momentum||'—'))} · MACD: ${val(mac.macd,5)} · MACD signal: ${val(mac.signal,5)}</div></div>`;}).join('');const reasons=Array.isArray(s.reasons)?s.reasons.map(x=>`<li>${safe(x)}</li>`).join(''):'<li>Sin detalles de razones disponibles.</li>';return `<div class="signalcard"><div class="scanhead"><div><b>${safe(s.symbol||s.ticker||s.coin||'Crypto')}</b><div class="coinsym">Score: ${val(s.score,0)} · Bull: ${val(s.bullScore,0)} · Bear: ${val(s.bearScore,0)}</div></div><span class="pill ${cls}">${safe(action)}</span></div>${frameCards}<div class="metric"><label>Reasons</label><div style="margin-top:6px;font-size:12px;line-height:1.5">${reasons}</div></div></div>`;}
-async function loadRocketSignals(){const status=document.getElementById('signalsStatus'),root=document.getElementById('signalsResults'),button=document.getElementById('signalsRefresh');button.disabled=true;status.textContent='Consultando servidor Rocket…';try{const data=await nativeCall('getSignals');const arr=getSignalArray(data);if(!arr.length){root.innerHTML='<div class="empty">El servidor respondió, pero no contiene señales. Revisa /api/signals.</div>';status.textContent='Respuesta recibida · 0 señales';return;}root.innerHTML=arr.map(renderSignal).join('');const timestamp=data.retrievedAt||data.time||data.updatedAt;status.textContent=`Señales recibidas: ${arr.length}${timestamp?' · '+timestamp:''} · ${new Date().toLocaleTimeString()}`;}catch(e){status.textContent='Error al cargar señales: '+(e.message||e);root.innerHTML='<div class="empty">No se pudo conectar a Rocket Signals. Comprueba el servidor y vuelve a intentar.</div>';}finally{button.disabled=false;}}
-function setupTV(){
- const makeWidget=(host,scriptUrl,config)=>{
-  host.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
-  const wrapper=host.firstElementChild;
-  const script=document.createElement('script');script.src=scriptUrl;script.async=true;script.type='text/javascript';script.textContent=JSON.stringify(config);
-  wrapper.appendChild(script);
- };
- makeWidget(document.getElementById('heatmapWidget'),'https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js',{
-  dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'en',colorTheme:'dark',isTransparent:true,showSymbolLogo:true,showTooltip:true,width:'100%',height:'100%'
- });
- makeWidget(document.getElementById('btcChart'),'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js',{
-  autosize:true,symbol:'BITSTAMP:BTCUSD',interval:'60',timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',allow_symbol_change:true,calendar:false,support_host:'https://www.tradingview.com'
- });
-}
-async function refreshAll(){if(isBusy)return;isBusy=true;const btn=document.getElementById('refreshAll');btn.disabled=true;document.getElementById('status').textContent='Actualizando mercado…';try{const [markets,global]=await Promise.all([nativeCall('getMarkets'),nativeCall('getGlobal')]);marketData=markets||[];setGlobal(global);renderMarket();document.getElementById('status').textContent='Market data actualizado '+new Date().toLocaleTimeString();}catch(e){document.getElementById('status').textContent='Error de datos: '+(e.message||e);if(!marketData.length)document.getElementById('topCoins').innerHTML='<div class="empty">No se pudieron cargar datos. Revisa conexión o límites de CoinGecko.</div>';}finally{isBusy=false;btn.disabled=false;}}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{const view=b.dataset.view;if(view==='instagram'){openInstagram();return;}document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(view).classList.add('active');if(view==='signals')loadRocketSignals();});
-function openInstagram(){try{if(window.RocketBridge&&RocketBridge.openInstagram){RocketBridge.openInstagram();}else{window.location.href='https://www.instagram.com/jose_jnc504/';}}catch(e){window.location.href='https://www.instagram.com/jose_jnc504/';}}
-document.getElementById('signalsRefresh').onclick=loadRocketSignals;document.getElementById('refreshAll').onclick=refreshAll;setupTV();refreshAll();
-setInterval(refreshAll,90000);setInterval(loadRocketSignals,60000);
+const HORIZONS=[1,3,5,10,15],HIST_KEY='rocketPredictionHistoryV2',CH_KEY='rocketCustomChallengeV2';let signalCache=[],history=loadHistory(),selectedHorizon='all',lastSignals={};let challenge=loadChallenge(),calMonth=new Date(),selectedDate=null;
+const $=id=>document.getElementById(id);function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function money(x,c='USD'){let n=Number(x);if(!Number.isFinite(n))return'—';try{return n.toLocaleString(undefined,{style:'currency',currency:c||'USD',maximumFractionDigits:n<1?6:2})}catch{return `${c} ${n.toFixed(2)}`}}function fmtPrice(x){let n=Number(x);if(!Number.isFinite(n))return'—';return n>=1?money(n):'$'+n.toPrecision(5)}function normDir(x){x=String(x||'').toUpperCase();if(['BUY','UP','BULLISH','LONG'].includes(x))return'UP';if(['SELL','DOWN','BEARISH','SHORT'].includes(x))return'DOWN';return'WAIT'}function loadHistory(){try{return JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch{return[]}}function saveHistory(){localStorage.setItem(HIST_KEY,JSON.stringify(history));renderHistory()}function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+let seq=0,callbacks={};window.__rocketCallback=(id,json)=>{let cb=callbacks[id];if(!cb)return;delete callbacks[id];try{let v=JSON.parse(json);if(v?.error)cb.reject(new Error(v.error));else cb.resolve(v)}catch(e){cb.reject(e)}};
+function nativeCall(method,...args){return new Promise((resolve,reject)=>{if(!window.RocketBridge||typeof window.RocketBridge[method]!=='function'){reject(new Error('Android bridge method unavailable: '+method));return}let id=String(++seq);callbacks[id]={resolve,reject};try{window.RocketBridge[method](...args,id)}catch(e){delete callbacks[id];reject(e)}})}
+function extractSignals(p){if(Array.isArray(p))return p;return p?.signals||p?.data?.signals||p?.results||p?.data||[]}
+function getAction(s){return normDir(s?.action||s?.signal||s?.direction||s?.prediction||s?.overall||'WAIT')}
+function getPrice(s){let candidates=[s.price,s.currentPrice,s.current_price,s.lastPrice,s.marketPrice,s.timeframes?.['15m']?.price,s.frames?.['15m']?.price];for(let x of candidates){if(Number.isFinite(Number(x))&&x!=null)return Number(x)}return null}
+function getConfidence(s){let x=s.confidence??s.score??s.probability;return x==null?'—':(Number(x)<=1?Number(x)*100:Number(x)).toFixed(0)+'%'}
+function symbol(s){return String(s.symbol||s.ticker||s.coin||s.asset||'Crypto').toUpperCase()}
+function renderSignals(arr){$('signalsList').innerHTML=arr.map(s=>{let dir=getAction(s),price=getPrice(s),confidence=getConfidence(s),status=String(s.status||'ACTIVE').toUpperCase(),reasons=Array.isArray(s.reasons)?s.reasons:[];let dclass=dir==='UP'?'up':dir==='DOWN'?'down':'neutral';return `<div class="signal-card"><div class="historytop"><div><div class="signal-name">${safe(symbol(s))}</div><div class="signal-symbol">${safe(s.name||s.asset||'Crypto asset')} · ${safe(status)}</div></div><span class="pill ${dir}">${dir==='UP'?'BUY / UP':dir==='DOWN'?'SELL / DOWN':'WAIT'}</span></div><div class="prediction ${dclass}"><div class="direction">${dir==='UP'?'▲ UP':dir==='DOWN'?'▼ DOWN':'◆ WAIT'}</div><div class="direction-caption">Current engine direction · ${safe(status)}</div></div><div class="stats2"><div class="signal-stat"><label>Current price</label><strong>${fmtPrice(price)}</strong></div><div class="signal-stat"><label>Confidence / score</label><strong>${safe(confidence)}</strong></div><div class="signal-stat"><label>Primary timeframe</label><strong>15m</strong></div><div class="signal-stat"><label>Confirmation</label><strong>1h</strong></div></div>${s.invalidated||status.includes('INVALID')?'<div class="status stale">SIGNAL INVALIDATED</div>':''}${reasons.length?`<div class="historymeta">${reasons.map(r=>'• '+safe(r)).join('<br>')}</div>`:''}</div>`}).join('');}
+function recordSnapshot(arr){let now=Date.now();arr.forEach(s=>{let sym=symbol(s),dir=getAction(s),price=getPrice(s),st=String(s.status||'ACTIVE').toUpperCase();let key=sym;if(dir==='WAIT')return;let prev=lastSignals[key];if(prev&&prev.direction!==dir){history.unshift({id:uid(),symbol:sym,direction:prev.direction,entryPrice:prev.price,createdAt:prev.time,changedAt:now,status:'INVALIDATED',invalidatedBy:dir,invalidatedAt:now,reason:'Engine direction changed',horizon:'15m',resolvedAt:null,result:null});HORIZONS.forEach(h=>history.unshift({id:uid(),symbol:sym,direction:dir,entryPrice:price,createdAt:now,horizon:h+'m',status:'PENDING',result:null,source:'direction-change'}));}else if(!prev||now-prev.time>60000){HORIZONS.forEach(h=>history.unshift({id:uid(),symbol:sym,direction:dir,entryPrice:price,createdAt:now,horizon:h+'m',status:'PENDING',result:null,source:'signal-snapshot'}));}if(st.includes('INVALID')){history.unshift({id:uid(),symbol:sym,direction:dir,entryPrice:price,createdAt:now,status:'INVALIDATED',invalidatedAt:now,reason:s.reason||'Engine invalidated signal',horizon:'15m'});}lastSignals[key]={direction:dir,price,time:now};});history=history.slice(0,1500);localStorage.setItem(HIST_KEY,JSON.stringify(history));renderHistory();}
+function resolvePending(arr){let now=Date.now();arr.forEach(s=>{let p=getPrice(s);if(p==null)return;let sym=symbol(s);history.forEach(h=>{if(h.symbol!==sym||h.status!=='PENDING')return;let mins=parseInt(h.horizon);if(!Number.isFinite(mins)||now-h.createdAt<mins*60000)return;let change=p-h.entryPrice;let result=h.direction==='UP'?(change>0?'CORRECT':change<0?'INCORRECT':'BE'):(change<0?'CORRECT':change>0?'INCORRECT':'BE');h.status='RESOLVED';h.result=result;h.resolutionPrice=p;h.resolvedAt=now;});});localStorage.setItem(HIST_KEY,JSON.stringify(history));renderHistory();}
+async function loadSignals(){let btn=$('refreshSignals');btn.disabled=true;$('signalStatus').textContent='Requesting live engine…';try{let data=await nativeCall('getSignals');let arr=extractSignals(data);if(!Array.isArray(arr)||!arr.length)throw new Error('No signal rows returned from server');signalCache=arr;renderSignals(arr);recordSnapshot(arr);resolvePending(arr);$('signalStatus').textContent=`${arr.length} assets · updated ${new Date().toLocaleTimeString()}`;$('liveStatus').textContent='Live feed connected';$('liveStatus').style.color='var(--green)';try{nativeCall('updateSignalNotification',JSON.stringify(arr)).catch(()=>{})}catch{}}catch(e){$('signalStatus').textContent='Signal load error: '+e.message;$('signalsList').innerHTML='<div class="empty">Cannot load signals. Check server bridge /api/signals.</div>';$('liveStatus').textContent='Feed unavailable';$('liveStatus').style.color='var(--red)'}finally{btn.disabled=false}}
+function renderHistory(){let resolved=history.filter(x=>x.status==='RESOLVED'&&['CORRECT','INCORRECT'].includes(x.result)),correct=resolved.filter(x=>x.result==='CORRECT').length;let inc=resolved.length-correct;$('resolvedCount').textContent=resolved.length;$('correctCount').textContent=correct;$('incorrectCount').textContent=inc;$('accuracy').textContent=resolved.length?(correct/resolved.length*100).toFixed(1)+'%':'—';let list=history.filter(x=>selectedHorizon==='all'||x.horizon===selectedHorizon).slice(0,300);$('historyList').innerHTML=list.length?list.map(h=>`<div class="historyitem"><div class="historytop"><b>${safe(h.symbol)} · ${safe(h.horizon||'—')}</b><span class="pill ${h.direction}">${safe(h.direction)}</span></div><div class="historymeta">${new Date(h.createdAt).toLocaleString()} · Entry ${fmtPrice(h.entryPrice)} · <b>${safe(h.status)}</b>${h.result?' · Result: '+safe(h.result):''}${h.resolutionPrice!=null?' · Resolve '+fmtPrice(h.resolutionPrice):''}${h.invalidatedBy?' · Changed to '+safe(h.invalidatedBy):''}${h.reason?' · '+safe(h.reason):''}</div></div>`).join(''):'<div class="empty">No predictions in this filter yet.</div>'}
+$('horizonFilters').onclick=e=>{let b=e.target.closest('button[data-h]');if(!b)return;selectedHorizon=b.dataset.h;$('horizonFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderHistory()};$('exportHistory').onclick=()=>{let blob=new Blob([JSON.stringify(history,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rocket-prediction-history.json';a.click();URL.revokeObjectURL(a.href)};$('clearHistory').onclick=()=>{if(confirm('Delete all saved prediction history from this device?')){history=[];lastSignals={};saveHistory()}};
+function setupChart(){let host=$('btcChart');host.innerHTML='<iframe title="TradingView BTCUSD chart" src="https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=60&theme=dark&style=1&locale=en&toolbarbg=f1f3f6&hideideas=1&allow_symbol_change=1" allowfullscreen></iframe>'}
+// Custom challenge data
+function loadChallenge(){try{return JSON.parse(localStorage.getItem(CH_KEY)||'{}')}catch{return{}}}function saveChallengeObj(){localStorage.setItem(CH_KEY,JSON.stringify(challenge))}function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function currency(){return challenge.currency||'USD'}function records(){return challenge.records||{}}function currentBalance(){let start=Number(challenge.start)||0;return start+Object.values(records()).reduce((sum,r)=>sum+(Number(r.amount)||0),0)}function renderChallenge(){let start=Number(challenge.start)||0,target=Number(challenge.target)||0,bal=currentBalance(),net=bal-start,progress=start===target?0:Math.max(0,Math.min(100,(bal-start)/(target-start)*100));$('currentBalance').textContent=money(bal,currency());$('netResult').textContent=money(net,currency());$('targetProgress').textContent=progress.toFixed(1)+'%';$('daysLogged').textContent=Object.keys(records()).length;$('challengeProgress').style.width=progress+'%';$('challengeSummary').textContent=challenge.name?`${challenge.name} · ${challenge.duration||'—'} days · ${challenge.asset||'Asset not specified'} · Started ${challenge.startDate||'—'}`:'Create a challenge above to begin.';drawCalendar();drawRecords()}
+function populateChallenge(){let fields={chName:'name',chStart:'start',chTarget:'target',chCurrency:'currency',chDuration:'duration',chDate:'startDate',chAsset:'asset',chGoalMode:'goalMode',chGoal:'goal'};for(let id in fields){$(id).value=challenge[fields[id]]??(id==='chCurrency'?'USD':id==='chGoalMode'?'custom':'')}renderChallenge()}
+$('saveChallenge').onclick=()=>{challenge={...challenge,name:$('chName').value,start:Number($('chStart').value||0),target:Number($('chTarget').value||0),currency:$('chCurrency').value||'USD',duration:Number($('chDuration').value||0),startDate:$('chDate').value,asset:$('chAsset').value,goalMode:$('chGoalMode').value,goal:$('chGoal').value,records:challenge.records||{}};saveChallengeObj();renderChallenge()};$('newChallenge').onclick=()=>{if(confirm('Start a new challenge setup? Existing day records will be cleared.')){challenge={records:{}};saveChallengeObj();populateChallenge();selectedDate=null;loadDayEditor()}};
+function drawCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),today=dateKey(new Date());$('monthLabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});let html=['S','M','T','W','T','F','S'].map(d=>`<div class="weekday">${d}</div>`).join('');for(let i=0;i<first.getDay();i++)html+='<div class="day blank"></div>';for(let d=1;d<=last.getDate();d++){let key=dateKey(new Date(y,m,d)),r=records()[key],cls='day'+(key===today?' today':'')+(key===selectedDate?' selected':'')+(r?.result==='W'?' win':'')+(r?.result==='L'?' loss':'');html+=`<div class="${cls}" data-date="${key}"><div class="num">${d}</div>${r?`<div class="result">${safe(r.result==='Custom'?r.customResult:r.result)}</div><div class="amount">${money(r.amount,currency())}</div>`:''}</div>`}$('calendar').innerHTML=html;$('calendar').querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>{selectedDate=el.dataset.date;drawCalendar();loadDayEditor()})}
+function loadDayEditor(){if(!selectedDate){$('selectedDateLabel').textContent='Select a calendar date.';return}let r=records()[selectedDate]||{};$('selectedDateLabel').textContent=selectedDate;$('dayResult').value=r.result||'No Trade';$('dayCustom').value=r.customResult||'';$('dayAmount').value=r.amount??'';$('dayAsset').value=r.asset||challenge.asset||'';$('dayNotes').value=r.notes||''}
+$('saveDay').onclick=()=>{if(!selectedDate){alert('Select a calendar day first.');return}challenge.records=records();challenge.records[selectedDate]={result:$('dayResult').value,customResult:$('dayCustom').value,amount:Number($('dayAmount').value||0),asset:$('dayAsset').value,notes:$('dayNotes').value,savedAt:Date.now()};saveChallengeObj();renderChallenge();loadDayEditor()};$('deleteDay').onclick=()=>{if(!selectedDate)return;delete records()[selectedDate];saveChallengeObj();renderChallenge();loadDayEditor()};$('prevMonth').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);drawCalendar()};$('nextMonth').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);drawCalendar()};function drawRecords(){let entries=Object.entries(records()).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30);$('dayRecords').innerHTML=entries.length?entries.map(([date,r])=>`<div class="challenge-record"><b>${safe(date)} · ${safe(r.result==='Custom'?r.customResult:r.result)}</b><div class="recorddetail">${safe(r.asset||'')} · ${money(r.amount,currency())}<br>${safe(r.notes||'No notes')}</div><div class="recordbuttons"><button class="challenge-btn" data-edit="${date}">Edit</button><button class="challenge-btn" data-delete="${date}">Delete</button></div></div>`).join(''):'<div class="empty">No day entries yet.</div>';$('dayRecords').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.edit;drawCalendar();loadDayEditor()});$('dayRecords').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{delete records()[b.dataset.delete];saveChallengeObj();renderChallenge()})}
+// Navigation and Android/Instagram bridge
+$('instagramOpen').onclick=()=>{try{if(window.RocketBridge&&typeof RocketBridge.openInstagram==='function')RocketBridge.openInstagram();else window.open('https://www.instagram.com/jose_jnc504/','_blank')}catch{window.open('https://www.instagram.com/jose_jnc504/','_blank')}};document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{let v=b.dataset.view;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));if(v==='signals')loadSignals();if(v==='history')renderHistory();if(v==='challenge')renderChallenge()});$('refreshSignals').onclick=loadSignals;
+setupChart();populateChallenge();loadDayEditor();renderHistory();loadSignals();setInterval(loadSignals,60000);
 </script></body></html>
