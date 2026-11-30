@@ -35,14 +35,13 @@ public class MainActivity extends Activity {
     private final Handler handler =
             new Handler(Looper.getMainLooper());
 
-    private static final API_PLACEHOLDER = "";
-
     private static final String API =
             "https://api.coingecko.com/api/v3";
 
     private static final String ROCKET_SERVER =
             "https://rocket-kalshi-server.onrender.com";
 
+    // CoinGecko API Key opcional
     private static final String CG_DEMO_API_KEY = "";
 
     private static final int NOTIFICATION_PERMISSION_CODE = 2001;
@@ -152,11 +151,14 @@ public class MainActivity extends Activity {
 
         if (requestCode == NOTIFICATION_PERMISSION_CODE) {
 
-            // Inicia el servicio aunque el permiso sea denegado.
-            // El sistema podría ocultar la notificación.
+            // Iniciar servicio tras responder al permiso
             startRocketSignalService();
         }
     }
+
+    // =========================================================
+    // START ROCKET BACKGROUND SERVICE
+    // =========================================================
 
     private void startRocketSignalService() {
 
@@ -170,12 +172,16 @@ public class MainActivity extends Activity {
         try {
 
             if (Build.VERSION.SDK_INT >= 26) {
+
                 startForegroundService(serviceIntent);
+
             } else {
+
                 startService(serviceIntent);
             }
 
         } catch (Exception e) {
+
             e.printStackTrace();
         }
     }
@@ -185,6 +191,10 @@ public class MainActivity extends Activity {
     // =========================================================
 
     public class RocketBridge {
+
+        // -----------------------------------------------------
+        // COINGECKO MARKETS
+        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getMarkets(String callbackId) {
@@ -198,8 +208,16 @@ public class MainActivity extends Activity {
                     + "&sparkline=false"
                     + "&price_change_percentage=24h%2C7d";
 
-            requestAsync("markets", url, callbackId);
+            requestAsync(
+                    "markets",
+                    url,
+                    callbackId
+            );
         }
+
+        // -----------------------------------------------------
+        // GLOBAL MARKET
+        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getGlobal(String callbackId) {
@@ -210,6 +228,10 @@ public class MainActivity extends Activity {
                     callbackId
             );
         }
+
+        // -----------------------------------------------------
+        // HISTORICAL CHART DATA
+        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getChart(
@@ -239,8 +261,16 @@ public class MainActivity extends Activity {
                     + "&days="
                     + days;
 
-            requestAsync("chart", url, callbackId);
+            requestAsync(
+                    "chart",
+                    url,
+                    callbackId
+            );
         }
+
+        // -----------------------------------------------------
+        // ROCKET SIGNALS
+        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getSignals(String callbackId) {
@@ -254,7 +284,7 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
-    // NETWORK
+    // NETWORK REQUESTS
     // =========================================================
 
     private void requestAsync(
@@ -265,6 +295,7 @@ public class MainActivity extends Activity {
 
         if (callbackId == null
                 || !callbackId.matches("[0-9]{1,10}")) {
+
             return;
         }
 
@@ -281,6 +312,7 @@ public class MainActivity extends Activity {
                         requestUrl.openConnection();
 
                 connection.setRequestMethod("GET");
+
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(20000);
 
@@ -294,6 +326,7 @@ public class MainActivity extends Activity {
                         "RocketMarketRadar/1.0 Android"
                 );
 
+                // CoinGecko API Key opcional
                 if (!CG_DEMO_API_KEY.trim().isEmpty()) {
 
                     connection.setRequestProperty(
@@ -304,17 +337,30 @@ public class MainActivity extends Activity {
 
                 int code = connection.getResponseCode();
 
-                InputStream stream =
-                        (code >= 200 && code < 300)
-                                ? connection.getInputStream()
-                                : connection.getErrorStream();
+                InputStream stream;
+
+                if (code >= 200 && code < 300) {
+
+                    stream = connection.getInputStream();
+
+                } else {
+
+                    stream = connection.getErrorStream();
+                }
 
                 String body = readStream(stream);
 
                 if (code >= 200 && code < 300) {
+
                     response = body;
+
                 } else {
-                    response = buildError(type, code, body);
+
+                    response = buildError(
+                            type,
+                            code,
+                            body
+                    );
                 }
 
             } catch (Exception e) {
@@ -336,12 +382,15 @@ public class MainActivity extends Activity {
                 }
             }
 
-            sendCallback(callbackId, response);
+            sendCallback(
+                    callbackId,
+                    response
+            );
         });
     }
 
     // =========================================================
-    // ERRORS
+    // ERROR HANDLING
     // =========================================================
 
     private String buildError(
@@ -353,10 +402,15 @@ public class MainActivity extends Activity {
         String message;
 
         if ("signals".equals(type)) {
+
             message = "Rocket Signals HTTP " + code;
+
         } else if (code == 429) {
+
             message = "CoinGecko: límite de solicitudes. Espera y vuelve a intentar.";
+
         } else {
+
             message = "HTTP " + code;
         }
 
@@ -391,8 +445,9 @@ public class MainActivity extends Activity {
     // READ RESPONSE
     // =========================================================
 
-    private String readStream(InputStream stream)
-            throws Exception {
+    private String readStream(
+            InputStream stream
+    ) throws Exception {
 
         if (stream == null) {
             return "{\"error\":\"Respuesta vacía\"}";
@@ -406,7 +461,9 @@ public class MainActivity extends Activity {
                         )
                 );
 
-        StringBuilder body = new StringBuilder();
+        StringBuilder body =
+                new StringBuilder();
+
         String line;
 
         while ((line = reader.readLine()) != null) {
@@ -419,7 +476,7 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
-    // CALLBACK
+    // SEND RESULT BACK TO JAVASCRIPT
     // =========================================================
 
     private void sendCallback(
@@ -429,11 +486,13 @@ public class MainActivity extends Activity {
 
         if (callbackId == null) return;
 
-        String safeId = JSONObject.quote(callbackId);
+        String safeId =
+                JSONObject.quote(callbackId);
 
-        String safeData = JSONObject.quote(
-                data == null ? "" : data
-        );
+        String safeData =
+                JSONObject.quote(
+                        data == null ? "" : data
+                );
 
         handler.post(() -> {
 
@@ -459,6 +518,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
 
         if (webView != null) {
+
             webView.destroy();
             webView = null;
         }
