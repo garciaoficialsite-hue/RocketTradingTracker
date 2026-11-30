@@ -11,6 +11,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
+import android.content.pm.PackageManager;
 
 import org.json.JSONObject;
 
@@ -33,19 +35,23 @@ public class MainActivity extends Activity {
     private final Handler handler =
             new Handler(Looper.getMainLooper());
 
+    private static final API_PLACEHOLDER = "";
+
     private static final String API =
             "https://api.coingecko.com/api/v3";
 
     private static final String ROCKET_SERVER =
             "https://rocket-kalshi-server.onrender.com";
 
-    // CoinGecko API key opcional.
-    // Si tienes una key, puedes ponerla aquí.
     private static final String CG_DEMO_API_KEY = "";
+
+    private static final int NOTIFICATION_PERMISSION_CODE = 2001;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        requestNotificationPermissionIfNeeded();
 
         webView = new WebView(this);
         setContentView(webView);
@@ -71,7 +77,6 @@ public class MainActivity extends Activity {
             ) {
                 if (url == null) return false;
 
-                // Instagram y otros enlaces externos.
                 if (url.startsWith("https://www.instagram.com/")
                         || url.startsWith("https://instagram.com/")) {
 
@@ -104,14 +109,82 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
+    // NOTIFICATION PERMISSION
+    // =========================================================
+
+    private void requestNotificationPermissionIfNeeded() {
+
+        if (Build.VERSION.SDK_INT >= 33) {
+
+            if (checkSelfPermission(
+                    android.Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                        new String[]{
+                                android.Manifest.permission.POST_NOTIFICATIONS
+                        },
+                        NOTIFICATION_PERMISSION_CODE
+                );
+
+            } else {
+
+                startRocketSignalService();
+            }
+
+        } else {
+
+            startRocketSignalService();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            String[] permissions,
+            int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(
+                requestCode,
+                permissions,
+                grantResults
+        );
+
+        if (requestCode == NOTIFICATION_PERMISSION_CODE) {
+
+            // Inicia el servicio aunque el permiso sea denegado.
+            // El sistema podría ocultar la notificación.
+            startRocketSignalService();
+        }
+    }
+
+    private void startRocketSignalService() {
+
+        Intent serviceIntent =
+                new Intent(this, RocketSignalService.class);
+
+        serviceIntent.setAction(
+                RocketSignalService.ACTION_START
+        );
+
+        try {
+
+            if (Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(serviceIntent);
+            } else {
+                startService(serviceIntent);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // =========================================================
     // ANDROID BRIDGE
     // =========================================================
 
     public class RocketBridge {
-
-        // -----------------------------------------------------
-        // COINGECKO: MARKET
-        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getMarkets(String callbackId) {
@@ -125,16 +198,8 @@ public class MainActivity extends Activity {
                     + "&sparkline=false"
                     + "&price_change_percentage=24h%2C7d";
 
-            requestAsync(
-                    "markets",
-                    url,
-                    callbackId
-            );
+            requestAsync("markets", url, callbackId);
         }
-
-        // -----------------------------------------------------
-        // COINGECKO: GLOBAL MARKET
-        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getGlobal(String callbackId) {
@@ -145,10 +210,6 @@ public class MainActivity extends Activity {
                     callbackId
             );
         }
-
-        // -----------------------------------------------------
-        // HISTORICAL CHART DATA
-        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getChart(
@@ -178,16 +239,8 @@ public class MainActivity extends Activity {
                     + "&days="
                     + days;
 
-            requestAsync(
-                    "chart",
-                    url,
-                    callbackId
-            );
+            requestAsync("chart", url, callbackId);
         }
-
-        // -----------------------------------------------------
-        // ROCKET SIGNALS
-        // -----------------------------------------------------
 
         @JavascriptInterface
         public void getSignals(String callbackId) {
@@ -201,7 +254,7 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
-    // NETWORK REQUESTS
+    // NETWORK
     // =========================================================
 
     private void requestAsync(
@@ -212,7 +265,6 @@ public class MainActivity extends Activity {
 
         if (callbackId == null
                 || !callbackId.matches("[0-9]{1,10}")) {
-
             return;
         }
 
@@ -229,7 +281,6 @@ public class MainActivity extends Activity {
                         requestUrl.openConnection();
 
                 connection.setRequestMethod("GET");
-
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(20000);
 
@@ -243,7 +294,6 @@ public class MainActivity extends Activity {
                         "RocketMarketRadar/1.0 Android"
                 );
 
-                // CoinGecko Demo API Key, si está configurada.
                 if (!CG_DEMO_API_KEY.trim().isEmpty()) {
 
                     connection.setRequestProperty(
@@ -254,27 +304,17 @@ public class MainActivity extends Activity {
 
                 int code = connection.getResponseCode();
 
-                InputStream stream;
-
-                if (code >= 200 && code < 300) {
-                    stream = connection.getInputStream();
-                } else {
-                    stream = connection.getErrorStream();
-                }
+                InputStream stream =
+                        (code >= 200 && code < 300)
+                                ? connection.getInputStream()
+                                : connection.getErrorStream();
 
                 String body = readStream(stream);
 
                 if (code >= 200 && code < 300) {
-
                     response = body;
-
                 } else {
-
-                    response = buildError(
-                            type,
-                            code,
-                            body
-                    );
+                    response = buildError(type, code, body);
                 }
 
             } catch (Exception e) {
@@ -288,24 +328,20 @@ public class MainActivity extends Activity {
                 response = "{\"error\":"
                         + JSONObject.quote(msg)
                         + "}";
-            }
 
-            finally {
+            } finally {
 
                 if (connection != null) {
                     connection.disconnect();
                 }
             }
 
-            sendCallback(
-                    callbackId,
-                    response
-            );
+            sendCallback(callbackId, response);
         });
     }
 
     // =========================================================
-    // ERROR HANDLING
+    // ERRORS
     // =========================================================
 
     private String buildError(
@@ -317,19 +353,13 @@ public class MainActivity extends Activity {
         String message;
 
         if ("signals".equals(type)) {
-
             message = "Rocket Signals HTTP " + code;
-
         } else if (code == 429) {
-
             message = "CoinGecko: límite de solicitudes. Espera y vuelve a intentar.";
-
         } else {
-
             message = "HTTP " + code;
         }
 
-        // Trata de extraer el mensaje del servidor.
         try {
 
             if (body != null && !body.isEmpty()) {
@@ -361,9 +391,8 @@ public class MainActivity extends Activity {
     // READ RESPONSE
     // =========================================================
 
-    private String readStream(
-            InputStream stream
-    ) throws Exception {
+    private String readStream(InputStream stream)
+            throws Exception {
 
         if (stream == null) {
             return "{\"error\":\"Respuesta vacía\"}";
@@ -377,9 +406,7 @@ public class MainActivity extends Activity {
                         )
                 );
 
-        StringBuilder body =
-                new StringBuilder();
-
+        StringBuilder body = new StringBuilder();
         String line;
 
         while ((line = reader.readLine()) != null) {
@@ -392,7 +419,7 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================
-    // SEND RESULT BACK TO JAVASCRIPT
+    // CALLBACK
     // =========================================================
 
     private void sendCallback(
@@ -402,13 +429,11 @@ public class MainActivity extends Activity {
 
         if (callbackId == null) return;
 
-        String safeId =
-                JSONObject.quote(callbackId);
+        String safeId = JSONObject.quote(callbackId);
 
-        String safeData =
-                JSONObject.quote(
-                        data == null ? "" : data
-                );
+        String safeData = JSONObject.quote(
+                data == null ? "" : data
+        );
 
         handler.post(() -> {
 
