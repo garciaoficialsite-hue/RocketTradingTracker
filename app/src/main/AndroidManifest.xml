@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permiso para mostrar notificaciones -->
+    <!-- Internet -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Notificaciones -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Permiso para conectar a Internet -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Servicio persistente -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- Android 14+ -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:theme="@style/AppTheme"
@@ -23,6 +29,12 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Rocket Signal Background Service -->
+        <service
+            android:name=".RocketSignalService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
     </application>
 
