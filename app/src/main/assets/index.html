@@ -1,39 +1,1601 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#030304"><title>Rocket Market Radar</title>
-<style>
-:root{--bg:#030304;--card:#0c0c0f;--card2:#121216;--line:#4c3713;--gold:#ffd35a;--gold2:#ff9f1c;--muted:#9696a1;--green:#00ff9d;--red:#ff355d;--white:#f8f8fb}*{box-sizing:border-box}body{margin:0;color:var(--white);background:radial-gradient(ellipse at 50% -10%,#39230b 0%,transparent 42%),radial-gradient(ellipse at 100% 30%,#101a13 0%,transparent 30%),repeating-linear-gradient(0deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 4px),#030304;font:14px Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}main{max-width:780px;margin:auto;padding-bottom:100px}header{padding:20px 4px 16px;display:flex;align-items:center;justify-content:space-between}h1{font-size:clamp(20px,5vw,28px);margin:0;letter-spacing:.6px;background:linear-gradient(100deg,#fff4b0,#ffc533,#ff8b13,#fff0a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 9px #ffb52d66)}.sub{color:#aaaab5;font-size:12px;margin:6px 0 0}.brandmark{font-size:30px;color:#ffe38a;text-shadow:0 0 10px #ffbd2e,0 0 25px #ff8700}.nav{display:flex;gap:8px;overflow:auto;padding:4px 2px 14px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:1;min-width:78px;width:auto;padding:12px 9px;margin:0;background:linear-gradient(145deg,#1a1a1e,#09090b);color:#b7b7c0;border:1px solid #38383d;border-radius:13px;font-size:12px;white-space:nowrap}.nav button.active{color:var(--gold);border-color:#d69c2c;background:linear-gradient(145deg,#39270d,#15100a);box-shadow:0 0 12px #ffbf3a75,inset 0 0 12px #ffbf3a22}.view{display:none}.view.active{display:block}.card,.signal-card{background:linear-gradient(145deg,#121216ee,#09090bee);border:1px solid #4b3718;border-radius:17px;padding:14px;margin:10px 0;box-shadow:inset 0 1px #ffffff08,0 8px 25px #0009;position:relative;overflow:hidden}.sectiontitle{font-weight:800;color:var(--gold);font-size:15px;margin:3px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat,.challenge-stat,.signal-stat{background:linear-gradient(145deg,#1a1a1f,#101014);border:1px solid #34343b;border-radius:13px;padding:12px;min-height:78px}.stat label,.signal-stat label,.challenge-stat label{display:block;color:var(--muted);font-size:11px}.stat strong,.challenge-stat strong{display:block;color:var(--gold);font-size:19px;margin-top:8px;overflow-wrap:anywhere}.stat small,.challenge-stat small{font-size:11px;color:var(--muted)}.pill{font-size:11px;font-weight:bold;padding:7px 10px;border-radius:99px;display:inline-block;border:1px solid currentColor}.BUY,.UP{background:#062b1c;color:var(--green)}.SELL,.DOWN{background:#350b17;color:var(--red)}.WAIT,.HOLD{background:#32230a;color:var(--gold)}.INVALIDATED{background:#392b10;color:#ffca55}.signal-live{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--green)}.live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.45}}.signal-name{font-size:22px;font-weight:800;margin:12px 0 3px}.signal-symbol{font-size:12px;color:var(--muted)}.signal-price{font-size:clamp(27px,7vw,35px);font-weight:900;margin-top:10px}.prediction{border-radius:16px;padding:22px 12px;text-align:center;margin:14px 0;border:1px solid #3d3d42;background:linear-gradient(145deg,#1b1b20,#101014)}.prediction.up{background:linear-gradient(145deg,#073a25,#041a11);border-color:var(--green)}.prediction.down{background:linear-gradient(145deg,#480c1d,#210810);border-color:var(--red)}.prediction.neutral{background:linear-gradient(145deg,#3b2b0b,#1b1408);border-color:var(--gold)}.direction{font-size:clamp(34px,9vw,43px);font-weight:900;letter-spacing:1px}.prediction.up .direction{color:var(--green)}.prediction.down .direction{color:var(--red)}.prediction.neutral .direction{color:var(--gold)}.direction-caption{font-size:11px;color:#ddd;margin-top:6px}.stats2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.signal-stat strong{font-size:19px;color:var(--gold);display:block;margin-top:6px;overflow-wrap:anywhere}.signal-stat small{color:var(--muted);font-size:10px}.status{text-align:center;color:#d0ad65;font-size:11px;margin:10px 0;overflow-wrap:anywhere}.status.stale{color:var(--red)}button.action{width:100%;padding:14px;margin:9px 0 0;background:linear-gradient(110deg,#ffe47b,#ffb52c,#e88913);color:#080808;border:1px solid #ffe28b;border-radius:13px;font-weight:bold;font-size:15px;box-shadow:0 0 14px #ffb52d45}.buttonrow{display:flex;gap:8px}.buttonrow button{flex:1}.secondary{background:#19191d;color:var(--gold);border:1px solid #51401e;border-radius:11px;padding:11px;font-weight:bold}.widget{height:450px;overflow:hidden;border-radius:12px;background:#0c0c0c;border:1px solid #3b2b15}.widget iframe{border:0;width:100%;height:100%}.footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}.empty{padding:16px;color:var(--muted);text-align:center}.filterrow{display:flex;gap:6px;overflow:auto;margin:8px 0}.filter{background:#171719;color:#aaa;border:1px solid #35353a;border-radius:9px;padding:9px 12px;white-space:nowrap}.filter.active{color:var(--gold);border-color:var(--gold);background:#33240d}.historyitem{border:1px solid #33333a;background:#151519;border-radius:12px;padding:11px;margin:8px 0}.historytop{display:flex;justify-content:space-between;gap:8px;align-items:center}.historymeta{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}.accuracygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.challenge-input,.challenge-select,.challenge-textarea{width:100%;background:#101014;color:#fff;border:1px solid #393940;border-radius:11px;padding:11px;font-size:14px;outline:none}.challenge-textarea{min-height:75px;resize:vertical}.challenge-label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.challenge-field{min-width:0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.challenge-btn{border:1px solid #494044;background:linear-gradient(145deg,#1d1d21,#0c0c0e);color:#eee;padding:11px;border-radius:11px;font-weight:bold}.challenge-btn.gold{background:linear-gradient(110deg,#ffe47b,#ffb52c,#e88913);color:#080808;border:0}.challenge-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.challenge-actions>*{flex:1}.challenge-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.progress{height:9px;background:#29292d;border:1px solid #38383d;border-radius:20px;overflow:hidden;margin-top:10px}.progress div{height:100%;background:linear-gradient(90deg,#a66b0d,#ffcf45,#fff09a);width:0}.monthhead{display:flex;justify-content:space-between;align-items:center}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.weekday{text-align:center;color:var(--muted);font-size:10px;padding:6px 0}.day{min-height:58px;background:#17171b;border:1px solid #303036;border-radius:8px;padding:5px;cursor:pointer;overflow:hidden}.day.blank{background:transparent;border:0}.day.today{border-color:var(--gold)}.day.selected{box-shadow:0 0 0 1px var(--gold);background:#30230e}.day.win{background:#103524}.day.loss{background:#39131d}.day .num{font-size:11px}.day .result{font-size:10px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day .amount{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap}.day.win .result{color:var(--green)}.day.loss .result{color:var(--red)}.challenge-record{border:1px solid #303036;background:#19191d;border-radius:12px;padding:11px;margin:8px 0}.recorddetail{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}.recordbuttons{display:flex;gap:6px;margin-top:8px}.recordbuttons button{flex:1}.muted{color:var(--muted)}@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}.widget{height:500px}.challenge-stats{grid-template-columns:repeat(4,1fr)}.day{min-height:72px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.radar-tag{display:inline-block;margin-left:6px;font-size:9px;letter-spacing:.7px;padding:4px 7px;border-radius:20px;color:#7deaff;background:#071d2c;border:1px solid #167bb7}.signal-card{border-color:#30485a;box-shadow:0 0 16px #00c8ff0b,inset 0 0 14px #00c8ff05}.signal-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#00c8ff09,transparent 35%,#a855f709)}.signal-live .live-dot{background:#00e5ff;box-shadow:0 0 10px #00e5ff}.prediction.up{box-shadow:0 0 18px #00ff9d30,inset 0 0 20px #00ff9d10}.prediction.down{box-shadow:0 0 18px #ff355d30,inset 0 0 20px #ff355d10}.radar-timer{font-size:clamp(22px,6vw,32px);font-weight:900;color:#7deaff;text-shadow:0 0 12px #00c8ff55;letter-spacing:1px}.radar-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.radar-meta .signal-stat{min-height:65px}.structure-alert{padding:10px;border-radius:10px;border:1px solid #9c5cff;background:#1b1030;color:#d8b9ff;margin-top:8px;font-size:11px}.confidence-low{color:#ffca55}.confidence-medium{color:#7deaff}.confidence-high{color:#00ff9d}.radar-direction{font-size:clamp(33px,9vw,42px);font-weight:900;letter-spacing:1px}.radar-direction.up{color:var(--green);text-shadow:0 0 15px #00ff9d45}.radar-direction.down{color:var(--red);text-shadow:0 0 15px #ff355d45}.radar-pulse{animation:pulse 1.5s infinite}@media(prefers-reduced-motion:reduce){.radar-pulse{animation:none}}
-</style></head><body><main><header><div><h1>🚀 ROCKET MARKET RADAR</h1><p class="sub">ROCKET LIVE RADAR · KALSHI CRYPTO 15M</p></div><span class="brandmark">✦</span></header>
-<nav class="nav"><button class="active" data-view="signals">Signals</button><button data-view="history">History</button><button data-view="charts">Charts</button><button data-view="challenge">Challenge</button><button data-view="instagram">Instagram</button></nav>
-<section id="signals" class="view active"><div class="card"><div class="sectiontitle">🚀 ROCKET LIVE RADAR <span class="radar-tag">4 ASSETS · LIVE</span></div><div class="signal-live"><span class="live-dot"></span><span id="liveStatus">Connecting to Rocket engine…</span></div><p class="sub">BTC · ETH · SOL · XRP only. Direction always UP or DOWN; confidence reflects actual confirmation. Contract countdown uses server-provided Kalshi timestamps.</p><div id="signalStatus" class="status">Loading signals…</div><div id="signalsList"><div class="empty">Waiting for signal feed.</div></div><button class="action" id="refreshSignals">↻ Refresh Signals</button><p class="footnote">Prediction-only mode: no trades are executed. Direction changes/invalidation are recorded. Accuracy is counted only after a real server-confirmed contract result.</p></div></section>
-<section id="history" class="view"><div class="card"><div class="sectiontitle">📊 KALSHI PREDICTION HISTORY</div><div class="accuracygrid"><div class="stat"><label>Resolved</label><strong id="resolvedCount">0</strong></div><div class="stat"><label>Accuracy</label><strong id="accuracy">—</strong></div><div class="stat"><label>Correct</label><strong id="correctCount">0</strong></div><div class="stat"><label>Incorrect</label><strong id="incorrectCount">0</strong></div></div><p class="footnote">Accuracy is calculated only from confirmed contract outcomes received from the server. Pending and invalidated predictions are excluded.</p></div><div class="card"><div class="sectiontitle">FILTER BY HORIZON</div><div class="filterrow" id="horizonFilters"><button class="filter active" data-h="all">All</button><button class="filter" data-h="BTC">BTC</button><button class="filter" data-h="ETH">ETH</button><button class="filter" data-h="SOL">SOL</button><button class="filter" data-h="XRP">XRP</button></div><div id="historyList"><div class="empty">No predictions recorded yet.</div></div><button class="secondary" id="exportHistory">Export history JSON</button><button class="secondary" id="clearHistory" style="margin-top:8px">Clear local history</button></div></section>
-<section id="charts" class="view"><div class="card"><div class="sectiontitle">TradingView · BTC / USD</div><div id="btcChart" class="widget"></div><p class="footnote">TradingView chart widget. Change the ticker in the chart controls.</p></div></section>
-<section id="challenge" class="view"><div class="card"><div class="sectiontitle">CUSTOM CHALLENGE SETUP</div><div class="formgrid"><div class="challenge-field full"><label class="challenge-label">Challenge name</label><input id="chName" class="challenge-input" placeholder="My challenge"></div><div class="challenge-field"><label class="challenge-label">Starting balance</label><input id="chStart" class="challenge-input" type="number" step="any" placeholder="100"></div><div class="challenge-field"><label class="challenge-label">Target balance</label><input id="chTarget" class="challenge-input" type="number" step="any" placeholder="10000"></div><div class="challenge-field"><label class="challenge-label">Currency</label><input id="chCurrency" class="challenge-input" value="USD"></div><div class="challenge-field"><label class="challenge-label">Duration (days)</label><input id="chDuration" class="challenge-input" type="number" min="1" placeholder="30"></div><div class="challenge-field"><label class="challenge-label">Start date</label><input id="chDate" class="challenge-input" type="date"></div><div class="challenge-field"><label class="challenge-label">Asset (free text)</label><input id="chAsset" class="challenge-input" placeholder="BTC, ETH, SOL…"></div><div class="challenge-field"><label class="challenge-label">Daily goal mode</label><select id="chGoalMode" class="challenge-select"><option value="custom">Custom amount</option><option value="auto">Automatic target</option><option value="none">No daily goal</option></select></div><div class="challenge-field"><label class="challenge-label">Daily goal amount</label><input id="chGoal" class="challenge-input" type="number" step="any" placeholder="Optional"></div></div><div class="challenge-actions"><button class="challenge-btn gold" id="saveChallenge">Save challenge</button><button class="challenge-btn" id="newChallenge">New / reset</button></div></div><div class="card"><div class="sectiontitle">CHALLENGE OVERVIEW</div><div class="challenge-stats"><div class="challenge-stat"><label>Current balance</label><strong id="currentBalance">—</strong></div><div class="challenge-stat"><label>Net result</label><strong id="netResult">—</strong></div><div class="challenge-stat"><label>Progress to target</label><strong id="targetProgress">—</strong></div><div class="challenge-stat"><label>Days logged</label><strong id="daysLogged">0</strong></div></div><div class="progress"><div id="challengeProgress"></div></div><p class="sub" id="challengeSummary">Create a challenge above to begin.</p></div><div class="card"><div class="monthhead"><button class="challenge-btn" id="prevMonth">‹</button><strong id="monthLabel">Calendar</strong><button class="challenge-btn" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><div class="challenge-note">Tap a date to record that day. Records are editable and stored on this device.</div></div><div class="card"><div class="sectiontitle">EDIT DAY RECORD</div><div id="selectedDateLabel" class="sub">Select a calendar date.</div><div class="formgrid" style="margin-top:10px"><div class="challenge-field"><label class="challenge-label">Trade result</label><select id="dayResult" class="challenge-select"><option>No Trade</option><option>W</option><option>L</option><option>BE</option><option>Custom</option></select></div><div class="challenge-field"><label class="challenge-label">Custom result label</label><input id="dayCustom" class="challenge-input" placeholder="Your label"></div><div class="challenge-field"><label class="challenge-label">Outcome amount (+/-)</label><input id="dayAmount" class="challenge-input" type="number" step="any" placeholder="0"></div><div class="challenge-field"><label class="challenge-label">Asset (day)</label><input id="dayAsset" class="challenge-input" placeholder="BTC etc."></div><div class="challenge-field full"><label class="challenge-label">Personal notes</label><textarea id="dayNotes" class="challenge-textarea" placeholder="Notes, setup, emotions, lessons…"></textarea></div></div><div class="challenge-actions"><button class="challenge-btn gold" id="saveDay">Save day</button><button class="challenge-btn" id="deleteDay">Delete day</button></div></div><div class="card"><div class="sectiontitle">RECENT DAY RECORDS</div><div id="dayRecords"></div></div></section>
-<section id="instagram" class="view"><div class="card"><div class="sectiontitle">INSTAGRAM</div><p class="sub">Follow Rocket updates.</p><button class="action" id="instagramOpen">Open Instagram @jose_jnc504</button></div></section>
-<div class="status" id="bottomStatus">Rocket initialized.</div>
-</main>
-<script>
-const HORIZONS=[1,3,5,10,15],HIST_KEY='rocketPredictionHistoryV2',CH_KEY='rocketCustomChallengeV2';let signalCache=[],history=loadHistory(),selectedHorizon='all',lastSignals={};let challenge=loadChallenge(),calMonth=new Date(),selectedDate=null;
-const $=id=>document.getElementById(id);function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function money(x,c='USD'){let n=Number(x);if(!Number.isFinite(n))return'—';try{return n.toLocaleString(undefined,{style:'currency',currency:c||'USD',maximumFractionDigits:n<1?6:2})}catch{return `${c} ${n.toFixed(2)}`}}function fmtPrice(x){let n=Number(x);if(!Number.isFinite(n))return'—';return n>=1?money(n):'$'+n.toPrecision(5)}function normDir(x){x=String(x||'').toUpperCase();if(['BUY','UP','BULLISH','LONG'].includes(x))return'UP';if(['SELL','DOWN','BEARISH','SHORT'].includes(x))return'DOWN';return''}function allowedAsset(s){let z=symbol(s).replace(/[^A-Z]/g,'');return z.startsWith('BTC')||z.startsWith('XBT')||z.includes('BITCOIN')||z.startsWith('ETH')||z.includes('ETHEREUM')||z.startsWith('SOL')||z.includes('SOLANA')||z.startsWith('XRP')||z.includes('RIPPLE')}function assetShort(s){let z=symbol(s).replace(/[^A-Z]/g,'');return z.startsWith('BTC')||z.startsWith('XBT')||z.includes('BITCOIN')?'BTC':z.startsWith('ETH')||z.includes('ETHEREUM')?'ETH':z.startsWith('SOL')||z.includes('SOLANA')?'SOL':z.startsWith('XRP')||z.includes('RIPPLE')?'XRP':z}function forcedDir(s){let d=normDir(s?.currentMovement||s?.direction||s?.action||s?.signal||s?.prediction);if(d)return d;let pred=Array.isArray(s?.predictions)?s.predictions.find(p=>p.horizon===15||p.horizon==='15m'||p.primary):null;d=normDir(pred?.direction||pred?.action||pred?.signal);if(d)return d;let up=Number(s?.upScore??s?.bullScore??s?.scores?.up??s?.probabilities?.up??s?.upProbability);let down=Number(s?.downScore??s?.bearScore??s?.scores?.down??s?.probabilities?.down??s?.downProbability);if(Number.isFinite(up)&&Number.isFinite(down))return up>=down?'UP':'DOWN';return'''btcChart');host.innerHTML='<iframe title="TradingView BTCUSD chart" src="https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=60&theme=dark&style=1&locale=en&toolbarbg=f1f3f6&hideideas=1&allow_symbol_change=1" allowfullscreen></iframe>'}
-// Custom challenge data
-function loadChallenge(){try{return JSON.parse(localStorage.getItem(CH_KEY)||'{}')}catch{return{}}}function saveChallengeObj(){localStorage.setItem(CH_KEY,JSON.stringify(challenge))}function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function currency(){return challenge.currency||'USD'}function records(){return challenge.records||{}}function currentBalance(){let start=Number(challenge.start)||0;return start+Object.values(records()).reduce((sum,r)=>sum+(Number(r.amount)||0),0)}function renderChallenge(){let start=Number(challenge.start)||0,target=Number(challenge.target)||0,bal=currentBalance(),net=bal-start,progress=start===target?0:Math.max(0,Math.min(100,(bal-start)/(target-start)*100));$('currentBalance').textContent=money(bal,currency());$('netResult').textContent=money(net,currency());$('targetProgress').textContent=progress.toFixed(1)+'%';$('daysLogged').textContent=Object.keys(records()).length;$('challengeProgress').style.width=progress+'%';$('challengeSummary').textContent=challenge.name?`${challenge.name} · ${challenge.duration||'—'} days · ${challenge.asset||'Asset not specified'} · Started ${challenge.startDate||'—'}`:'Create a challenge above to begin.';drawCalendar();drawRecords()}
-function populateChallenge(){let fields={chName:'name',chStart:'start',chTarget:'target',chCurrency:'currency',chDuration:'duration',chDate:'startDate',chAsset:'asset',chGoalMode:'goalMode',chGoal:'goal'};for(let id in fields){$(id).value=challenge[fields[id]]??(id==='chCurrency'?'USD':id==='chGoalMode'?'custom':'')}renderChallenge()}
-$('saveChallenge').onclick=()=>{challenge={...challenge,name:$('chName').value,start:Number($('chStart').value||0),target:Number($('chTarget').value||0),currency:$('chCurrency').value||'USD',duration:Number($('chDuration').value||0),startDate:$('chDate').value,asset:$('chAsset').value,goalMode:$('chGoalMode').value,goal:$('chGoal').value,records:challenge.records||{}};saveChallengeObj();renderChallenge()};$('newChallenge').onclick=()=>{if(confirm('Start a new challenge setup? Existing day records will be cleared.')){challenge={records:{}};saveChallengeObj();populateChallenge();selectedDate=null;loadDayEditor()}};
-function drawCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),today=dateKey(new Date());$('monthLabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});let html=['S','M','T','W','T','F','S'].map(d=>`<div class="weekday">${d}</div>`).join('');for(let i=0;i<first.getDay();i++)html+='<div class="day blank"></div>';for(let d=1;d<=last.getDate();d++){let key=dateKey(new Date(y,m,d)),r=records()[key],cls='day'+(key===today?' today':'')+(key===selectedDate?' selected':'')+(r?.result==='W'?' win':'')+(r?.result==='L'?' loss':'');html+=`<div class="${cls}" data-date="${key}"><div class="num">${d}</div>${r?`<div class="result">${safe(r.result==='Custom'?r.customResult:r.result)}</div><div class="amount">${money(r.amount,currency())}</div>`:''}</div>`}$('calendar').innerHTML=html;$('calendar').querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>{selectedDate=el.dataset.date;drawCalendar();loadDayEditor()})}
-function loadDayEditor(){if(!selectedDate){$('selectedDateLabel').textContent='Select a calendar date.';return}let r=records()[selectedDate]||{};$('selectedDateLabel').textContent=selectedDate;$('dayResult').value=r.result||'No Trade';$('dayCustom').value=r.customResult||'';$('dayAmount').value=r.amount??'';$('dayAsset').value=r.asset||challenge.asset||'';$('dayNotes').value=r.notes||''}
-$('saveDay').onclick=()=>{if(!selectedDate){alert('Select a calendar day first.');return}challenge.records=records();challenge.records[selectedDate]={result:$('dayResult').value,customResult:$('dayCustom').value,amount:Number($('dayAmount').value||0),asset:$('dayAsset').value,notes:$('dayNotes').value,savedAt:Date.now()};saveChallengeObj();renderChallenge();loadDayEditor()};$('deleteDay').onclick=()=>{if(!selectedDate)return;delete records()[selectedDate];saveChallengeObj();renderChallenge();loadDayEditor()};$('prevMonth').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);drawCalendar()};$('nextMonth').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);drawCalendar()};function drawRecords(){let entries=Object.entries(records()).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30);$('dayRecords').innerHTML=entries.length?entries.map(([date,r])=>`<div class="challenge-record"><b>${safe(date)} · ${safe(r.result==='Custom'?r.customResult:r.result)}</b><div class="recorddetail">${safe(r.asset||'')} · ${money(r.amount,currency())}<br>${safe(r.notes||'No notes')}</div><div class="recordbuttons"><button class="challenge-btn" data-edit="${date}">Edit</button><button class="challenge-btn" data-delete="${date}">Delete</button></div></div>`).join(''):'<div class="empty">No day entries yet.</div>';$('dayRecords').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.edit;drawCalendar();loadDayEditor()});$('dayRecords').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{delete records()[b.dataset.delete];saveChallengeObj();renderChallenge()})}
-// Navigation and Android/Instagram bridge
-$('instagramOpen').onclick=()=>{try{if(window.RocketBridge&&typeof RocketBridge.openInstagram==='function')RocketBridge.openInstagram();else window.open('https://www.instagram.com/jose_jnc504/','_blank')}catch{window.open('https://www.instagram.com/jose_jnc504/','_blank')}};document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{let v=b.dataset.view;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));if(v==='signals')loadSignals();if(v==='history')renderHistory();if(v==='challenge')renderChallenge()});$('refreshSignals').onclick=loadSignals;
-setupChart();populateChallenge();loadDayEditor();renderHistory();loadSignals();setInterval(loadSignals,15000);setInterval(updateTimers,1000);
-</script></body></html>'btcChart');host.innerHTML='<iframe title="TradingView BTCUSD chart" src="https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=60&theme=dark&style=1&locale=en&toolbarbg=f1f3f6&hideideas=1&allow_symbol_change=1" allowfullscreen></iframe>'}
-// Custom challenge data
-function loadChallenge(){try{return JSON.parse(localStorage.getItem(CH_KEY)||'{}')}catch{return{}}}function saveChallengeObj(){localStorage.setItem(CH_KEY,JSON.stringify(challenge))}function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function currency(){return challenge.currency||'USD'}function records(){return challenge.records||{}}function currentBalance(){let start=Number(challenge.start)||0;return start+Object.values(records()).reduce((sum,r)=>sum+(Number(r.amount)||0),0)}function renderChallenge(){let start=Number(challenge.start)||0,target=Number(challenge.target)||0,bal=currentBalance(),net=bal-start,progress=start===target?0:Math.max(0,Math.min(100,(bal-start)/(target-start)*100));$('currentBalance').textContent=money(bal,currency());$('netResult').textContent=money(net,currency());$('targetProgress').textContent=progress.toFixed(1)+'%';$('daysLogged').textContent=Object.keys(records()).length;$('challengeProgress').style.width=progress+'%';$('challengeSummary').textContent=challenge.name?`${challenge.name} · ${challenge.duration||'—'} days · ${challenge.asset||'Asset not specified'} · Started ${challenge.startDate||'—'}`:'Create a challenge above to begin.';drawCalendar();drawRecords()}
-function populateChallenge(){let fields={chName:'name',chStart:'start',chTarget:'target',chCurrency:'currency',chDuration:'duration',chDate:'startDate',chAsset:'asset',chGoalMode:'goalMode',chGoal:'goal'};for(let id in fields){$(id).value=challenge[fields[id]]??(id==='chCurrency'?'USD':id==='chGoalMode'?'custom':'')}renderChallenge()}
-$('saveChallenge').onclick=()=>{challenge={...challenge,name:$('chName').value,start:Number($('chStart').value||0),target:Number($('chTarget').value||0),currency:$('chCurrency').value||'USD',duration:Number($('chDuration').value||0),startDate:$('chDate').value,asset:$('chAsset').value,goalMode:$('chGoalMode').value,goal:$('chGoal').value,records:challenge.records||{}};saveChallengeObj();renderChallenge()};$('newChallenge').onclick=()=>{if(confirm('Start a new challenge setup? Existing day records will be cleared.')){challenge={records:{}};saveChallengeObj();populateChallenge();selectedDate=null;loadDayEditor()}};
-function drawCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),today=dateKey(new Date());$('monthLabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});let html=['S','M','T','W','T','F','S'].map(d=>`<div class="weekday">${d}</div>`).join('');for(let i=0;i<first.getDay();i++)html+='<div class="day blank"></div>';for(let d=1;d<=last.getDate();d++){let key=dateKey(new Date(y,m,d)),r=records()[key],cls='day'+(key===today?' today':'')+(key===selectedDate?' selected':'')+(r?.result==='W'?' win':'')+(r?.result==='L'?' loss':'');html+=`<div class="${cls}" data-date="${key}"><div class="num">${d}</div>${r?`<div class="result">${safe(r.result==='Custom'?r.customResult:r.result)}</div><div class="amount">${money(r.amount,currency())}</div>`:''}</div>`}$('calendar').innerHTML=html;$('calendar').querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>{selectedDate=el.dataset.date;drawCalendar();loadDayEditor()})}
-function loadDayEditor(){if(!selectedDate){$('selectedDateLabel').textContent='Select a calendar date.';return}let r=records()[selectedDate]||{};$('selectedDateLabel').textContent=selectedDate;$('dayResult').value=r.result||'No Trade';$('dayCustom').value=r.customResult||'';$('dayAmount').value=r.amount??'';$('dayAsset').value=r.asset||challenge.asset||'';$('dayNotes').value=r.notes||''}
-$('saveDay').onclick=()=>{if(!selectedDate){alert('Select a calendar day first.');return}challenge.records=records();challenge.records[selectedDate]={result:$('dayResult').value,customResult:$('dayCustom').value,amount:Number($('dayAmount').value||0),asset:$('dayAsset').value,notes:$('dayNotes').value,savedAt:Date.now()};saveChallengeObj();renderChallenge();loadDayEditor()};$('deleteDay').onclick=()=>{if(!selectedDate)return;delete records()[selectedDate];saveChallengeObj();renderChallenge();loadDayEditor()};$('prevMonth').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);drawCalendar()};$('nextMonth').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);drawCalendar()};function drawRecords(){let entries=Object.entries(records()).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30);$('dayRecords').innerHTML=entries.length?entries.map(([date,r])=>`<div class="challenge-record"><b>${safe(date)} · ${safe(r.result==='Custom'?r.customResult:r.result)}</b><div class="recorddetail">${safe(r.asset||'')} · ${money(r.amount,currency())}<br>${safe(r.notes||'No notes')}</div><div class="recordbuttons"><button class="challenge-btn" data-edit="${date}">Edit</button><button class="challenge-btn" data-delete="${date}">Delete</button></div></div>`).join(''):'<div class="empty">No day entries yet.</div>';$('dayRecords').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.edit;drawCalendar();loadDayEditor()});$('dayRecords').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{delete records()[b.dataset.delete];saveChallengeObj();renderChallenge()})}
-// Navigation and Android/Instagram bridge
-$('instagramOpen').onclick=()=>{try{if(window.RocketBridge&&typeof RocketBridge.openInstagram==='function')RocketBridge.openInstagram();else window.open('https://www.instagram.com/jose_jnc504/','_blank')}catch{window.open('https://www.instagram.com/jose_jnc504/','_blank')}};document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{let v=b.dataset.view;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));if(v==='signals')loadSignals();if(v==='history')renderHistory();if(v==='challenge')renderChallenge()});$('refreshSignals').onclick=loadSignals;
-setupChart();populateChallenge();loadDayEditor();renderHistory();loadSignals();setInterval(loadSignals,15000);setInterval(updateTimers,1000);
-</script></body></html>
+import express from "express";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json({ limit: "5mb" }));
+
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+// ============================================================
+// ROCKET RADAR ENGINE 6.1
+// Prediction-only | No automatic trading
+// ============================================================
+
+const ENGINE_VERSION = "ROCKET-RADAR-6.1";
+const CACHE_MS = 8000;
+const SIGNAL_CACHE_MS = 5000;
+const HORIZONS = [1, 3, 5, 10, 15];
+
+const ASSETS = [
+  { symbol: "BTC", name: "Bitcoin", pair: "XBTUSD", series: "KXBTC15M" },
+  { symbol: "ETH", name: "Ethereum", pair: "ETHUSD", series: "KXETH15M" },
+  { symbol: "SOL", name: "Solana", pair: "SOLUSD", series: "KXSOL15M" },
+  { symbol: "XRP", name: "XRP", pair: "XRPUSD", series: "KXXRP15M" }
+];
+
+const ROCKET_TOKEN = process.env.ROCKET_API_TOKEN || "";
+
+const DATA_DIR =
+  process.env.ROCKET_DATA_DIR ||
+  process.env.CHALLENGE_DATA_DIR ||
+  process.cwd();
+
+const CHALLENGE_FILE =
+  process.env.CHALLENGE_DATA_FILE ||
+  path.join(DATA_DIR, "rocket-challenges.json");
+
+const HISTORY_FILE =
+  process.env.ROCKET_HISTORY_FILE ||
+  path.join(DATA_DIR, "rocket-prediction-history.json");
+
+const KALSHI_BASE = (
+  process.env.KALSHI_BASE_URL ||
+  "https://external-api.kalshi.com/trade-api/v2"
+).replace(/\/$/, "");
+
+const cache = new Map();
+let signalCache = { at: 0, data: null };
+let kalshiCache = new Map();
+
+// ============================================================
+// UTILITIES
+// ============================================================
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+const round = (v, d = 5) =>
+  Number.isFinite(v) ? Number(v.toFixed(d)) : null;
+
+const nowISO = () => new Date().toISOString();
+
+const makeId = () => crypto.randomUUID();
+
+const obj = v =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? v
+    : {};
+
+function atomicSave(file, data) {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+
+    const tmp = `${file}.tmp`;
+
+    fs.writeFileSync(
+      tmp,
+      JSON.stringify(data, null, 2),
+      "utf8"
+    );
+
+    fs.renameSync(tmp, file);
+    return true;
+  } catch (e) {
+    console.error("Storage save error:", file, e.message);
+    return false;
+  }
+}
+
+function readJson(file, fallback) {
+  try {
+    return fs.existsSync(file)
+      ? JSON.parse(fs.readFileSync(file, "utf8"))
+      : fallback;
+  } catch (e) {
+    console.error("Storage read error:", file, e.message);
+    return fallback;
+  }
+}
+
+function auth(req, res, next) {
+  if (!ROCKET_TOKEN) return next();
+
+  const token = (req.headers.authorization || "")
+    .replace(/^Bearer\s+/i, "");
+
+  if (token !== ROCKET_TOKEN) {
+    return res.status(401).json({
+      ok: false,
+      error: "Unauthorized"
+    });
+  }
+
+  next();
+}
+
+async function fetchJson(url, timeoutMs = 10000) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "RocketRadar/6.1"
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// ============================================================
+// PERSISTENT STORAGE
+// ============================================================
+
+let challengeData = readJson(CHALLENGE_FILE, {
+  challenges: []
+});
+
+if (!Array.isArray(challengeData.challenges)) {
+  challengeData = { challenges: [] };
+}
+
+let history = readJson(HISTORY_FILE, {
+  predictions: [],
+  changes: []
+});
+
+if (!Array.isArray(history.predictions)) {
+  history.predictions = [];
+}
+
+if (!Array.isArray(history.changes)) {
+  history.changes = [];
+}
+
+const saveChallenges = () =>
+  atomicSave(CHALLENGE_FILE, challengeData);
+
+const saveHistory = () =>
+  atomicSave(HISTORY_FILE, history);
+
+const findChallenge = cid =>
+  challengeData.challenges.find(c => c.id === cid);
+
+// ============================================================
+// KRAKEN OHLC
+// ============================================================
+
+async function fetchCandles(pair, interval) {
+  const url =
+    `https://api.kraken.com/0/public/OHLC` +
+    `?pair=${encodeURIComponent(pair)}` +
+    `&interval=${interval}`;
+
+  const json = await fetchJson(url);
+
+  if (json.error?.length) {
+    throw new Error(json.error.join(", "));
+  }
+
+  const key = Object.keys(json.result || {})
+    .find(k => k !== "last");
+
+  const rows = key ? json.result[key] : [];
+
+  const candles = rows
+    .map(r => ({
+      time: Number(r[0]) * 1000,
+      open: Number(r[1]),
+      high: Number(r[2]),
+      low: Number(r[3]),
+      close: Number(r[4]),
+      vwap: Number(r[5]),
+      volume: Number(r[6]),
+      trades: Number(r[7])
+    }))
+    .filter(c =>
+      c.open > 0 &&
+      c.close > 0 &&
+      Number.isFinite(c.volume)
+    );
+
+  if (candles.length < 25) {
+    throw new Error(`Insufficient ${interval}m candles: ${pair}`);
+  }
+
+  return candles;
+}
+
+// ============================================================
+// KALSHI PUBLIC MARKET DATA
+// ============================================================
+
+function unixSeconds(value) {
+  if (value == null) return null;
+
+  if (typeof value === "number") {
+    return Math.floor(
+      value > 1e12 ? value / 1000 : value
+    );
+  }
+
+  const parsed = Date.parse(value);
+
+  return Number.isFinite(parsed)
+    ? Math.floor(parsed / 1000)
+    : null;
+}
+
+function normalizeMarket(m) {
+  const closeTs = unixSeconds(
+    m.close_time ??
+    m.close_ts ??
+    m.expiration_time ??
+    m.expiration_ts
+  );
+
+  const openTs = unixSeconds(
+    m.open_time ??
+    m.open_ts ??
+    m.created_time
+  );
+
+  return {
+    ticker: m.ticker || null,
+    eventTicker: m.event_ticker || null,
+    seriesTicker: m.series_ticker || null,
+    title: m.title || m.subtitle || "",
+    status: m.status || null,
+    result: m.result || null,
+
+    yesBid: m.yes_bid ?? m.yes_bid_dollars ?? null,
+    yesAsk: m.yes_ask ?? m.yes_ask_dollars ?? null,
+    noBid: m.no_bid ?? m.no_bid_dollars ?? null,
+    noAsk: m.no_ask ?? m.no_ask_dollars ?? null,
+    lastPrice: m.last_price ?? m.last_price_dollars ?? null,
+
+    volume: m.volume ?? null,
+    openTs,
+    closeTs,
+
+    openTime: openTs
+      ? new Date(openTs * 1000).toISOString()
+      : null,
+
+    closeTime: closeTs
+      ? new Date(closeTs * 1000).toISOString()
+      : null,
+
+    strike:
+      m.floor_strike ??
+      m.strike_price ??
+      null,
+
+    raw: m
+  };
+}
+
+async function getKalshiCurrent(asset, force = false) {
+  const cached = kalshiCache.get(asset.symbol);
+
+  if (
+    !force &&
+    cached &&
+    Date.now() - cached.at < 10000
+  ) {
+    return cached.data;
+  }
+
+  const url =
+    `${KALSHI_BASE}/markets` +
+    `?series_ticker=${encodeURIComponent(asset.series)}` +
+    `&status=open&limit=100`;
+
+  const json = await fetchJson(url);
+
+  const markets = Array.isArray(json.markets)
+    ? json.markets
+    : [];
+
+  const now = Math.floor(Date.now() / 1000);
+
+  const candidates = markets
+    .map(normalizeMarket)
+    .filter(m =>
+      m.ticker &&
+      m.closeTs &&
+      m.closeTs > now
+    )
+    .sort((a, b) => a.closeTs - b.closeTs);
+
+  const data = {
+    connected: true,
+    current: candidates[0] || null,
+    next: candidates[1] || null,
+    marketsFound: markets.length
+  };
+
+  kalshiCache.set(asset.symbol, {
+    at: Date.now(),
+    data
+  });
+
+  return data;
+}
+
+async function getKalshiTicker(ticker) {
+  if (!ticker) return null;
+
+  const url =
+    `${KALSHI_BASE}/markets/${encodeURIComponent(ticker)}`;
+
+  const json = await fetchJson(url);
+
+  return normalizeMarket(json.market || json);
+}
+
+// ============================================================
+// TECHNICAL INDICATORS
+// ============================================================
+
+function ema(values, period) {
+  if (!values.length) return 0;
+
+  const alpha = 2 / (period + 1);
+  let result = values[0];
+
+  for (let i = 1; i < values.length; i++) {
+    result =
+      values[i] * alpha +
+      result * (1 - alpha);
+  }
+
+  return result;
+}
+
+function rsi(values, period = 14) {
+  if (values.length <= period) return 50;
+
+  let gains = 0;
+  let losses = 0;
+
+  for (
+    let i = values.length - period;
+    i < values.length;
+    i++
+  ) {
+    const d = values[i] - values[i - 1];
+
+    if (d > 0) gains += d;
+    else losses -= d;
+  }
+
+  const avgGain = gains / period;
+  const avgLoss = losses / period;
+
+  if (!avgLoss) return 100;
+  if (!avgGain) return 0;
+
+  return 100 - 100 / (1 + avgGain / avgLoss);
+}
+
+function macd(values) {
+  const recent = values.slice(-60);
+
+  const line =
+    ema(recent, 12) -
+    ema(recent, 26);
+
+  const hist = [];
+
+  for (let i = 30; i <= values.length; i++) {
+    const v = values.slice(0, i);
+
+    hist.push(
+      ema(v.slice(-60), 12) -
+      ema(v.slice(-60), 26)
+    );
+  }
+
+  const signal = ema(hist.slice(-9), 9);
+
+  return {
+    line,
+    signal,
+    histogram: line - signal
+  };
+}
+
+function percent(a, b) {
+  return b ? ((a - b) / b) * 100 : 0;
+}
+
+function getReturns(candles) {
+  const close = candles.map(c => c.close);
+  const last = close.at(-1);
+
+  return {
+    ret1: percent(last, close.at(-2)),
+    ret3: percent(last, close.at(-4)),
+    ret5: percent(last, close.at(-6)),
+    ret10: percent(last, close.at(-11)),
+    ret15: percent(last, close.at(-16))
+  };
+}
+
+// ============================================================
+// MARKET STRUCTURE AND SCORING
+// ============================================================
+
+function analyzeCandles(candles) {
+  const close = candles.map(c => c.close);
+  const last = candles.at(-1);
+
+  const ret = getReturns(candles);
+
+  const ema9 = ema(close.slice(-60), 9);
+  const ema21 = ema(close.slice(-80), 21);
+  const ema50 = ema(close.slice(-120), 50);
+
+  const rsi14 = rsi(close, 14);
+  const macdData = macd(close);
+
+  const recent = candles.slice(-5);
+  const prior = candles.slice(-10, -5);
+
+  const recentVol =
+    recent.reduce((s, c) => s + c.volume, 0) /
+    Math.max(1, recent.length);
+
+  const priorVol =
+    prior.reduce((s, c) => s + c.volume, 0) /
+    Math.max(1, prior.length);
+
+  const volumeRatio = priorVol
+    ? recentVol / priorVol
+    : 1;
+
+  const range = Math.max(
+    last.high - last.low,
+    last.close * 1e-7
+  );
+
+  const bodyPressure =
+    (last.close - last.open) / range;
+
+  const wickPressure =
+    ((last.close - last.low) -
+      (last.high - last.close)) / range;
+
+  const swings = candles.slice(-10, -1);
+
+  const swingHigh = Math.max(
+    ...swings.map(c => c.high)
+  );
+
+  const swingLow = Math.min(
+    ...swings.map(c => c.low)
+  );
+
+  const breakoutUp = last.close > swingHigh;
+  const breakoutDown = last.close < swingLow;
+
+  const accelerationUp =
+    ret.ret1 > 0 &&
+    ret.ret3 > 0 &&
+    ret.ret1 > ret.ret3 / 3;
+
+  const accelerationDown =
+    ret.ret1 < 0 &&
+    ret.ret3 < 0 &&
+    ret.ret1 < ret.ret3 / 3;
+
+  let structure = "RANGE";
+
+  if (breakoutUp) structure = "BREAK_UP";
+  else if (breakoutDown) structure = "BREAK_DOWN";
+  else if (last.close > swingHigh * 0.998) structure = "TEST_HIGH";
+  else if (last.close < swingLow * 1.002) structure = "TEST_LOW";
+
+  const volatilityPct =
+    candles.slice(-10).reduce(
+      (s, c) =>
+        s + ((c.high - c.low) / c.close) * 100,
+      0
+    ) / 10;
+
+  let up = 0;
+  let down = 0;
+
+  const returnWeights = [
+    [ret.ret1, 8],
+    [ret.ret3, 12],
+    [ret.ret5, 15],
+    [ret.ret10, 10],
+    [ret.ret15, 8]
+  ];
+
+  for (const [v, weight] of returnWeights) {
+    if (v > 0) up += weight;
+    else if (v < 0) down += weight;
+  }
+
+  // EMA trend
+  if (last.close > ema9) up += 7;
+  else down += 7;
+
+  if (ema9 > ema21) up += 10;
+  else down += 10;
+
+  if (ema21 > ema50) up += 8;
+  else down += 8;
+
+  // RSI
+  if (rsi14 >= 52 && rsi14 <= 75) up += 8;
+  if (rsi14 <= 48 && rsi14 >= 25) down += 8;
+
+  if (rsi14 > 75) down += 3;
+  if (rsi14 < 25) up += 3;
+
+  // MACD
+  if (macdData.histogram > 0) up += 8;
+  else if (macdData.histogram < 0) down += 8;
+
+  // Candle pressure
+  up += Math.max(0, bodyPressure) * 8;
+  down += Math.max(0, -bodyPressure) * 8;
+
+  up += Math.max(0, wickPressure) * 4;
+  down += Math.max(0, -wickPressure) * 4;
+
+  // Structure
+  if (breakoutUp) up += 18;
+  if (breakoutDown) down += 18;
+
+  if (accelerationUp) up += 8;
+  if (accelerationDown) down += 8;
+
+  // Volume confirmation
+  if (volumeRatio > 1.25 && ret.ret1 > 0) up += 8;
+  if (volumeRatio > 1.25 && ret.ret1 < 0) down += 8;
+
+  // Volatility penalty
+  if (volatilityPct > 1.5) {
+    up *= 0.92;
+    down *= 0.92;
+  }
+
+  return {
+    price: last.close,
+    time: last.time,
+    open: last.open,
+    high: last.high,
+    low: last.low,
+
+    ...ret,
+
+    ema9,
+    ema21,
+    ema50,
+
+    rsi: rsi14,
+    macd: macdData,
+
+    volumeRatio,
+    bodyPressure,
+    wickPressure,
+
+    swingHigh,
+    swingLow,
+
+    breakoutUp,
+    breakoutDown,
+
+    accelerationUp,
+    accelerationDown,
+
+    structure,
+    volatilityPct,
+
+    upScore: clamp(up, 0, 100),
+    downScore: clamp(down, 0, 100)
+  };
+}
+
+// ============================================================
+// PREDICTION ENGINE — ALWAYS UP OR DOWN
+// ============================================================
+
+function directionFor(f, horizon) {
+  const move = {
+    1: f.ret1,
+    3: f.ret3,
+    5: f.ret5,
+    10: f.ret10,
+    15: f.ret15
+  }[horizon] ?? f.ret5;
+
+  const immediateWeight =
+    horizon <= 3 ? 0.72 :
+    horizon <= 5 ? 0.55 :
+    0.35;
+
+  const momentum =
+    move * (1 - immediateWeight) +
+    f.ret1 * immediateWeight;
+
+  let up = f.upScore;
+  let down = f.downScore;
+
+  if (momentum > 0) {
+    up += Math.min(15, Math.abs(momentum) * 120);
+  }
+
+  if (momentum < 0) {
+    down += Math.min(15, Math.abs(momentum) * 120);
+  }
+
+  if (horizon >= 10 && f.ret15 > 0) up += 3;
+  if (horizon >= 10 && f.ret15 < 0) down += 3;
+
+  const diff = up - down;
+  const direction = diff >= 0 ? "UP" : "DOWN";
+
+  const confidence = clamp(
+    50 + Math.abs(diff) * 0.45,
+    50,
+    95
+  );
+
+  const strength =
+    Math.abs(diff) >= 35 ? "STRONG" :
+    Math.abs(diff) >= 20 ? "MEDIUM" :
+    "LOW";
+
+  return {
+    direction,
+    action: direction,
+    status: "ACTIVE",
+    confidence: round(confidence, 1),
+    strength,
+    upScore: round(up, 1),
+    downScore: round(down, 1),
+    scoreDifference: round(Math.abs(diff), 1),
+    horizon,
+    expectedMovePct: round(momentum, 5)
+  };
+}
+
+function buildPredictions(f, candles15, candles60) {
+  const context15 =
+    candles15?.length > 1
+      ? percent(candles15.at(-1).close, candles15.at(-2).close)
+      : 0;
+
+  const context60 =
+    candles60?.length > 1
+      ? percent(candles60.at(-1).close, candles60.at(-2).close)
+      : 0;
+
+  return HORIZONS.map(h => ({
+    ...directionFor(f, h),
+    context: {
+      fifteenMinute: round(context15, 5),
+      hourly: round(context60, 5)
+    }
+  }));
+}
+
+// ============================================================
+// PREDICTION HISTORY
+// ============================================================
+
+function trackContract(asset, market, prediction, price) {
+  if (!market?.ticker) return null;
+
+  let record = history.predictions.find(
+    p =>
+      p.contractTicker === market.ticker &&
+      p.symbol === asset.symbol
+  );
+
+  if (!record) {
+    record = {
+      id: makeId(),
+      symbol: asset.symbol,
+      assetName: asset.name,
+      seriesTicker: asset.series,
+
+      contractTicker: market.ticker,
+      contractTitle: market.title,
+
+      contractOpenTime: market.openTime,
+      contractCloseTime: market.closeTime,
+      contractCloseTs: market.closeTs,
+
+      createdAt: nowISO(),
+      startPrice: price,
+
+      originalDirection: prediction.direction,
+      latestDirection: prediction.direction,
+
+      confidence: prediction.confidence,
+      strength: prediction.strength,
+
+      status: "PENDING",
+      result: null,
+      correct: null,
+      resolvedAt: null,
+
+      changeLog: [{
+        at: nowISO(),
+        direction: prediction.direction,
+        confidence: prediction.confidence,
+        reason: "Initial prediction for contract"
+      }]
+    };
+
+    history.predictions.unshift(record);
+  } else if (
+    record.latestDirection !== prediction.direction
+  ) {
+    const old = record.latestDirection;
+
+    record.latestDirection = prediction.direction;
+    record.confidence = prediction.confidence;
+    record.strength = prediction.strength;
+
+    const change = {
+      id: makeId(),
+      predictionId: record.id,
+      symbol: asset.symbol,
+      contractTicker: market.ticker,
+      from: old,
+      to: prediction.direction,
+      at: nowISO(),
+      event: "DIRECTION_CHANGE",
+      reason: "Live momentum/structure changed"
+    };
+
+    record.changeLog.push({
+      at: change.at,
+      direction: prediction.direction,
+      confidence: prediction.confidence,
+      reason: change.reason
+    });
+
+    history.changes.unshift(change);
+  }
+
+  record.lastUpdatedAt = nowISO();
+  record.lastPrice = price;
+
+  history.predictions = history.predictions.slice(0, 5000);
+  history.changes = history.changes.slice(0, 5000);
+
+  saveHistory();
+
+  return record;
+}
+
+// ============================================================
+// KALSHI OFFICIAL RESULT TRACKING
+// ============================================================
+
+function mapKalshiResult(result) {
+  const s = String(result || "").toLowerCase().trim();
+
+  if (["yes", "up", "true", "1"].includes(s)) return "UP";
+  if (["no", "down", "false", "0"].includes(s)) return "DOWN";
+
+  return null;
+}
+
+function settleRecord(record, market) {
+  const outcome = mapKalshiResult(market?.result);
+
+  if (!outcome || record.resolvedAt) return false;
+
+  record.result = outcome;
+  record.resolvedAt = nowISO();
+
+  record.status =
+    record.originalDirection === outcome
+      ? "CORRECT"
+      : "INCORRECT";
+
+  record.correct = record.originalDirection === outcome;
+
+  record.settlementSource = "KALSHI_MARKET_RESULT";
+  record.settlementMarketStatus = market.status || null;
+
+  record.finalPrice =
+    market.raw?.expiration_value ??
+    market.raw?.settlement_value ??
+    null;
+
+  saveHistory();
+
+  return true;
+}
+
+async function settleExpiredRecords() {
+  const now = Math.floor(Date.now() / 1000);
+
+  const pending = history.predictions.filter(
+    p =>
+      !p.resolvedAt &&
+      p.contractTicker &&
+      p.contractCloseTs &&
+      p.contractCloseTs <= now
+  );
+
+  const tickers = [
+    ...new Set(pending.map(p => p.contractTicker))
+  ].slice(0, 12);
+
+  for (const ticker of tickers) {
+    try {
+      const market = await getKalshiTicker(ticker);
+
+      if (!market?.result) continue;
+
+      const matching = pending.filter(
+        p => p.contractTicker === ticker
+      );
+
+      for (const record of matching) {
+        settleRecord(record, market);
+      }
+    } catch (err) {
+      // No result is counted if the settlement API is unavailable.
+      console.warn(
+        "Settlement check pending:",
+        ticker,
+        err.message
+      );
+    }
+  }
+}
+
+// ============================================================
+// RADAR ASSET
+// ============================================================
+
+async function radarForAsset(asset) {
+  const cached = cache.get(asset.symbol);
+
+  if (
+    cached &&
+    Date.now() - cached.at < CACHE_MS
+  ) {
+    return {
+      ...cached.data,
+      cached: true
+    };
+  }
+
+  const [
+    m1,
+    m5,
+    m15,
+    h1,
+    kalshi
+  ] = await Promise.all([
+    fetchCandles(asset.pair, 1),
+    fetchCandles(asset.pair, 5),
+    fetchCandles(asset.pair, 15),
+    fetchCandles(asset.pair, 60),
+
+    // If Kalshi temporarily fails, Kraken radar still works.
+    getKalshiCurrent(asset).catch(err => ({
+      connected: false,
+      current: null,
+      next: null,
+      marketsFound: 0,
+      error: err.message
+    }))
+  ]);
+
+  const f = analyzeCandles(m1);
+
+  const predictions = buildPredictions(f, m15, h1);
+
+  const primary =
+    predictions.find(p => p.horizon === 15) ||
+    predictions.at(-1);
+
+  const market = kalshi.current;
+
+  if (market) {
+    trackContract(
+      asset,
+      market,
+      primary,
+      f.price
+    );
+  }
+
+  const age = Math.max(
+    0,
+    Math.floor((Date.now() - f.time) / 1000)
+  );
+
+  const remaining = market?.closeTs
+    ? Math.max(
+        0,
+        market.closeTs - Math.floor(Date.now() / 1000)
+      )
+    : null;
+
+  const data = {
+    symbol: asset.symbol,
+    name: asset.name,
+    pair: asset.pair,
+    seriesTicker: asset.series,
+
+    price: f.price,
+
+    currentMovement: primary.direction,
+    direction: primary.direction,
+    action: primary.direction,
+
+    confidence: primary.confidence,
+    strength: primary.strength,
+
+    structure: f.structure,
+
+    invalidation:
+      f.structure === "BREAK_DOWN"
+        ? "UP_INVALIDATED"
+        : f.structure === "BREAK_UP"
+          ? "DOWN_INVALIDATED"
+          : null,
+
+    predictions,
+
+    dataFresh: age <= 120,
+    candleAgeSeconds: age,
+    updatedAt: nowISO(),
+    source: "Kraken live OHLC",
+
+    kalshi: {
+      connected: kalshi.connected,
+      error: kalshi.error || null,
+      series: asset.series,
+
+      ticker: market?.ticker || null,
+      title: market?.title || null,
+      status: market?.status || null,
+
+      openTime: market?.openTime || null,
+      closeTime: market?.closeTime || null,
+      closeTs: market?.closeTs || null,
+
+      remainingSeconds: remaining,
+      countdown: remaining,
+
+      strike: market?.strike ?? null,
+
+      yesBid: market?.yesBid ?? null,
+      yesAsk: market?.yesAsk ?? null,
+      noBid: market?.noBid ?? null,
+      noAsk: market?.noAsk ?? null,
+
+      lastPrice: market?.lastPrice ?? null,
+      result: market?.result ?? null,
+
+      marketsFound: kalshi.marketsFound
+    },
+
+    internal: {
+      returns: {
+        "1m": round(f.ret1, 5),
+        "3m": round(f.ret3, 5),
+        "5m": round(f.ret5, 5),
+        "10m": round(f.ret10, 5),
+        "15m": round(f.ret15, 5)
+      },
+
+      ema: {
+        "9": round(f.ema9, 5),
+        "21": round(f.ema21, 5),
+        "50": round(f.ema50, 5)
+      },
+
+      rsi: round(f.rsi, 2),
+
+      macd: {
+        line: round(f.macd.line, 5),
+        signal: round(f.macd.signal, 5),
+        histogram: round(f.macd.histogram, 5)
+      },
+
+      volumeRatio: round(f.volumeRatio, 2),
+
+      accelerationUp: f.accelerationUp,
+      accelerationDown: f.accelerationDown,
+
+      breakoutUp: f.breakoutUp,
+      breakoutDown: f.breakoutDown,
+
+      swingHigh: round(f.swingHigh, 5),
+      swingLow: round(f.swingLow, 5),
+
+      volatilityPct: round(f.volatilityPct, 5),
+
+      context: {
+        "5m": round(
+          percent(m5.at(-1).close, m5.at(-2).close),
+          5
+        ),
+
+        "15m": round(
+          percent(m15.at(-1).close, m15.at(-2).close),
+          5
+        ),
+
+        "1h": round(
+          percent(h1.at(-1).close, h1.at(-2).close),
+          5
+        )
+      }
+    }
+  };
+
+  cache.set(asset.symbol, {
+    at: Date.now(),
+    data
+  });
+
+  return data;
+}
+
+// ============================================================
+// LIVE SIGNALS API
+// ============================================================
+
+app.get("/api/signals", auth, async (req, res) => {
+  try {
+    if (req.query.refresh === "1") {
+      cache.clear();
+      kalshiCache.clear();
+      signalCache.at = 0;
+    }
+
+    if (
+      signalCache.data &&
+      Date.now() - signalCache.at < SIGNAL_CACHE_MS
+    ) {
+      res.setHeader("Cache-Control", "no-store");
+
+      return res.json({
+        ...signalCache.data,
+        cached: true
+      });
+    }
+
+    const results = await Promise.allSettled(
+      ASSETS.map(radarForAsset)
+    );
+
+    const signals = [];
+    const errors = [];
+
+    results.forEach((result, i) => {
+      if (result.status === "fulfilled") {
+        signals.push(result.value);
+      } else {
+        errors.push({
+          symbol: ASSETS[i].symbol,
+          error: result.reason?.message || "Signal error"
+        });
+      }
+    });
+
+    const kalshiConnected = signals.some(
+      s => s.kalshi?.connected && s.kalshi?.ticker
+    );
+
+    const payload = {
+      ok: true,
+
+      source: "Rocket Radar · Kraken + Kalshi public data",
+
+      engineVersion: ENGINE_VERSION,
+      mode: "PREDICTIONS_ONLY",
+      tradingEnabled: false,
+      cryptoOnly: true,
+
+      assets: ASSETS.map(a => a.symbol),
+      horizons: HORIZONS,
+
+      refreshSeconds: CACHE_MS / 1000,
+
+      kalshiFeed: kalshiConnected
+        ? "CONNECTED_READ_ONLY"
+        : "UNAVAILABLE_OR_NO_MARKETS",
+
+      signals,
+      errors,
+      updatedAt: nowISO()
+    };
+
+    signalCache = {
+      at: Date.now(),
+      data: payload
+    };
+
+    res.setHeader("Cache-Control", "no-store");
+    res.json(payload);
+  } catch (e) {
+    res.status(500).json({
+      ok: false,
+      error: e.message
+    });
+  }
+});
+
+// ============================================================
+// PREDICTION ACCURACY
+// Officially settled Kalshi results ONLY
+// ============================================================
+
+function stats(rows) {
+  const settled = rows.filter(
+    p =>
+      p.resolvedAt &&
+      ["CORRECT", "INCORRECT"].includes(p.status) &&
+      p.settlementSource === "KALSHI_MARKET_RESULT"
+  );
+
+  const correct = settled.filter(p => p.correct).length;
+
+  return {
+    total: rows.length,
+    pending: rows.filter(p => !p.resolvedAt).length,
+    resolved: settled.length,
+    correct,
+    incorrect: settled.length - correct,
+
+    accuracy: settled.length
+      ? round(correct / settled.length * 100, 2)
+      : null,
+
+    accuracySource: "KALSHI_SETTLED_RESULTS_ONLY"
+  };
+}
+
+app.get("/api/predictions/history", auth, (req, res) => {
+  const symbol = String(req.query.symbol || "").toUpperCase();
+  const status = String(req.query.status || "").toUpperCase();
+
+  const limit = clamp(
+    Number(req.query.limit || 100),
+    1,
+    500
+  );
+
+  let rows = history.predictions;
+
+  if (symbol) {
+    rows = rows.filter(p => p.symbol === symbol);
+  }
+
+  if (status) {
+    rows = rows.filter(p => p.status === status);
+  }
+
+  res.json({
+    ok: true,
+    stats: stats(rows),
+    predictions: rows.slice(0, limit)
+  });
+});
+
+app.get("/api/predictions/accuracy", auth, (req, res) => {
+  const byAsset = Object.fromEntries(
+    ASSETS.map(asset => [
+      asset.symbol,
+      stats(
+        history.predictions.filter(
+          p => p.symbol === asset.symbol
+        )
+      )
+    ])
+  );
+
+  res.json({
+    ok: true,
+    overall: stats(history.predictions),
+    byAsset,
+    updatedAt: nowISO()
+  });
+});
+
+app.get("/api/predictions/changes", auth, (req, res) => {
+  const limit = clamp(
+    Number(req.query.limit || 100),
+    1,
+    500
+  );
+
+  res.json({
+    ok: true,
+    changes: history.changes.slice(0, limit)
+  });
+});
+
+// ============================================================
+// CHALLENGE CALENDAR
+// ============================================================
+
+function validDate(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+
+  const d = new Date(`${date}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(d.getTime()) &&
+    d.toISOString().slice(0, 10) === date
+  );
+}
+
+function challengeError(res, message, status = 400) {
+  return res.status(status).json({
+    ok: false,
+    error: message
+  });
+}
+
+app.get("/api/challenges", auth, (req, res) => {
+  res.json({
+    ok: true,
+    count: challengeData.challenges.length,
+    challenges: challengeData.challenges
+  });
+});
+
+app.post("/api/challenges", auth, (req, res) => {
+  const settings = obj(
+    req.body?.settings || req.body
+  );
+
+  for (const k of [
+    "id",
+    "days",
+    "createdAt",
+    "updatedAt"
+  ]) {
+    delete settings[k];
+  }
+
+  const challenge = {
+    id: makeId(),
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    settings,
+    days: {}
+  };
+
+  challengeData.challenges.unshift(challenge);
+
+  if (!saveChallenges()) {
+    challengeData.challenges.shift();
+
+    return challengeError(
+      res,
+      "Could not save challenge",
+      500
+    );
+  }
+
+  res.status(201).json({
+    ok: true,
+    challenge
+  });
+});
+
+app.get("/api/challenges/:id", auth, (req, res) => {
+  const challenge = findChallenge(req.params.id);
+
+  if (!challenge) {
+    return challengeError(res, "Challenge not found", 404);
+  }
+
+  res.json({
+    ok: true,
+    challenge
+  });
+});
+
+app.put("/api/challenges/:id", auth, (req, res) => {
+  const challenge = findChallenge(req.params.id);
+
+  if (!challenge) {
+    return challengeError(res, "Challenge not found", 404);
+  }
+
+  const settings = obj(
+    req.body?.settings || req.body
+  );
+
+  for (const k of [
+    "id",
+    "days",
+    "createdAt",
+    "updatedAt"
+  ]) {
+    delete settings[k];
+  }
+
+  challenge.settings = {
+    ...challenge.settings,
+    ...settings
+  };
+
+  challenge.updatedAt = nowISO();
+
+  if (!saveChallenges()) {
+    return challengeError(
+      res,
+      "Could not save challenge",
+      500
+    );
+  }
+
+  res.json({
+    ok: true,
+    challenge
+  });
+});
+
+app.delete("/api/challenges/:id", auth, (req, res) => {
+  const index = challengeData.challenges.findIndex(
+    c => c.id === req.params.id
+  );
+
+  if (index < 0) {
+    return challengeError(res, "Challenge not found", 404);
+  }
+
+  const removed = challengeData.challenges.splice(index, 1)[0];
+
+  if (!saveChallenges()) {
+    challengeData.challenges.splice(index, 0, removed);
+
+    return challengeError(
+      res,
+      "Could not delete challenge",
+      500
+    );
+  }
+
+  res.json({
+    ok: true,
+    deleted: req.params.id
+  });
+});
+
+app.put(
+  "/api/challenges/:id/days/:date",
+  auth,
+  (req, res) => {
+    const challenge = findChallenge(req.params.id);
+    const date = req.params.date;
+
+    if (!challenge) {
+      return challengeError(res, "Challenge not found", 404);
+    }
+
+    if (!validDate(date)) {
+      return challengeError(
+        res,
+        "Date must be YYYY-MM-DD"
+      );
+    }
+
+    challenge.days = obj(challenge.days);
+
+    challenge.days[date] = {
+      ...(challenge.days[date] || {}),
+      ...obj(req.body),
+      date,
+      updatedAt: nowISO()
+    };
+
+    challenge.updatedAt = nowISO();
+
+    if (!saveChallenges()) {
+      return challengeError(
+        res,
+        "Could not save daily entry",
+        500
+      );
+    }
+
+    res.json({
+      ok: true,
+      challengeId: challenge.id,
+      date,
+      entry: challenge.days[date]
+    });
+  }
+);
+
+app.get(
+  "/api/challenges/:id/days/:date",
+  auth,
+  (req, res) => {
+    const challenge = findChallenge(req.params.id);
+    const date = req.params.date;
+
+    if (!challenge) {
+      return challengeError(res, "Challenge not found", 404);
+    }
+
+    if (!validDate(date)) {
+      return challengeError(
+        res,
+        "Date must be YYYY-MM-DD"
+      );
+    }
+
+    res.json({
+      ok: true,
+      challengeId: challenge.id,
+      date,
+      entry: challenge.days?.[date] || null
+    });
+  }
+);
+
+app.delete(
+  "/api/challenges/:id/days/:date",
+  auth,
+  (req, res) => {
+    const challenge = findChallenge(req.params.id);
+    const date = req.params.date;
+
+    if (!challenge) {
+      return challengeError(res, "Challenge not found", 404);
+    }
+
+    if (!validDate(date)) {
+      return challengeError(
+        res,
+        "Date must be YYYY-MM-DD"
+      );
+    }
+
+    if (!challenge.days?.[date]) {
+      return challengeError(
+        res,
+        "Daily entry not found",
+        404
+      );
+    }
+
+    const old = challenge.days[date];
+
+    delete challenge.days[date];
+    challenge.updatedAt = nowISO();
+
+    if (!saveChallenges()) {
+      challenge.days[date] = old;
+
+      return challengeError(
+        res,
+        "Could not delete daily entry",
+        500
+      );
+    }
+
+    res.json({
+      ok: true,
+      deleted: date
+    });
+  }
+);
+
+// ============================================================
+// HEALTH AND STATUS
+// ============================================================
+
+app.get("/", (req, res) => {
+  res.json({
+    ok: true,
+    service: "Rocket Radar Engine",
+    version: ENGINE_VERSION,
+    status: "ONLINE",
+    tradingEnabled: false,
+
+    endpoints: [
+      "/api/health",
+      "/api/status",
+      "/api/signals",
+      "/api/predictions/history",
+      "/api/predictions/accuracy",
+      "/api/predictions/changes",
+      "/api/challenges"
+    ]
+  });
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    ok: true,
+    status: "ONLINE",
+    service: "Rocket Radar Engine",
+    version: ENGINE_VERSION,
+    timestamp: nowISO()
+  });
+});
+
+app.get("/api/status", (req, res) => {
+  res.json({
+    ok: true,
+    status: "ONLINE",
+    engineVersion: ENGINE_VERSION,
+
+    mode: "PREDICTIONS_ONLY",
+    tradingEnabled: false,
+    cryptoOnly: true,
+
+    assets: ASSETS.map(a => a.symbol),
+    horizons: HORIZONS,
+
+    cacheSeconds: CACHE_MS / 1000,
+    kalshiFeed: "PUBLIC_READ_ONLY",
+
+    predictionHistoryEnabled: true,
+    predictionRecords: history.predictions.length,
+    predictionChanges: history.changes.length,
+
+    officialSettledRecords:
+      history.predictions.filter(
+        p => p.settlementSource === "KALSHI_MARKET_RESULT"
+      ).length,
+
+    challengeCalendarEnabled: true,
+    challengeCount: challengeData.challenges.length,
+
+    timestamp: nowISO()
+  });
+});
+
+// ============================================================
+// START SERVER
+// ============================================================
+
+app.listen(PORT, () => {
+  console.log("========================================");
+  console.log("Rocket Radar Engine", ENGINE_VERSION, "ONLINE");
+  console.log("Port:", PORT);
+  console.log("Assets:", ASSETS.map(a => a.symbol).join(", "));
+  console.log("Mode: PREDICTIONS ONLY");
+  console.log("Trading: DISABLED");
+  console.log("Kalshi: PUBLIC READ-ONLY");
+  console.log("History records:", history.predictions.length);
+  console.log("Challenges:", challengeData.challenges.length);
+  console.log("========================================");
+});
+
+// Periodically check expired contracts for official results.
+// If the result is unavailable, the record stays PENDING.
+setInterval(() => {
+  settleExpiredRecords().catch(e =>
+    console.warn("Settlement sweep error:", e.message)
+  );
+}, 60000).unref();
